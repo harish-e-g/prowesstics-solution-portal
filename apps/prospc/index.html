@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>SPC Dashboard · Prowesstics ProSPC</title>
+  <link rel="stylesheet" href="../../fonts.css"/>
+  <link rel="stylesheet" href="style.css"/>
+  <script src="lib/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ══ HEADER ══════════════════════════════════════════════════════════════ -->
+<header class="header" id="mainHeader">
+  <div class="brand">
+    <svg width="38" height="38" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="19" cy="19" r="18" stroke="#0078d4" stroke-width="2" fill="#0b1120"/>
+      <path d="M19 8 L19 12 M19 26 L19 30 M8 19 L12 19 M26 19 L30 19" stroke="#0078d4" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="19" cy="19" r="5" fill="none" stroke="#00b4d8" stroke-width="2"/>
+      <circle cx="19" cy="19" r="2" fill="#00b4d8"/>
+      <path d="M13 13 L16 16 M22 22 L25 25 M13 25 L16 22 M22 16 L25 13" stroke="#0078d4" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <div class="brand-text">
+      <h1>Prowesstics ProSPC</h1>
+      <p>Statistical Process Control Dashboard</p>
+    </div>
+  </div>
+
+  <div class="header-title">
+    <h2>SPC MONITOR</h2>
+    <p id="headerSubtitle">Grinding Lines · Real-Time Quality Intelligence</p>
+  </div>
+
+  <div class="header-right">
+    <div class="clock-block">
+      <div class="time" id="clock">00:00:00</div>
+      <div class="date" id="clockDate">·</div>
+    </div>
+    <div class="server-dot" id="serverDot" title="Server connection status"></div>
+    <button class="icon-btn bell-btn" id="bellBtn" title="Alerts" onclick="toggleAlertDrawer()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>
+      <span class="bell-badge" id="bellBadge" style="display:none">0</span>
+    </button>
+    <button class="icon-btn export-btn" id="exportBtn" onclick="exportPDF()" title="Export PDF / Print">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="6 9 6 2 18 2 18 9"/>
+        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+        <rect x="6" y="14" width="12" height="8"/>
+      </svg>
+      Export PDF
+    </button>
+  </div>
+</header>
+
+<!-- ══ ALERT DRAWER ═════════════════════════════════════════════════════════ -->
+<div class="alert-overlay" id="alertOverlay" onclick="toggleAlertDrawer()"></div>
+<aside class="alert-drawer" id="alertDrawer">
+  <div class="drawer-header">
+    <span class="drawer-title">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>
+      Alerts &amp; Notifications
+    </span>
+    <button class="close-btn" onclick="toggleAlertDrawer()">&times;</button>
+  </div>
+  <div class="drawer-actions">
+    <button class="btn-sm" onclick="ackAllAlerts()">Acknowledge All</button>
+    <span class="alert-count-label" id="alertCountLabel">0 unacknowledged</span>
+  </div>
+  <div class="alert-list" id="alertList">
+    <div class="alert-empty">No alerts recorded</div>
+  </div>
+</aside>
+
+<!-- ══ TOAST CONTAINER ══════════════════════════════════════════════════════ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ══ MAIN CONTENT ═════════════════════════════════════════════════════════ -->
+<main class="page">
+
+  <!-- Machine Tabs -->
+  <nav class="machine-tabs" id="machineTabs">
+    <button class="tab-btn active" data-machine="all" onclick="switchMachine('all')">
+      <span class="tab-dot" id="dot-all" style="background:#94a3b8"></span>
+      All Machines
+    </button>
+    <button class="tab-btn" data-machine="GRD-01" onclick="switchMachine('GRD-01')">
+      <span class="tab-dot" id="dot-GRD-01"></span>
+      GRD-01
+      <span class="tab-sub">Bearing Outer Race</span>
+    </button>
+    <button class="tab-btn" data-machine="GRD-02" onclick="switchMachine('GRD-02')">
+      <span class="tab-dot" id="dot-GRD-02"></span>
+      GRD-02
+      <span class="tab-sub">Valve Housing</span>
+    </button>
+    <button class="tab-btn" data-machine="GRD-03" onclick="switchMachine('GRD-03')">
+      <span class="tab-dot" id="dot-GRD-03"></span>
+      GRD-03
+      <span class="tab-sub">Camshaft Bearing</span>
+    </button>
+  </nav>
+
+  <!-- ── ALL MACHINES VIEW ──────────────────────────────────────────────── -->
+  <section id="allMachinesView">
+
+    <!-- Summary Table -->
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-title">
+        <span class="dot" style="background:#00b4d8"></span>
+        Machine Overview · Today
+        <span class="card-refresh" id="allRefreshTs"></span>
+      </div>
+      <div class="table-scroll">
+        <table class="all-machines-table" id="allMachinesTable">
+          <thead>
+            <tr>
+              <th>Machine</th>
+              <th>Part Name</th>
+              <th>Part No.</th>
+              <th>Total Checks</th>
+              <th>Pass</th>
+              <th>NG</th>
+              <th>Pass %</th>
+              <th>Cpk</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="allMachinesTbody">
+            <tr><td colspan="9" style="text-align:center;color:var(--sub);padding:20px">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Mini Cards -->
+    <div class="mini-cards-row" id="miniCardsRow"></div>
+
+  </section>
+
+  <!-- ── PER-MACHINE VIEW ───────────────────────────────────────────────── -->
+  <section id="machineView" style="display:none">
+
+    <!-- Status Bar -->
+    <div class="status-bar" id="statusBar">
+      <div class="traffic-light">
+        <div class="tl red"    id="tlRed"></div>
+        <div class="tl yellow" id="tlYellow"></div>
+        <div class="tl green"  id="tlGreen"></div>
+      </div>
+      <div class="divider"></div>
+      <div class="status-kpi"><span class="val" id="kpiTotal">·</span><span class="lbl">Total Checks</span></div>
+      <div class="status-kpi"><span class="val" id="kpiPass" style="color:var(--green)">·</span><span class="lbl">Pass</span></div>
+      <div class="status-kpi"><span class="val" id="kpiNG" style="color:var(--red)">·</span><span class="lbl">NG Count</span></div>
+      <div class="status-kpi"><span class="val" id="kpiPassPct">·</span><span class="lbl">Pass %</span></div>
+      <div class="divider"></div>
+      <span class="status-badge badge-green" id="statusBadge">LOADING</span>
+      <div class="divider"></div>
+      <div class="meta-item"><span class="m-val" id="metaPart">·</span><span class="m-lbl">Part Name</span></div>
+      <div class="meta-item"><span class="m-val" id="metaPartNo">·</span><span class="m-lbl">Part No.</span></div>
+      <div class="meta-item"><span class="m-val" id="metaShiftCur">·</span><span class="m-lbl">Current Shift</span></div>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:10px">
+        <!-- Shift Tabs -->
+        <div class="shift-tabs" id="shiftTabs">
+          <button class="shift-tab active" data-shift="all" onclick="switchShift('all')">All</button>
+          <button class="shift-tab" data-shift="A" onclick="switchShift('A')">Shift A</button>
+          <button class="shift-tab" data-shift="B" onclick="switchShift('B')">Shift B</button>
+          <button class="shift-tab" data-shift="C" onclick="switchShift('C')">Shift C</button>
+        </div>
+        <!-- Date Picker -->
+        <input type="date" class="date-input" id="dateInput" onchange="onDateChange(this.value)"/>
+      </div>
+    </div>
+
+    <!-- Charts Row: Run Chart + Bell Curve -->
+    <div class="charts-row">
+      <div class="card">
+        <div class="card-title">
+          <span class="dot"></span>
+          Run Chart · Dimensional Value
+          <span class="chart-live-dot" id="liveIndicator"></span>
+          <span style="margin-left:4px;font-size:10px;color:var(--accent2)" id="liveLabel">LIVE</span>
+        </div>
+        <div class="chart-wrap" style="height:220px">
+          <canvas id="runChart"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="dot" style="background:var(--accent2)"></span>Bell Curve · Distribution</div>
+        <div class="chart-wrap" style="height:220px">
+          <canvas id="bellChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- X-bar & R Charts Row -->
+    <div class="xbar-row">
+      <div class="card">
+        <div class="card-title"><span class="dot" style="background:#f97316"></span>X̄ Chart · Subgroup Means (n=5)</div>
+        <div class="xbar-msg" id="xbarMsg" style="display:none">Need at least 10 readings for X-bar & R charts</div>
+        <div class="chart-wrap" style="height:200px" id="xbarWrap">
+          <canvas id="xbarChart"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="dot" style="background:#a855f7"></span>R Chart · Subgroup Ranges (n=5)</div>
+        <div class="xbar-msg" id="rMsg" style="display:none">Need at least 10 readings for X-bar & R charts</div>
+        <div class="chart-wrap" style="height:200px" id="rWrap">
+          <canvas id="rChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Row -->
+    <div class="bottom-row">
+
+      <!-- SPC Indices -->
+      <div class="card">
+        <div class="card-title"><span class="dot" style="background:#22c55e"></span>Process Capability Indices</div>
+        <div class="spc-grid" id="spcGrid">
+          <div class="spc-item"><div class="spc-name">Cp</div><div class="spc-val" id="spcCp">·</div><div class="spc-status" id="spcCpS"></div></div>
+          <div class="spc-item"><div class="spc-name">Cpk</div><div class="spc-val" id="spcCpk">·</div><div class="spc-status" id="spcCpkS"></div></div>
+          <div class="spc-item"><div class="spc-name">Pp</div><div class="spc-val" id="spcPp">·</div><div class="spc-status" id="spcPpS"></div></div>
+          <div class="spc-item"><div class="spc-name">Ppk</div><div class="spc-val" id="spcPpk">·</div><div class="spc-status" id="spcPpkS"></div></div>
+        </div>
+      </div>
+
+      <!-- Last Reading Panel -->
+      <div class="card">
+        <div class="card-title"><span class="dot" style="background:#eab308"></span>Last Inspection Result</div>
+        <div class="reading-grid" id="readingGrid">
+          <div style="color:var(--sub);font-size:12px;text-align:center;padding:20px">No readings yet</div>
+        </div>
+      </div>
+
+      <!-- OEE Matrix -->
+      <div class="card">
+        <div class="card-title"><span class="dot" style="background:#00b4d8"></span>OEE Matrix</div>
+        <div class="oee-grid" id="oeeGrid"></div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<script src="demo-backend.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>

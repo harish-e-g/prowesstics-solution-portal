@@ -1,0 +1,437 @@
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const part=h=>h<12?'morning':h<17?'afternoon':'evening';
+function nowHM(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+const HEAT=['#FFF1DE','#FFD68A','#FFB020','#FF8A3D','#FF6B57','#C81E4A'];
+const heatColor=v=>HEAT[Math.max(0,Math.min(5,Math.floor(v*6)))];
+function seeded(s){let x=s;return()=>{x=(x*9301+49297)%233280;return x/233280;};}
+function badge(cls,txt){return `<span class="badge ${cls}">${txt}</span>`;}
+
+/* overlay helpers (960x540 canvas) */
+function oBox(ox,x0,y0,x1,y1,col,dash){ox.strokeStyle=col;ox.lineWidth=3;ox.setLineDash(dash?[9,6]:[]);ox.strokeRect(x0,y0,x1-x0,y1-y0);ox.setLineDash([]);}
+function oRing(ox,cx,cy,r,col){ox.strokeStyle=col;ox.lineWidth=4;ox.beginPath();ox.arc(cx,cy,r,0,7);ox.stroke();}
+function oCover(ox,x0,y0,x1,y1){ox.fillStyle='#10151f';ox.fillRect(x0,y0,x1-x0,y1-y0);ox.strokeStyle='#2a3344';ox.lineWidth=1;ox.strokeRect(x0,y0,x1-x0,y1-y0);ox.fillStyle='#8893a7';ox.font='800 12px Avenir,sans-serif';ox.fillText('SCREEN MASKED',x0+8,y0+18);}
+function oTag(ox,x,y,lines,col){ox.font='800 15px Avenir,sans-serif';let w=0;lines.forEach((l,i)=>{ox.font=(i?'500 13px':'800 15px')+' Avenir,sans-serif';w=Math.max(w,ox.measureText(l).width);});w+=16;const h=lines.length>1?44:26;x=Math.max(0,Math.min(x,960-w));y=Math.max(0,y);ox.fillStyle=col;ox.fillRect(x,y,w,h);ox.fillStyle='#0A1F44';lines.forEach((l,i)=>{ox.font=(i?'500 13px':'800 15px')+' Avenir,sans-serif';ox.fillText(l,x+8,y+(i?34:17));});return {x,y,w,h};}
+function lerpKF(K,t){const ks=Object.keys(K).map(Number).sort((a,b)=>a-b);if(t<=ks[0])return K[ks[0]];if(t>=ks[ks.length-1])return K[ks[ks.length-1]];for(let i=0;i<ks.length-1;i++){if(t>=ks[i]&&t<=ks[i+1]){const k=(t-ks[i])/(ks[i+1]-ks[i]);return K[ks[i]].map((v,j)=>v+(K[ks[i+1]][j]-v)*k);}}return K[ks[0]];}
+
+/* ===================== MODULE DATA ===================== */
+const MODULES={};
+
+/* ---- ProMember AI (gym owner) ---- */
+const GMEM=[
+ {n:'Arjun K',age:29,bl:'B+',cls:'Heavy',pr:'Bodybuilding',pl:'Quarterly',paid:'02 Oct',due:'02 Jan',fees:'PAID',in:1,t:'06:42',today:1.2,week:6.0,month:22,six:131,ph:'+919000000001'},
+ {n:'Divya R',age:26,bl:'AB+',cls:'Light',pr:'Shaping',pl:'Monthly',paid:'05 Nov',due:'05 Dec',fees:'PAID',in:1,t:'07:55',today:1.0,week:5.5,month:19,six:64,ph:'+919000000002'},
+ {n:'Sanjay P',age:37,bl:'O-',cls:'Heavy',pr:'Bodybuilding',pl:'Quarterly',paid:'19 Aug',due:'19 Nov',fees:'DUE',in:1,t:'07:58',today:1.5,week:7.5,month:26,six:142,ph:'+919000000003'},
+ {n:'Meera S',age:34,bl:'O+',cls:'Light',pr:'Shaping',pl:'Monthly',paid:'28 Oct',due:'28 Nov',fees:'DUE',in:1,t:'07:41',today:0.8,week:3.5,month:14,six:76,ph:'+919000000004'},
+ {n:'Ravi T',age:41,bl:'A+',cls:'Middle',pr:'Fitness',pl:'Yearly',paid:'10 Mar',due:'10 Mar',fees:'PAID',in:1,t:'06:20',today:0.5,week:4.0,month:17,six:98,ph:'+919000000005'},
+ {n:'Karthik M',age:33,bl:'B+',cls:'Heavy',pr:'Bodybuilding',pl:'Monthly',paid:'27 Oct',due:'27 Nov',fees:'DUE',in:1,t:'07:10',today:0.9,week:5.0,month:20,six:110,chase:1,ph:'+919000000006'},
+ {n:'Priya N',age:28,bl:'A+',cls:'Light',pr:'Fitness',pl:'Monthly',paid:'29 Oct',due:'29 Nov',fees:'DUE',in:1,t:'07:48',today:0.7,week:3.0,month:12,six:55,chase:1,ph:'+919000000007'},
+ {n:'Vikram S',age:39,bl:'O+',cls:'Middle',pr:'Fitness',pl:'Quarterly',paid:'30 Aug',due:'30 Nov',fees:'DUE',in:1,t:'06:55',today:0.6,week:4.5,month:18,six:102,chase:1,ph:'+919000000008'},
+ {n:'Deepa R',age:30,bl:'AB-',cls:'Light',pr:'Shaping',pl:'Monthly',paid:'26 Oct',due:'26 Nov',fees:'DUE',in:0,t:'',today:0,week:2.0,month:9,six:48,chase:1,ph:'+919000000009'},
+ {n:'Lakshmi V',age:31,bl:'B-',cls:'Middle',pr:'Fitness',pl:'Monthly',paid:'21 Nov',due:'21 Dec',fees:'PAID',in:1,t:'07:02',today:0.7,week:2.5,month:9,six:41,ph:'+919000000010'},
+ {n:'Imran H',age:24,bl:'A-',cls:'Light',pr:'Shaping',pl:'Yearly',paid:'02 Jun',due:'02 Jun',fees:'PAID',in:1,t:'06:35',today:1.1,week:6.5,month:24,six:120,ph:'+919000000011'},
+ {n:'Nisha G',age:45,bl:'O+',cls:'Middle',pr:'Fitness',pl:'Quarterly',paid:'30 Sep',due:'30 Dec',fees:'PAID',in:1,t:'07:25',today:0.6,week:3.0,month:12,six:70,ph:'+919000000012'},
+ {n:'Suresh B',age:47,bl:'B+',cls:'Heavy',pr:'Bodybuilding',pl:'Yearly',paid:'15 Jan',due:'15 Jan',fees:'PAID',in:1,t:'06:48',today:0.8,week:4.0,month:16,six:95,ph:'+919000000013'},
+ {n:'Anita K',age:35,bl:'O+',cls:'Middle',pr:'Fitness',pl:'Quarterly',paid:'01 Sep',due:'01 Dec',fees:'PAID',in:1,t:'07:33',today:0.5,week:2.5,month:11,six:60,chase:1,ph:'+919000000014'},
+ {n:'Fatima Z',age:27,bl:'B-',cls:'Light',pr:'Shaping',pl:'Monthly',paid:'18 Nov',due:'18 Dec',fees:'PAID',in:1,t:'07:19',today:0.9,week:4.5,month:17,six:72,ph:'+919000000015'}
+];
+const WB={0:[330,262,96,486],4:[330,266,96,482],14:[445,150,58,490],20:[452,250,55,486],24:[456,276,52,484],29.6:[452,270,56,486]};
+const MB={0:[602,282,96,486],4:[602,286,96,482],14:[570,150,62,490],20:[516,256,58,486],24:[520,278,55,484],29.6:[516,270,58,486]};
+MODULES.promember={kind:'camera',name:'ProMember AI',user:'Gym owner',
+ greet:h=>`Good ${part(h)}. Here is your gym at ${String(h).padStart(2,'0')}:00.`,
+ feeds:{big:{src:'media/gym_wide.mp4',label:'CAM-02 · FREE WEIGHTS'},smalls:[{src:'media/gym_close.mp4',label:'CAM-01 · ENTRY',flag:'1 entry needs a look · two on one swipe',flagAct:{title:'Two people on one swipe · entry 07:58',name:'Entry 07:58',what:'Sent to front desk to check',ch:'Front desk',msg:'One swipe at 07:58 let in two people. Ask the front desk to check the entry clip, confirm the second person, and add a note to the member record.'}},{src:'media/gym_wide.mp4',label:'CAM-03 · CARDIO'}]},
+ overlay:(ox,t)=>{
+  const w=obj(lerpKF(WB,t),'DIVYA R','Monthly · Paid','#FFB020');
+  const m=obj(lerpKF(MB,t),'SANJAY P','Quarterly · Due','#FF6B57');
+  const mid=(w.cx+m.cx)/2;if(w.r>mid-5)w.r=mid-5;if(m.l<mid+5)m.l=mid+5;
+  [w,m].forEach(b=>oBox(ox,b.l,b.top,b.r,b.bot,b.col));
+  const wt=oTag(ox,w.l,Math.max(0,w.top-44),['DIVYA R','Monthly · Paid'],'#FFB020');
+  let mx=m.l;if(mx<wt.x+wt.w&&wt.x<mx+140)mx=Math.min(m.r,960-140);
+  oTag(ox,mx,Math.max(0,m.top-44),['SANJAY P','Quarterly · Due'],'#FF6B57');
+  function obj(b,n,s,c){return {l:b[0]-b[2],r:b[0]+b[2],top:b[1],bot:b[3],cx:b[0],col:c};}
+ },
+ pains:[
+  {cls:'p-coral',cap:'MONEY NOT COLLECTED',n:()=>GMEM.filter(m=>m.in&&m.fees==='DUE').length,t:'inside with fees due',d:()=>GMEM.filter(m=>m.in&&m.fees==='DUE').map(m=>m.n).join(', '),f:m=>m.in&&m.fees==='DUE'},
+  {cls:'p-amber',cap:'RENEWALS TO CHASE',n:()=>GMEM.filter(m=>m.chase||m.fees==='DUE').length,t:'fall due this week',d:'Chase before the month closes',f:m=>m.chase||m.fees==='DUE'},
+  {cls:'p-teal',cap:'FLOOR AND STAFFING',n:()=>GMEM.filter(m=>m.in).length,t:'on the floor now',d:'Peak today 31 at 07:00',f:m=>m.in},
+  {cls:'p-green',cap:'MISUSE',n:1,t:'entry needs a look',d:'Two people on one swipe',f:m=>m.n==='Sanjay P'||m.n==='Meera S'}
+ ],
+ asks:[['Who has not paid and is inside now?',m=>m.in&&m.fees==='DUE'],['Whose renewal falls due this week?',m=>m.chase||m.fees==='DUE'],['Who is inside right now?',m=>m.in],['Who are the bodybuilding members?',m=>m.pr==='Bodybuilding'],['Who trained over 20 hours this month?',m=>m.month>20],['Who is on a yearly plan?',m=>m.pl==='Yearly'],['Who has not come this week?',m=>m.week<3],['Show every member',()=>true]],
+ cols:[{h:'MEMBER',g:m=>`<span class="nm">${m.n}</span>`},{h:'AGE',g:m=>m.age},{h:'BLOOD',g:m=>m.bl},{h:'CLASS',g:m=>m.cls},{h:'PRACTICE',g:m=>m.pr},{h:'PLAN',g:m=>m.pl},{h:'LAST PAID',g:m=>m.paid},{h:'NEXT DUE',g:m=>m.due},{h:'FEES',g:m=>badge(m.fees==='PAID'?'b-ok':'b-bad',m.fees)},{h:'TODAY',g:m=>m.today.toFixed(1)+' h',n:1},{h:'WEEK',g:m=>m.week.toFixed(1)+' h',n:1},{h:'MONTH',g:m=>m.month+' h',n:1},{h:'6 MO',g:m=>`<b>${m.six} h</b>`,n:1}],
+ rows:GMEM,key:m=>m.n,flag:m=>m.fees==='DUE',
+ chips:[['all','All '+GMEM.length,()=>true],['inside','Inside now',m=>m.in],['due','Fees due',m=>m.fees==='DUE']],
+ actions:m=>m.fees==='DUE'?[
+  {k:'wa',label:'WhatsApp',ch:'WhatsApp',pri:1,to:m.ph,msg:`Hello ${m.n}, a friendly reminder from the gym: your ${m.pl.toLowerCase()} plan fell due on ${m.due}. You can pay at the front desk or by UPI. Thank you, and have a good workout.`,what:'Fee reminder drafted'},
+  {k:'mail',label:'Email',ch:'Email',subject:'Membership renewal reminder',msg:`Hello ${m.n}, a friendly reminder that your ${m.pl.toLowerCase()} membership fell due on ${m.due}. You can renew at the front desk or by UPI. Thank you.`,what:'Fee reminder drafted'},
+  {k:'call',label:'Call',ch:'Call',to:m.ph,msg:`Call ${m.n} on ${m.ph}. Greet by name, mention the ${m.pl.toLowerCase()} plan and the ${m.due} due date, offer to take payment at the desk.`,what:'Call opened'}
+ ]:[],
+ railTitle:'JUST WALKED IN',
+ rail:()=>GMEM.filter(m=>m.in&&m.t).sort((a,b)=>b.t.localeCompare(a.t)).slice(0,4).map(m=>({row:m,name:m.n,time:m.t,badge:badge(m.fees==='PAID'?'b-ok':'b-bad',m.fees),line:`${m.age} yrs · ${m.bl} · ${m.cls} · ${m.pr}`,right:`${m.pl} · next ${m.due}`,rightb:`${m.month} h this month`,alert:m.fees==='DUE'})),
+ record:m=>{
+  const kv=[['AGE',m.age],['BLOOD',m.bl],['CLASS',m.cls+'weight'],['PRACTICE',m.pr],['PLAN',m.pl],['LAST PAID',m.paid],['NEXT DUE',m.due],['FEES',m.fees]];
+  const rnd=seeded(m.six+m.age);let cells='';for(let i=0;i<26;i++){cells+=`<span class="cell" style="background:${heatColor(Math.min(1,(m.week/8)*(0.5+rnd())))}"></span>`;}
+  return `<div class="kv">${kv.map(k=>`<div class="k"><div class="cap">${k[0]}</div><b>${k[1]}</b></div>`).join('')}</div>`+
+   (m.fees==='DUE'?`<div class="block" style="background:#FFE4DE;border-color:var(--due)"><div style="font-weight:800">Fees due since ${m.due}. Carry the next action.</div><div class="draft"><div class="row">${actBtns(m)}</div></div></div>`:'')+
+   `<div><div class="cap" style="margin-bottom:6px">ATTENDANCE · LAST 26 WEEKS</div><div class="heat"><div class="heatrow" style="flex-wrap:wrap;gap:3px">${cells}</div><div class="hx" style="padding-left:0"><span>26 weeks ago</span><span>this week</span></div></div></div>`+
+   `<div class="mailv"><div class="mrow"><span>Hours today</span><b>${m.today.toFixed(1)} h</b></div><div class="mrow"><span>This week</span><b>${m.week.toFixed(1)} h</b></div><div class="mrow"><span>This month</span><b>${m.month} h</b></div><div class="mrow"><span>Last six months</span><b>${m.six} h</b></div></div>`;
+ },
+ insightTitle:'WHEN THE GYM IS FULL · LAST 4 WEEKS',
+ insight:()=>{const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];const rnd=seeded(7);let h='';days.forEach((d,di)=>{let row=`<div class="heatrow"><span class="hl">${d}</span>`;for(let hh=0;hh<17;hh++){let b=0.15+rnd()*0.4;const wd=di<5;if(wd&&(hh===2||hh===3))b=0.9+rnd()*0.1;if(wd&&(hh===13||hh===14))b=0.85+rnd()*0.15;if(di===5&&hh>5)b=0.1+rnd()*0.2;if(di===6)b=0.1+rnd()*0.35;row+=`<span class="cell" style="background:${heatColor(Math.min(1,b))}"></span>`;}h+=row+'</div>';});return h+`<div class="hx"><span>05:00</span><span>13:00</span><span>21:00</span></div>`;},
+ conclusion:'Weekday 7 to 8 AM and 6 to 7 PM run full. Saturdays after 10 AM sit empty.',
+ reportTitle:'Daily owner note · sent automatically at close',
+ report:()=>[['Members on the floor at close','14, peak 31'],['Inside with fees due','2 (Sanjay P, Meera S)'],['Renewals due this week','7'],['Entries needing a look','1 (two on one swipe, 07:58)'],['Busiest hour','07:00 to 08:00']],
+ timeline:`<rect x="0" y="4" width="1290" height="24" fill="#FFF6EC" stroke="#E9D2B6"></rect><rect x="210" y="4" width="180" height="24" fill="#19B8C2"></rect><rect x="430" y="4" width="90" height="24" fill="#FFB020"></rect><rect x="820" y="4" width="160" height="24" fill="#19B8C2"></rect><rect x="1010" y="4" width="18" height="24" fill="#FF6B57"></rect>`
+};
+
+/* ---- ProInspect AI (line supervisor) ---- */
+const INUN=[
+ {u:'#118',wo:'WO-2291',st:'ST-4',present:7,total:9,miss:'Long bolt + washer, pos 4',held:'07:12',by:'',status:'HELD'},
+ {u:'#121',wo:'WO-2291',st:'ST-4',present:8,total:9,miss:'Harness clip',held:'07:48',by:'',status:'HELD'},
+ {u:'#109',wo:'WO-2290',st:'ST-2',present:6,total:6,miss:'',held:'',by:'R. Menon',status:'PASS'},
+ {u:'#110',wo:'WO-2290',st:'ST-2',present:6,total:6,miss:'',held:'',by:'R. Menon',status:'PASS'},
+ {u:'#112',wo:'WO-2290',st:'ST-4',present:9,total:9,miss:'Washer, pos 2',held:'06:30',by:'S. Rao',status:'REWORKED'},
+ {u:'#114',wo:'WO-2291',st:'ST-7',present:5,total:5,miss:'',held:'',by:'A. Iyer',status:'PASS'},
+ {u:'#116',wo:'WO-2291',st:'ST-4',present:9,total:9,miss:'Long bolt, pos 4',held:'06:58',by:'S. Rao',status:'REWORKED'},
+ {u:'#119',wo:'WO-2291',st:'ST-7',present:5,total:5,miss:'',held:'',by:'A. Iyer',status:'PASS'},
+ {u:'#120',wo:'WO-2291',st:'ST-2',present:6,total:6,miss:'',held:'',by:'R. Menon',status:'PASS'},
+ {u:'#122',wo:'WO-2291',st:'ST-4',present:8,total:9,miss:'Washer, pos 4',held:'07:52',by:'',status:'REWORK OPEN'}
+];
+MODULES.proinspect={kind:'camera',name:'ProInspect AI',user:'Line supervisor',
+ greet:h=>`Good ${part(h)}. Two units are held on line 2 at ${String(h).padStart(2,'0')}:00.`,
+ feeds:{big:{src:'media/asm.mp4',label:'CAM-04 · STATION ST-4'},smalls:[{src:'media/asm.mp4',label:'CAM-05 · ST-2'},{src:'media/asm.mp4',label:'CAM-06 · ST-7'}]},
+ overlay:(ox)=>{oBox(ox,330,120,636,505,'#19B8C2');oTag(ox,330,120-26,['MOTHER PART · UNIT #118'],'#19B8C2');oRing(ox,392,232,30,'#FF6B57');oTag(ox,362,172,['MISSING','Long bolt + washer · pos 4'],'#FF6B57');},
+ pains:[
+  {cls:'p-coral',cap:'UNITS HELD NOW',n:()=>INUN.filter(u=>u.status==='HELD').length,t:'held at a station',d:()=>INUN.filter(u=>u.status==='HELD').map(u=>u.u).join(', '),f:u=>u.status==='HELD'},
+  {cls:'p-amber',cap:'MOST MISSED PART',n:'Washer',nbig:0,t:'missed most this shift',d:'Position 4, station ST-4',f:u=>/[Ww]asher/.test(u.miss)},
+  {cls:'p-teal',cap:'REPEAT STATION',n:'ST-4',nbig:0,t:'holds cluster here',d:'Shift A, line 2',f:u=>u.st==='ST-4'},
+  {cls:'p-green',cap:'REWORK NOT CLOSED',n:()=>INUN.filter(u=>u.status==='REWORK OPEN').length,t:'awaiting re-check',d:'Older than 15 minutes escalates',f:u=>u.status==='REWORK OPEN'}
+ ],
+ asks:[['Which units are held now?',u=>u.status==='HELD'],['Which part is missed most?',u=>/[Ww]asher/.test(u.miss)],['Which station repeats?',u=>u.st==='ST-4'],['What rework is still open?',u=>u.status==='REWORK OPEN'],['Which units passed first time?',u=>u.status==='PASS'],['Show every unit',()=>true]],
+ cols:[{h:'UNIT',g:u=>`<span class="nm">${u.u}</span>`},{h:'WORK ORDER',g:u=>u.wo},{h:'STATION',g:u=>u.st},{h:'PARTS',g:u=>`${u.present} / ${u.total}`,n:1},{h:'MISSING PART',g:u=>u.miss||'·'},{h:'HELD SINCE',g:u=>u.held||'·'},{h:'STATUS',g:u=>statusBadge(u.status)},{h:'CLOSED BY',g:u=>u.by||'·'}],
+ rows:INUN,key:u=>u.u,flag:u=>u.status==='HELD'||u.status==='REWORK OPEN',
+ chips:[['all','All '+INUN.length,()=>true],['held','Held now',u=>u.status==='HELD'],['open','Rework open',u=>u.status==='REWORK OPEN']],
+ actions:u=>(u.status==='HELD'||u.status==='REWORK OPEN')?[
+  {k:'note',label:'Notify supervisor',ch:'Line supervisor',msg:`Unit ${u.u} (${u.wo}) held at ${u.st}. Missing: ${u.miss}. Please attend for re-check.`,what:'Notified line supervisor'},
+  {k:'mail',label:'Escalate to quality head',ch:'Email',subject:`Held unit ${u.u} at ${u.st}`,msg:`Unit ${u.u} on ${u.wo} is held at ${u.st}. Missing ${u.miss}. Held since ${u.held||'this shift'}. Requesting review.`,what:'Escalated to quality head'},
+  {k:'mail',label:'Escalate to AGM / GM',ch:'Email',subject:`Escalation: unit ${u.u} not closed`,msg:`Unit ${u.u} at ${u.st} has not been closed within 15 minutes. Escalating per the ladder. Missing ${u.miss}.`,what:'Escalated to AGM / GM'},
+  {k:'note',label:'Release after re-check',ch:'Station',msg:`Confirm all ${u.total} child parts present on unit ${u.u}, then release. Genealogy record saved against the serial.`,what:'Released after re-check'}
+ ]:[],
+ railTitle:'HELD RIGHT NOW',
+ rail:()=>INUN.filter(u=>u.status==='HELD'||u.status==='REWORK OPEN').map(u=>({row:u,name:u.u,time:u.held,badge:statusBadge(u.status),line:`${u.wo} · ${u.st}`,right:`Missing: ${u.miss}`,rightb:`${u.present}/${u.total} parts`,alert:1})),
+ record:u=>{
+  const kv=[['UNIT',u.u],['WORK ORDER',u.wo],['STATION',u.st],['PARTS',u.present+' / '+u.total],['HELD SINCE',u.held||'·'],['STATUS',u.status],['CLOSED BY',u.by||'·'],['SHIFT','A']];
+  const parts=['Stator','Locating bush x2','Harness clip','Long bolt x4','Washer x4'];
+  return `<div class="kv">${kv.map(k=>`<div class="k"><div class="cap">${k[0]}</div><b>${k[1]}</b></div>`).join('')}</div>`+
+   (u.miss?`<div class="block" style="background:#FFE4DE;border-color:var(--due)"><div style="font-weight:800">Missing child part: ${u.miss}. Carry the next action.</div><div class="draft"><div class="row">${actBtns(u)}</div></div></div>`:'')+
+   `<div><div class="cap" style="margin-bottom:6px">BILL OF MATERIALS</div><div class="mailv">${parts.map(p=>`<div class="mrow"><span>${p}</span><b>${(u.miss&&p.toLowerCase().includes(u.miss.toLowerCase().split(' ')[0]))?'MISSING':'present'}</b></div>`).join('')}</div></div>`;
+ },
+ insightTitle:'MISSES BY PART AND STATION · THIS WEEK',
+ insight:()=>{const parts=['Washer','Long bolt','Harness clip','Locating bush','Stator'];const sts=['ST-2','ST-4','ST-7'];const rnd=seeded(13);let h='<div class="heatrow"><span class="hl" style="width:84px"></span>'+sts.map(s=>`<span style="width:56px;font-size:12px;color:var(--sub);text-align:center">${s}</span>`).join('')+'</div>';parts.forEach(p=>{h+=`<div class="heatrow"><span class="hl" style="width:84px">${p}</span>`;sts.forEach(s=>{let v=rnd()*0.4;if(s==='ST-4'&&(p==='Washer'||p==='Long bolt'))v=0.8+rnd()*0.2;h+=`<span class="cell" style="width:56px;height:22px;background:${heatColor(v)}"></span>`;});h+='</div>';});return h;},
+ conclusion:'Washers and long bolts at ST-4 account for most holds. Fix the ST-4 feeder on shift A.',
+ reportTitle:'Shift summary · line 2',
+ report:()=>[['Units checked','412'],['Held for a missing part','7'],['Reworked and released','6'],['Rework still open','1'],['Most missed part','Washer, position 4'],['Repeat station','ST-4']],
+ timeline:`<rect x="0" y="4" width="1290" height="24" fill="#FFF6EC" stroke="#E9D2B6"></rect><rect x="300" y="4" width="18" height="24" fill="#FF6B57"></rect><rect x="470" y="4" width="18" height="24" fill="#FF6B57"></rect><rect x="520" y="4" width="18" height="24" fill="#FFB020"></rect><rect x="900" y="4" width="18" height="24" fill="#FF6B57"></rect>`
+};
+
+/* ---- ProWMS AI (stores manager) ---- */
+const WTASK=[
+ {task:'PK-2291',bay:'A-03',exp:4,cnt:5,status:'HELD',picker:'Ramesh',held:'09:14'},
+ {task:'PK-2288',bay:'A-07',exp:6,cnt:6,status:'OK',picker:'Suresh',held:''},
+ {task:'PK-2293',bay:'B-02',exp:3,cnt:2,status:'HELD',picker:'Latha',held:'09:40'},
+ {task:'PK-2285',bay:'A-01',exp:8,cnt:8,status:'OK',picker:'Ramesh',held:''},
+ {task:'PK-2290',bay:'C-05',exp:5,cnt:5,status:'OK',picker:'Nitin',held:''},
+ {task:'PK-2294',bay:'A-03',exp:4,cnt:4,status:'OK',picker:'Latha',held:''},
+ {task:'PK-2292',bay:'B-06',exp:2,cnt:2,status:'OK',picker:'Suresh',held:''},
+ {task:'PK-2287',bay:'C-02',exp:7,cnt:7,status:'CORRECTED',picker:'Nitin',held:''},
+ {task:'PK-2295',bay:'A-07',exp:6,cnt:7,status:'HELD',picker:'Suresh',held:'10:02'}
+];
+MODULES.prowms={kind:'camera',name:'ProWMS AI',user:'Stores manager',
+ greet:h=>`Good ${part(h)}. Three pallets are held in stores at ${String(h).padStart(2,'0')}:00.`,
+ feeds:{big:{src:'media/wh.mp4',label:'CAM-12 · AISLE A'},smalls:[{src:'media/wh.mp4',label:'CAM-13 · AISLE B'},{src:'media/wh.mp4',label:'CAM-14 · DISPATCH'}]},
+ overlay:(ox)=>{oBox(ox,540,120,672,512,'#19B8C2');oTag(ox,540,120-26,['PICKER · BAY A-03'],'#19B8C2');oRing(ox,648,300,32,'#FF6B57');oTag(ox,560,236,['PICK MISMATCH','Task PK-2291 · 5 of 4'],'#FF6B57');},
+ pains:[
+  {cls:'p-coral',cap:'PICKS NOT MATCHING TASK',n:()=>WTASK.filter(w=>w.cnt!==w.exp).length,t:'differ from the task',d:()=>WTASK.filter(w=>w.cnt!==w.exp).map(w=>w.task).join(', '),f:w=>w.cnt!==w.exp},
+  {cls:'p-amber',cap:'PALLETS HELD',n:()=>WTASK.filter(w=>w.status==='HELD').length,t:'held at staging',d:'Dispatch blocked until cleared',f:w=>w.status==='HELD'},
+  {cls:'p-teal',cap:'BAYS OVER CAPACITY',n:2,t:'bays over 90 percent',d:'A-03 and A-07',f:w=>w.bay==='A-03'||w.bay==='A-07'},
+  {cls:'p-green',cap:'PEOPLE IN AISLES',n:3,t:'in working aisles now',d:'One pedestrian in aisle A',f:w=>w.bay[0]==='A'}
+ ],
+ asks:[['Which picks do not match the task?',w=>w.cnt!==w.exp],['Which pallets are held?',w=>w.status==='HELD'],['What is in aisle A?',w=>w.bay[0]==='A'],['Which picks matched first time?',w=>w.status==='OK'],['Show every task',()=>true]],
+ cols:[{h:'TASK',g:w=>`<span class="nm">${w.task}</span>`},{h:'BAY',g:w=>w.bay},{h:'EXPECTED',g:w=>w.exp,n:1},{h:'COUNTED',g:w=>w.cnt,n:1},{h:'STATUS',g:w=>statusBadge(w.status)},{h:'PICKER',g:w=>w.picker},{h:'HELD SINCE',g:w=>w.held||'·'}],
+ rows:WTASK,key:w=>w.task,flag:w=>w.status==='HELD',
+ chips:[['all','All '+WTASK.length,()=>true],['held','Held',w=>w.status==='HELD'],['mis',"Mismatch",w=>w.cnt!==w.exp]],
+ actions:w=>w.status==='HELD'?[
+  {k:'note',label:'Hold pallet',ch:'Stores',msg:`Pallet for ${w.task} at bay ${w.bay} held at staging. Dispatch blocked until the count is corrected.`,what:'Pallet held'},
+  {k:'call',label:'Call picker',ch:'Call',to:'+919000000020',msg:`Call ${w.picker} about ${w.task} at bay ${w.bay}. Expected ${w.exp}, counted ${w.cnt}. Ask them to recount.`,what:'Called picker'},
+  {k:'mail',label:'Escalate to stores manager',ch:'Email',subject:`Held pallet ${w.task}`,msg:`${w.task} at bay ${w.bay} held since ${w.held}. Expected ${w.exp}, counted ${w.cnt}. Picker ${w.picker}. Requesting a call.`,what:'Escalated to stores manager'},
+  {k:'note',label:'Correct task',ch:'WMS',msg:`Correct ${w.task} to the counted quantity after a physical check, update the stock record, then release the pallet.`,what:'Task corrected'}
+ ]:[],
+ railTitle:'EXCEPTIONS NOW',
+ rail:()=>WTASK.filter(w=>w.status==='HELD'||w.cnt!==w.exp).map(w=>({row:w,name:w.task,time:w.held,badge:statusBadge(w.status),line:`Bay ${w.bay} · ${w.picker}`,right:`Expected ${w.exp}, counted ${w.cnt}`,rightb:w.cnt>w.exp?'over by '+(w.cnt-w.exp):'short by '+(w.exp-w.cnt),alert:1})),
+ record:w=>{
+  const kv=[['TASK',w.task],['BAY',w.bay],['EXPECTED',w.exp],['COUNTED',w.cnt],['STATUS',w.status],['PICKER',w.picker],['HELD SINCE',w.held||'·'],['AISLE',w.bay[0]]];
+  return `<div class="kv">${kv.map(k=>`<div class="k"><div class="cap">${k[0]}</div><b>${k[1]}</b></div>`).join('')}</div>`+
+   (w.status==='HELD'?`<div class="block" style="background:#FFE4DE;border-color:var(--due)"><div style="font-weight:800">Count differs from the task. Carry the next action.</div><div class="draft"><div class="row">${actBtns(w)}</div></div></div>`:'');
+ },
+ insightTitle:'BAY OCCUPANCY · AISLE A',
+ insight:()=>{const rnd=seeded(21);const bays=['A-01','A-02','A-03','A-04','A-05','A-06','A-07','A-08'];let h='';bays.forEach(b=>{let v=0.3+rnd()*0.4;if(b==='A-03'||b==='A-07')v=0.95;h+=`<div class="heatrow"><span class="hl" style="width:54px">${b}</span><span class="cell" style="flex:1;height:20px;background:${heatColor(v)}"></span><span style="width:46px;text-align:right;font-size:12px" class="num">${Math.round(v*100)}%</span></div>`;});return h;},
+ conclusion:'Bays A-03 and A-07 are over 90 percent. Rebalance before the next inbound.',
+ reportTitle:'Shift summary · stores',
+ report:()=>[['Picks checked','138'],['Exceptions raised','7'],['Closed within the shift','6'],['Pallets held now','3'],['Most frequent','Quantity mismatch'],['Bays over capacity','A-03, A-07']],
+ timeline:`<rect x="0" y="4" width="1290" height="24" fill="#FFF6EC" stroke="#E9D2B6"></rect><rect x="520" y="4" width="18" height="24" fill="#FFB020"></rect><rect x="560" y="4" width="18" height="24" fill="#FF6B57"></rect><rect x="760" y="4" width="18" height="24" fill="#FF6B57"></rect><rect x="900" y="4" width="18" height="24" fill="#FF6B57"></rect>`
+};
+
+/* ---- ProShield AI (loss prevention) ---- */
+const SCASE=[
+ {c:'C-1043',till:'Lane 3',time:'12:14',item:'Produce bag',clip:'Yes',status:'REVIEW',by:''},
+ {c:'C-1041',till:'Lane 3',time:'11:58',item:'Boxed item',clip:'Yes',status:'REVIEW',by:''},
+ {c:'C-1039',till:'Lane 1',time:'11:40',item:'Bottled drink',clip:'Yes',status:'GENUINE',by:'Floor mgr'},
+ {c:'C-1038',till:'Lane 5',time:'11:22',item:'Snack pack',clip:'Yes',status:'FALSE ALARM',by:'Floor mgr'},
+ {c:'C-1036',till:'Lane 3',time:'10:50',item:'Bakery tray',clip:'Yes',status:'GENUINE',by:'S. Kumar'},
+ {c:'C-1034',till:'Lane 2',time:'10:31',item:'Household',clip:'Yes',status:'FALSE ALARM',by:'S. Kumar'},
+ {c:'C-1032',till:'Lane 3',time:'10:05',item:'Produce bag',clip:'Yes',status:'GENUINE',by:'Floor mgr'},
+ {c:'C-1030',till:'Lane 4',time:'09:48',item:'Canned goods',clip:'Yes',status:'FALSE ALARM',by:'S. Kumar'}
+];
+MODULES.proshield={kind:'camera',name:'ProShield AI',user:'Loss prevention',
+ greet:h=>`Good ${part(h)}. Two cases are waiting for review at ${String(h).padStart(2,'0')}:00.`,
+ feeds:{big:{src:'media/shop.mp4',label:'CAM-03 · SELF-CHECKOUT LANE 3'},smalls:[{src:'media/shop.mp4',label:'CAM-07 · LANE 1'},{src:'media/shop.mp4',label:'CAM-09 · EXIT'}]},
+ overlay:(ox)=>{oCover(ox,394,48,650,236);oRing(ox,470,300,30,'#FF6B57');oTag(ox,440,236,['NOT SCANNED','Case C-1043 · for review'],'#FF6B57');oBox(ox,70,70,360,520,'#19B8C2');oTag(ox,70,44,['PERSON · NEUTRAL'],'#19B8C2');},
+ pains:[
+  {cls:'p-coral',cap:'ITEMS NOT SCANNED',n:()=>SCASE.length,t:'flags today',d:'All sent for a staff check',f:()=>true},
+  {cls:'p-amber',cap:'CASES WAITING REVIEW',n:()=>SCASE.filter(c=>c.status==='REVIEW').length,t:'need a human to check',d:'Lane 3, this hour',f:c=>c.status==='REVIEW'},
+  {cls:'p-teal',cap:'TILL WITH MOST CASES',n:'Lane 3',nbig:0,t:'most flags today',d:'5 of 8 cases',f:c=>c.till==='Lane 3'},
+  {cls:'p-green',cap:'CONFIRMED LOSSES',n:0,t:'confirmed, no amount shown',d:'Count only, value set with you',f:c=>c.status==='GENUINE'}
+ ],
+ asks:[['Which cases wait for review?',c=>c.status==='REVIEW'],['Which till has most cases?',c=>c.till==='Lane 3'],['What was a false alarm?',c=>c.status==='FALSE ALARM'],['What was genuine?',c=>c.status==='GENUINE'],['Show every case',()=>true]],
+ cols:[{h:'CASE',g:c=>`<span class="nm">${c.c}</span>`},{h:'TILL',g:c=>c.till},{h:'TIME',g:c=>c.time},{h:'ITEM',g:c=>c.item},{h:'CLIP',g:c=>c.clip},{h:'STATUS',g:c=>statusBadge(c.status)},{h:'REVIEWED BY',g:c=>c.by||'·'}],
+ rows:SCASE,key:c=>c.c,flag:c=>c.status==='REVIEW',
+ chips:[['all','All '+SCASE.length,()=>true],['rev','Waiting review',c=>c.status==='REVIEW'],['l3','Lane 3',c=>c.till==='Lane 3']],
+ actions:c=>c.status==='REVIEW'?[
+  {k:'note',label:'Alert till supervisor',ch:'Till supervisor',msg:`Case ${c.c} at ${c.till}: an item (${c.item}) appears to have passed without a scan. Please check the lane. Suspected, not a conclusion.`,what:'Alerted till supervisor'},
+  {k:'mail',label:'Send clip to floor manager',ch:'Email',subject:`Review case ${c.c} at ${c.till}`,msg:`Case ${c.c} at ${c.till}, ${c.time}. Item ${c.item}. Clip attached for review. Please confirm genuine or false alarm.`,what:'Clip sent to floor manager'},
+  {k:'note',label:'Mark reviewed · genuine',ch:'Review',msg:`Mark case ${c.c} genuine after checking the clip. Record the value with the store policy; no amount is assumed here.`,what:'Marked reviewed (genuine)'},
+  {k:'note',label:'Mark reviewed · false alarm',ch:'Review',msg:`Mark case ${c.c} a false alarm after checking the clip. No action against the shopper.`,what:'Marked reviewed (false alarm)'}
+ ]:[],
+ railTitle:'WAITING FOR REVIEW',
+ rail:()=>SCASE.filter(c=>c.status==='REVIEW').map(c=>({row:c,name:c.c,time:c.time,badge:statusBadge(c.status),line:`${c.till} · ${c.item}`,right:'Clip ready',rightb:'for staff review',alert:1})),
+ record:c=>{
+  const kv=[['CASE',c.c],['TILL',c.till],['TIME',c.time],['ITEM',c.item],['CLIP',c.clip],['STATUS',c.status],['REVIEWED BY',c.by||'·'],['VALUE','set with store'] ];
+  return `<div class="kv">${kv.map(k=>`<div class="k"><div class="cap">${k[0]}</div><b>${k[1]}</b></div>`).join('')}</div>`+
+   `<div class="block"><div style="font-weight:800">The system flags the item and the event, never the person. A named manager decides genuine or false alarm.</div>`+
+   (c.status==='REVIEW'?`<div class="draft"><div class="row">${actBtns(c)}</div></div>`:'')+`</div>`;
+ },
+ insightTitle:'CASES BY TILL AND HOUR · TODAY',
+ insight:()=>{const tills=['Lane 1','Lane 2','Lane 3','Lane 4','Lane 5'];const rnd=seeded(31);let h='<div class="heatrow"><span class="hl" style="width:54px"></span>'+['09','10','11','12','13'].map(x=>`<span style="flex:1;font-size:12px;color:var(--sub);text-align:center">${x}</span>`).join('')+'</div>';tills.forEach(t=>{h+=`<div class="heatrow"><span class="hl" style="width:54px">${t}</span>`;for(let i=0;i<5;i++){let v=rnd()*0.35;if(t==='Lane 3')v=0.6+rnd()*0.4;h+=`<span class="cell" style="flex:1;height:22px;background:${heatColor(v)}"></span>`;}h+='</div>';});return h;},
+ conclusion:'Lane 3 draws the most cases late morning. Station a staff member there at the peak.',
+ reportTitle:'Shift summary · loss prevention',
+ report:()=>[['Baskets checked','214'],['Items flagged for review','8'],['Cleared after a staff check','6'],['Waiting for review','2'],['Confirmed losses','0 (value set with store)'],['Till with most cases','Lane 3']],
+ timeline:`<rect x="0" y="4" width="1290" height="24" fill="#FFF6EC" stroke="#E9D2B6"></rect><rect x="420" y="4" width="18" height="24" fill="#FFB020"></rect><rect x="650" y="4" width="18" height="24" fill="#FF6B57"></rect><rect x="700" y="4" width="18" height="24" fill="#FF6B57"></rect>`
+};
+
+/* ---- ProSafe AI (safety officer) ---- */
+const SEV=[
+ {e:'E-07',zone:'D4 Dry store',smoke:'11:02:14',flame:'11:02:41',people:3,notified:'11:02:45',ack:'11:03:02',clear:'·',status:'ACTIVE'},
+ {e:'E-06',zone:'B2 Paint line',smoke:'09:14:02',flame:'·',people:0,notified:'09:14:05',ack:'09:14:20',clear:'09:19:00',status:'CLEAR'},
+ {e:'E-05',zone:'A1 Press shop',smoke:'08:40:11',flame:'·',people:0,notified:'08:40:14',ack:'08:40:33',clear:'08:44:00',status:'CLEAR'},
+ {e:'E-04',zone:'C3 Stores',smoke:'07:55:00',flame:'·',people:0,notified:'07:55:03',ack:'07:55:19',clear:'07:58:00',status:'CLEAR'},
+ {e:'E-03',zone:'D4 Dry store',smoke:'06:30:40',flame:'·',people:0,notified:'06:30:44',ack:'06:31:00',clear:'06:34:00',status:'DRILL'}
+];
+MODULES.prosafe={kind:'camera',name:'ProSafe AI',user:'Safety officer',
+ greet:h=>`One alarm is active in zone D4 at ${String(h).padStart(2,'0')}:00. Evacuation is under way.`,
+ feeds:{big:{src:'media/fire.mp4',label:'CAM-21 · ZONE D4 DRY STORE'},smalls:[{src:'media/fire.mp4',label:'CAM-22 · D4 NORTH'},{src:'media/fire.mp4',label:'CAM-23 · D4 EXIT'}]},
+ overlay:(ox,t)=>{const z=lerpKF(ZF,t);oBox(ox,z[0],z[1],z[2],z[3],'#FF6B57',true);const f=lerpKF(FF,t);oRing(ox,f[0],f[1],44,'#FF6B57');oTag(ox,f[0]-44,Math.max(0,f[1]-70),['FLAME · ZONE D4'],'#FF6B57');},
+ pains:[
+  {cls:'p-coral',cap:'ACTIVE ALARM',n:()=>SEV.filter(e=>e.status==='ACTIVE').length,t:'zone in alarm now',d:'D4 dry store, flame confirmed',f:e=>e.status==='ACTIVE'},
+  {cls:'p-amber',cap:'TIME TO DETECT',n:'4 s',nbig:0,t:'smoke to alarm',d:'Camera saw smoke first',f:e=>e.status==='ACTIVE'},
+  {cls:'p-teal',cap:'PEOPLE IN ZONE',n:()=>SEV.filter(e=>e.status==='ACTIVE').reduce((a,e)=>a+e.people,0),t:'still in the zone',d:'Headcount against the roster',f:e=>e.people>0},
+  {cls:'p-green',cap:'RESPONDERS PENDING',n:0,t:'not yet acknowledged',d:'Warden acknowledged 11:03:02',f:e=>e.status==='ACTIVE'}
+ ],
+ asks:[['Which zone is in alarm?',e=>e.status==='ACTIVE'],['Where are people still in a zone?',e=>e.people>0],['What cleared today?',e=>e.status==='CLEAR'],['Which were drills?',e=>e.status==='DRILL'],['Show every event',()=>true]],
+ cols:[{h:'EVENT',g:e=>`<span class="nm">${e.e}</span>`},{h:'ZONE',g:e=>e.zone},{h:'FIRST SMOKE',g:e=>e.smoke},{h:'FIRST FLAME',g:e=>e.flame},{h:'PEOPLE',g:e=>e.people,n:1},{h:'NOTIFIED',g:e=>e.notified},{h:'ACK',g:e=>e.ack},{h:'ALL CLEAR',g:e=>e.clear}],
+ rows:SEV,key:e=>e.e,flag:e=>e.status==='ACTIVE',
+ chips:[['all','All '+SEV.length,()=>true],['act','Active',e=>e.status==='ACTIVE'],['clr','Cleared',e=>e.status==='CLEAR']],
+ actions:e=>e.status==='ACTIVE'?[
+  {k:'note',label:'Sound alarm',ch:'Site',msg:`Sound the alarm for ${e.zone}. Siren on, sprinkler zone released, fire doors unlocked. Confirm the call tree started.`,what:'Alarm sounded'},
+  {k:'call',label:'Call fire response lead',ch:'Call',to:'+919000000030',msg:`Call the fire response lead for ${e.zone}. Flame confirmed at ${e.flame}, ${e.people} people in the zone.`,what:'Called fire response lead'},
+  {k:'wa',label:'WhatsApp safety group',ch:'WhatsApp',to:'+919000000031',msg:`ALARM ${e.zone}: flame confirmed ${e.flame}. Evacuate now. ${e.people} people still in the zone. Responders notified.`,what:'Messaged safety group'},
+  {k:'call',label:'Call fire service',ch:'Call',to:'101',msg:`Call the fire service for ${e.zone}. Give the site address, the zone and that ${e.people} people are being evacuated.`,what:'Called fire service'}
+ ]:[],
+ railTitle:'DETECTION TIMELINE',
+ rail:()=>SEV.slice(0,4).map(e=>({row:e,name:e.e+' · '+e.zone.split(' ')[0],time:e.smoke.slice(0,5),badge:statusBadge(e.status),line:`Smoke ${e.smoke} · flame ${e.flame}`,right:e.status==='ACTIVE'?`${e.people} in zone`:'cleared',rightb:'ack '+e.ack,alert:e.status==='ACTIVE'})),
+ record:e=>{
+  const kv=[['EVENT',e.e],['ZONE',e.zone],['FIRST SMOKE',e.smoke],['FIRST FLAME',e.flame],['PEOPLE',e.people],['NOTIFIED',e.notified],['ACK',e.ack],['ALL CLEAR',e.clear]];
+  const tl=[['Smoke detected',e.smoke],['Flame confirmed',e.flame],['Siren, sprinkler, doors','auto'],['Responders notified',e.notified],['Warden acknowledged',e.ack],['All clear',e.clear]];
+  return `<div class="kv">${kv.map(k=>`<div class="k"><div class="cap">${k[0]}</div><b>${k[1]}</b></div>`).join('')}</div>`+
+   (e.status==='ACTIVE'?`<div class="block" style="background:#FFE4DE;border-color:var(--due)"><div style="font-weight:800">Alarm active. Carry the next action.</div><div class="draft"><div class="row">${actBtns(e)}</div></div></div>`:'')+
+   `<div><div class="cap" style="margin-bottom:6px">DETECTION TIMELINE</div><div class="mailv">${tl.map(r=>`<div class="mrow"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div></div>`;
+ },
+ insightTitle:'SITE ZONE MAP · ALARM ZONE LIT',
+ insight:()=>{const zones=[['A1','Press'],['B2','Paint'],['C3','Stores'],['D4','Dry store'],['E5','Utility'],['F6','Office']];let h='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">';zones.forEach(z=>{const act=z[0]==='D4';h+=`<div style="padding:14px 10px;background:${act?'#C81E4A':'#FFF1DE'};color:${act?'#fff':'var(--navy)'};border:1px solid var(--line)"><div style="font-size:18px;font-weight:800">${z[0]}</div><div style="font-size:12px">${z[1]}</div>${act?'<div style="font-size:12px;font-weight:800;margin-top:4px">ALARM</div>':''}</div>`;});h+='</div>';return h;},
+ conclusion:'Zone D4 is in alarm. Smoke seen at 11:02:14, flame at 11:02:41, time to detect 4 seconds.',
+ reportTitle:'Day summary · safety',
+ report:()=>[['Events today','5'],['Active alarms','1 (D4 dry store)'],['Drills','1'],['Average time to detect','4 s'],['People evacuated from D4','3 of 3'],['Injuries','0']],
+ timeline:`<rect x="0" y="4" width="1290" height="24" fill="#FFF6EC" stroke="#E9D2B6"></rect><rect x="160" y="4" width="14" height="24" fill="#FFB020"></rect><rect x="300" y="4" width="14" height="24" fill="#FFB020"></rect><rect x="430" y="4" width="14" height="24" fill="#FFB020"></rect><rect x="760" y="4" width="22" height="24" fill="#C81E4A"></rect>`
+};
+const ZF={0:[250,118,492,222],15:[248,130,468,222],30:[238,140,442,224],45:[225,140,470,226],60:[198,158,436,250]};
+const FF={0:[432,92],15:[360,92],30:[286,96],45:[282,112],60:[246,122]};
+
+/* ---- embeds + external ---- */
+MODULES.prospc={kind:'embed',name:'ProSPC',user:'Operator and quality engineer',src:'apps/prospc/index.html'};
+MODULES.proyield={kind:'embed',name:'ProYield',user:'Plant head and finance',src:'apps/proyield/index.html'};
+MODULES.protrace={kind:'external',name:'ProTrace AI',user:'Quality head',url:'https://protrace-cockpit-staging.up.railway.app'};
+
+const ORDER=['proinspect','prowms','promember','proshield','prosafe','protrace','prospc','proyield'];
+
+/* ===================== ENGINE ===================== */
+function statusBadge(s){const ok=/PASS|OK|CLEAR|CORRECTED|REWORKED|GENUINE/.test(s);const bad=/HELD|ACTIVE|REVIEW|OPEN/.test(s);return badge(ok?'b-ok':bad?'b-bad':'b-warn',s);}
+/* Client logo strip. Harish supplies the confirmed list: push {name,file} (file in logos/).
+   Poclain must not appear. Empty by default; the strip is hidden until logos are added. */
+const CLIENTS=[];
+function clientsStrip(){if(!CLIENTS.length)return '';return `<div class="block" style="padding:10px 14px"><div class="cap" style="margin-bottom:8px">TRUSTED BY</div><div style="display:flex;gap:22px;align-items:center;flex-wrap:wrap">${CLIENTS.map(c=>`<img src="logos/${esc(c.file)}" alt="${esc(c.name)}" style="height:28px;display:block">`).join('')}</div></div>`;}
+const LOG=[];
+let cur='promember',painSel=null,filterFn=null,regFilter='all',chipSel='all',sub='live';
+let rafId=null;
+
+function val(x){return typeof x==='function'?x():x;}
+
+/* top bar + sub nav */
+$('tabs').innerHTML=ORDER.map(id=>`<button data-m="${id}">${MODULES[id].name}</button>`).join('');
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>openModule(b.dataset.m));
+$('livedemo').onclick=()=>openLiveDemo();
+const SUB=[['live','Live'],['records','Records'],['reports','Reports'],['actions','Actions']];
+$('subnav').innerHTML=SUB.map(s=>`<button data-s="${s[0]}">${s[1]}</button>`).join('');
+document.querySelectorAll('#subnav button').forEach(b=>b.onclick=()=>showSub(b.dataset.s));
+
+function openModule(id){
+ cur=id;painSel=null;filterFn=null;regFilter='all';chipSel='all';
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===id));
+ $('livedemo').classList.remove('on');
+ const C=MODULES[id];
+ if(C.kind==='camera'){$('subnav').style.display='flex';showSub('live');}
+ else {$('subnav').style.display='none';renderEmbed(C);showScreen('embed');}
+}
+function showSub(s){sub=s;document.querySelectorAll('#subnav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
+ if(s==='live'){renderLive();showScreen('live');}
+ else if(s==='records'){renderRecords();showScreen('records');}
+ else if(s==='reports'){renderReports();showScreen('reports');}
+ else if(s==='actions'){renderActions();showScreen('actions');}
+}
+function showScreen(s){document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));$('s-'+s).classList.add('on');}
+
+/* ---- Live screen ---- */
+function renderLive(){
+ const C=MODULES[cur];
+ const smalls=C.feeds.smalls.map(f=>`<div class="feedsm"><video src="${f.src}" muted loop autoplay playsinline></video>${f.flag?`<div class="evflag" data-flag="1">${f.flag}</div>`:''}<div class="camlbl">${f.label}</div></div>`).join('');
+ $('s-live').innerHTML=`
+ <div class="greet"><h1 id="greet">${C.greet(new Date().getHours())}</h1>
+  <div class="ask"><div class="cap">ASK · PICK A QUESTION</div><div class="askq" id="askq"></div></div></div>
+ <div class="pains" id="pains"></div>
+ <div class="cams">
+  <div class="feedbig"><video id="vid" src="${C.feeds.big.src}" muted loop autoplay playsinline></video><canvas id="ov" width="960" height="540"></canvas><div class="camlbl">${C.feeds.big.label}</div></div>
+  <div class="smallcol">${smalls}</div>
+  <div class="rail"><div class="rh"><div class="cap">${C.railTitle}</div></div><div id="rail"></div></div>
+ </div>
+ <div class="tl"><div class="cap">TODAY ON ONE LINE · DRAG TO REPLAY ANY MOMENT ON THE CAMERAS ABOVE</div>
+  <svg id="tl" viewBox="0 0 1290 50" role="img" aria-label="Timeline of the day">${C.timeline}<rect id="tlhead" x="478" y="0" width="3" height="32" fill="#0A1F44"></rect><text x="6" y="46" font-size="12" fill="#4B5670">05:00</text><text x="320" y="46" font-size="12" fill="#4B5670">09:00</text><text x="636" y="46" font-size="12" fill="#4B5670">13:00</text><text x="952" y="46" font-size="12" fill="#4B5670">17:00</text><text x="1240" y="46" font-size="12" fill="#4B5670">21:00</text></svg></div>
+ <div class="lower">
+  <div class="reg"><div class="reghead"><div class="cap">${C.user.toUpperCase()}'S REGISTER · TAP A ROW FOR THE RECORD</div><div class="filters" id="filters"></div></div><div class="tablewrap"><table id="regtable"></table></div></div>
+  <div class="insight"><div class="cap">${C.insightTitle}</div><div class="heat" id="heat">${C.insight()}</div><div class="legend"><span>Low</span><span style="display:flex;gap:2px">${HEAT.map(c=>`<span class="cell" style="background:${c}"></span>`).join('')}</span><span>High</span></div><div class="concl">${C.conclusion}</div></div>
+ </div>
+ ${clientsStrip()}
+ <div class="foot">Sample data and illustrative figures. No message is actually sent; action buttons open a ready draft.</div>`;
+ renderAsk();renderPains();renderReg();renderRail();
+ const ev=$('s-live').querySelector('.evflag[data-flag]');if(ev){const sm=C.feeds.smalls.find(f=>f.flag);ev.style.cursor='pointer';ev.onclick=()=>openDraft(sm.flagAct);}
+ startOverlay();initTimeline();
+}
+function renderAsk(){const C=MODULES[cur];$('askq').innerHTML=C.asks.map((a,i)=>`<button data-i="${i}">${a[0]}</button>`).join('');
+ $('askq').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('askq').querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');painSel=null;document.querySelectorAll('.pain').forEach(p=>p.classList.remove('sel'));filterFn=C.asks[+b.dataset.i][1];regFilter='flt';renderReg();});}
+function renderPains(){const C=MODULES[cur];$('pains').innerHTML=C.pains.map((p,i)=>{const n=val(p.n);return `<button class="pain ${p.cls}" data-i="${i}"><div class="pc">${p.cap}</div><div class="pr"><span class="pn num">${n}</span><span style="display:flex;flex-direction:column;gap:2px"><span class="pt">${p.t}</span><span class="pd">${val(p.d)}</span></span></div></button>`;}).join('');
+ document.querySelectorAll('.pain').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(painSel===i){painSel=null;filterFn=null;regFilter='all';}else{painSel=i;filterFn=C.pains[i].f;regFilter='flt';}document.querySelectorAll('.pain').forEach((p,j)=>p.classList.toggle('sel',j===painSel));$('askq').querySelectorAll('button').forEach(x=>x.classList.remove('on'));renderReg();});}
+function curRows(){const C=MODULES[cur];let list=C.rows.slice();if(regFilter==='flt'&&filterFn)list=list.filter(filterFn);else if(chipSel!=='all'){const ch=C.chips.find(c=>c[0]===chipSel);if(ch)list=list.filter(ch[2]);}return list;}
+function renderReg(){const C=MODULES[cur];const list=curRows();const t=$('regtable');if(!t)return;
+ t.innerHTML=`<thead><tr>${C.cols.map(c=>`<th>${c.h}</th>`).join('')}</tr></thead><tbody>${list.map(r=>`<tr class="mrow" data-k="${esc(C.key(r))}">${C.cols.map(c=>`<td class="${c.n?'n':''}">${c.g(r)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+ t.querySelectorAll('.mrow').forEach(tr=>tr.onclick=()=>openRecord(tr.dataset.k));
+ const f=$('filters');if(f){f.innerHTML=C.chips.map(c=>`<button data-c="${c[0]}" class="${chipSel===c[0]&&regFilter==='all'?'on':''}">${c[1]}</button>`).join('');f.querySelectorAll('button').forEach(b=>b.onclick=()=>{chipSel=b.dataset.c;regFilter='all';filterFn=null;painSel=null;document.querySelectorAll('.pain').forEach(p=>p.classList.remove('sel'));$('askq')&&$('askq').querySelectorAll('button').forEach(x=>x.classList.remove('on'));renderReg();});}
+}
+function renderRail(){const C=MODULES[cur];const items=C.rail();$('rail').innerHTML=items.map(it=>{
+ const acts=it.alert?`<div class="ra">${actBtns(it.row)}</div>`:'';
+ return `<div class="railrow ${it.alert?'alert':''}" data-k="${esc(C.key(it.row))}"><div class="r1"><span class="rn">${it.name}</span><span style="display:flex;gap:8px;align-items:center"><span style="font-size:13px;color:var(--sub)">${it.time||''}</span>${it.badge||''}</span></div><div class="rm">${it.line}</div><div class="r3"><span>${it.right}</span><span style="font-weight:800">${it.rightb}</span></div>${acts}</div>`;
+}).join('');
+ $('rail').querySelectorAll('.railrow').forEach(r=>r.onclick=e=>{if(e.target.closest('[data-act]'))return;openRecord(r.dataset.k);});
+ $('rail').querySelectorAll('[data-act]').forEach(b=>b.onclick=e=>{e.stopPropagation();const C=MODULES[cur];const row=C.rows.find(x=>String(C.key(x))===b.getAttribute('data-k'));const a=C.actions(row)[+b.dataset.act];openDraft(a,row);});
+}
+
+/* action buttons for a row */
+function actBtns(row){const C=MODULES[cur];const acts=C.actions(row);return acts.map((a,i)=>`<button class="btn ${a.pri?'pri':''}" data-act="${i}" data-k="${esc(C.key(row))}">${a.label}</button>`).join('');}
+
+/* records screen */
+function renderRecords(){const C=MODULES[cur];
+ $('s-records').innerHTML=`<div class="greet"><h1>${C.name} · records</h1></div><div class="reghead"><div class="cap">${C.user.toUpperCase()}'S REGISTER · TAP A ROW FOR THE RECORD</div><div class="filters" id="filters2"></div></div><div class="tablewrap"><table id="regtable2"></table></div>`;
+ const t=$('regtable2');t.innerHTML=`<thead><tr>${C.cols.map(c=>`<th>${c.h}</th>`).join('')}</tr></thead><tbody>${C.rows.map(r=>`<tr class="mrow" data-k="${esc(C.key(r))}">${C.cols.map(c=>`<td class="${c.n?'n':''}">${c.g(r)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+ t.querySelectorAll('.mrow').forEach(tr=>tr.onclick=()=>openRecord(tr.dataset.k));
+ const f=$('filters2');f.innerHTML=C.chips.map(c=>`<button data-c="${c[0]}">${c[1]}</button>`).join('');
+ f.querySelectorAll('button').forEach(b=>b.onclick=()=>{const ch=C.chips.find(c=>c[0]===b.dataset.c);const list=C.rows.filter(ch[2]);t.querySelector('tbody').innerHTML=list.map(r=>`<tr class="mrow" data-k="${esc(C.key(r))}">${C.cols.map(c=>`<td class="${c.n?'n':''}">${c.g(r)}</td>`).join('')}</tr>`).join('');t.querySelectorAll('.mrow').forEach(tr=>tr.onclick=()=>openRecord(tr.dataset.k));});
+}
+
+/* reports */
+function renderReports(){const C=MODULES[cur];$('s-reports').innerHTML=`<div class="greet"><h1>${C.name} · reports</h1></div><div class="block"><h3>${C.reportTitle}</h3><div class="cap">TO: ${C.user.toUpperCase()} · SAMPLE</div><div class="mailv">${C.report().map(r=>`<div class="mrow"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div><div class="foot">Illustrative figures. Recipients and timing are set with the customer.</div></div>`;}
+
+/* actions log */
+function renderActions(){
+ $('s-actions').innerHTML=`<div class="greet"><h1>Actions log</h1></div><div class="block"><h3>Every action taken, with time and channel</h3><div class="tablewrap"><table id="acttable"></table></div><div class="foot">In this demo the recipients are sample people, so each button opens a ready draft. Nothing is sent.</div></div>`;
+ const t=$('acttable');
+ if(!LOG.length){t.innerHTML=`<thead><tr><th>TIME</th><th>MODULE</th><th>SUBJECT</th><th>ACTION</th><th>CHANNEL</th></tr></thead><tbody><tr><td colspan="5" style="color:var(--sub);padding:16px 7px">No actions yet. Use the buttons on a flagged row.</td></tr></tbody>`;return;}
+ t.innerHTML=`<thead><tr><th>TIME</th><th>MODULE</th><th>SUBJECT</th><th>ACTION</th><th>CHANNEL</th></tr></thead><tbody>${LOG.map(l=>`<tr><td class="num">${l.time}</td><td>${l.mod}</td><td><span class="nm">${l.name}</span></td><td>${l.what}</td><td>${l.channel}</td></tr>`).join('')}</tbody>`;
+}
+
+/* record modal */
+function openRecord(k){const C=MODULES[cur];const r=C.rows.find(x=>String(C.key(x))===String(k));if(!r)return;window._rec=r;$('mName').textContent=C.key(r);$('mBody').innerHTML=C.record(r);
+ $('mBody').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{const a=C.actions(r)[+b.dataset.act];openDraft(a,r);});
+ openModal('recModal');}
+
+/* draft modal + actions */
+function openDraft(a,row){
+ const C=MODULES[cur];let url='';
+ if(a.k==='wa')url='https://wa.me/'+String(a.to).replace(/[^0-9]/g,'')+'?text='+encodeURIComponent(a.msg);
+ else if(a.k==='mail')url='mailto:?subject='+encodeURIComponent(a.subject||'')+'&body='+encodeURIComponent(a.msg);
+ else if(a.k==='call')url='tel:'+a.to;
+ const who=a.name||(row?C.key(row):'·');
+ LOG.unshift({time:nowHM(),mod:C.name,name:who,what:a.what||a.label,channel:a.ch});
+ $('dTitle').textContent=a.label+(row?' · '+C.key(row):'');
+ $('dBody').innerHTML=`<div class="cap">DRAFT · NOTHING IS SENT</div><textarea readonly>${esc(a.msg)}</textarea><div class="row">${url?`<a class="btn pri" href="${url}" target="_blank" rel="noopener">Open ${a.ch} draft</a>`:''}<button class="btn" onclick="closeModal('draftModal')">Close</button></div><div class="foot">Opening a draft does not send it. A named manager sends or calls.</div>`;
+ openModal('draftModal');
+}
+function openModal(id){$(id).classList.add('on');}
+function closeModal(id){$(id).classList.remove('on');}
+
+/* embed + external */
+function renderEmbed(C){
+ if(C.kind==='embed'){$('s-embed').innerHTML=`<div class="greet"><h1>${C.name}</h1><span class="cap">${C.user.toUpperCase()} · OPENS INSIDE THE PORTAL</span></div><iframe class="embframe" src="${C.src}" title="${C.name}"></iframe>`;}
+ else {$('s-embed').innerHTML=`<div class="greet"><h1>${C.name}</h1></div><div class="block extpanel"><div style="font-weight:800;font-size:17px">The ProTrace station cockpit is a separate live application.</div><p style="color:var(--sub);max-width:640px">It is hosted on its own server and is being wired to open inside this portal. For now it opens in a new tab. The in-portal embed follows once the cockpit sends the frame-ancestors header.</p><a class="btn pri" href="${C.url}" target="_blank" rel="noopener">Open the ProTrace cockpit</a></div>`;}
+}
+
+/* live demo placeholder (built in a later step) */
+function openLiveDemo(){cur='';if(rafId)cancelAnimationFrame(rafId);document.querySelectorAll('#tabs button').forEach(b=>b.classList.remove('on'));$('livedemo').classList.add('on');$('subnav').style.display='none';
+ if(window.renderLiveDemo)window.renderLiveDemo($('s-embed'));else $('s-embed').innerHTML=`<div class="block"><div class="ph">Live demo is loading.</div></div>`;
+ showScreen('embed');
+}
+
+/* overlay animation keyed to video time */
+function startOverlay(){
+ if(rafId)cancelAnimationFrame(rafId);
+ const vid=$('vid'),ov=$('ov');if(!vid||!ov)return;const ox=ov.getContext('2d');const C=MODULES[cur];
+ vid.play&&vid.play().catch(()=>{});
+ function loop(){const c=MODULES[cur];if(!document.body.contains(ov)||cur!==C.name&&!MODULES[cur]){} ox.clearRect(0,0,960,540);try{C.overlay(ox,vid.currentTime||0);}catch(e){}rafId=requestAnimationFrame(loop);}
+ rafId=requestAnimationFrame(loop);
+}
+
+/* timeline drag */
+function initTimeline(){const svg=$('tl'),head=$('tlhead'),vid=$('vid');if(!svg||!head)return;let drag=false;
+ function set(cx){const r=svg.getBoundingClientRect();let px=(cx-r.left)/r.width*1290;px=Math.max(0,Math.min(1290,px));head.setAttribute('x',px-1.5);if(vid&&vid.duration)vid.currentTime=(px/1290)*vid.duration;}
+ svg.onpointerdown=e=>{drag=true;set(e.clientX);svg.setPointerCapture(e.pointerId);};
+ svg.onpointermove=e=>{if(drag)set(e.clientX);};
+ svg.onpointerup=()=>{drag=false;};
+}
+
+/* init */
+openModule('promember');

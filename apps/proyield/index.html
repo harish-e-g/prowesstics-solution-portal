@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="build" content="20261028100614">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yield &amp; Scrap Management Dashboard | ProYield by Prowesstics</title>
+<meta name="description" content="Demo dashboard: live GO / NG tracking, raw material yield, scrap cost and stock for a manufacturer's anti-vibration lines. Prepared by Prowesstics (ProVision AI).">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Prowesstics | ProVision AI">
+<meta property="og:title" content="Yield &amp; Scrap Management Dashboard | ProYield">
+<meta property="og:description" content="Live GO / NG tracking, raw material yield, scrap cost and stock for anti-vibration lines. Demo prepared by Prowesstics.">
+<meta property="og:url" content="https://harish-e-g.github.io/prowesstics-solution-portal/apps/proyield/">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Prowesstics Yield and Scrap Management demo dashboard by Prowesstics">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Yield &amp; Scrap Management Dashboard | ProYield">
+<meta name="twitter:description" content="Live GO / NG tracking, raw material yield, scrap cost and stock. Demo prepared by Prowesstics.">
+<meta name="theme-color" content="#0A1F44">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A1F44'/%3E%3Ccircle cx='30' cy='32' r='13' fill='%235BB4BC'/%3E%3Cpath d='M22 46a18 18 0 1 0 6-32' fill='none' stroke='%23E8B452' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../fonts.css">
+<link rel="stylesheet" href="styles.css?v=20261028100614">
+<script src="lib/chart.umd.min.js?v=20261028100614"></script>
+<script src="lib/xlsx.full.min.js?v=20261028100614"></script>
+</head>
+<body>
+
+<div class="demo-ribbon" role="note">
+  <b>DEMO DASHBOARD</b>
+  <span>Caution: all figures are simulated for illustration only. This page is not connected to the customer systems and does not show actual plant data.</span>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <img src="assets/prowesstics-logo.png?v=20261028100614" alt="Prowesstics" class="logo-pwt" width="640" height="83">
+    <div class="brand-sub">ProVision AI</div>
+  </div>
+  <div class="title-block">
+    <h1>Yield &amp; Scrap Management <span class="demo-tag">Demo</span></h1>
+    <p>Raw material consumption, wastage and stock &nbsp;|&nbsp; plant</p>
+  </div>
+  <div class="client">
+  </div>
+  <div class="dl-wrap">
+    <button class="btn gold" id="btnDl" aria-haspopup="menu" aria-expanded="false">Download ▾</button>
+    <div class="dl-menu" id="dlMenu" role="menu" hidden>
+      <div class="dl-head">Current view and filters</div>
+      <button role="menuitem" data-fmt="pdf"><b>PDF report</b><span>Dashboard layout, A4 landscape</span></button>
+      <button role="menuitem" data-fmt="xlsx"><b>Excel report</b><span>Summary, lines, stock, trend and data sheets</span></button>
+      <button role="menuitem" data-fmt="png"><b>Dashboard image</b><span>Full-page PNG</span></button>
+      <button role="menuitem" data-fmt="html"><b>Interactive dashboard</b><span>Offline HTML file, opens in any browser</span></button>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="btn ghost" id="btnInputs" aria-controls="drawer">Edit inputs</button>
+    <button class="btn ghost" id="btnData">Upload / Download</button>
+  </div>
+</header>
+
+<nav class="viewtabs" role="tablist" aria-label="Views">
+  <button role="tab" data-view="live" class="on" aria-selected="true"><span class="live-dot" aria-hidden="true"></span>Live shift</button>
+  <button role="tab" data-view="monthly" aria-selected="false">Monthly analysis</button>
+</nav>
+
+<div id="viewLive">
+  <section class="shiftbar">
+    <div class="shift-id">
+      <span class="live-badge"><span class="live-dot" aria-hidden="true"></span>LIVE</span>
+      <b id="lvShift">Shift</b>
+      <span class="muted" id="lvShiftWin"></span>
+    </div>
+    <div class="shift-clock"><span class="muted">Clock</span> <b id="lvClock">--:--:--</b> <span class="muted" id="lvElapsed"></span></div>
+    <div class="shift-ctrl">
+      <span class="muted">Show</span>
+      <div class="seg" role="group" aria-label="Line filter" id="lvSel">
+        <button data-sel="all" class="on">All lines</button><button data-sel="0">Line 1</button><button data-sel="1">Line 2</button>
+      </div>
+    </div>
+    <div class="shift-ctrl">
+      <span class="muted">Speed</span>
+      <div class="seg" role="group" aria-label="Simulation speed" id="lvSpeed">
+        <button data-sp="1" class="on">1x</button><button data-sp="10">10x</button><button data-sp="60">60x</button>
+      </div>
+      <button class="btn ghost sm" id="lvPause">Pause</button>
+    </div>
+  </section>
+  <p class="feed-note" id="lvFeedNote">Simulated plant feed for demo: about 1,00,000 parts per shift across both lines, updating every second. In production this connects to press counters, weighing scales and ProVision AI cameras.</p>
+
+  <main>
+    <section class="kpis" id="lvKpis" aria-label="Live shift metrics"></section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Shift health</h2><span class="muted">Updates every second · marker shows target</span></div>
+      <div class="gauges" id="lvGauges"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Line 1 vs Line 2</h2><span class="muted">All lines, every KPI · updates every second</span></div>
+      <div id="lvScore"></div>
+      <div class="grid-2 lc-charts">
+        <div><div class="lc-sub">NG % by line · 5-minute windows</div><div class="chart-box"><canvas id="lvChCmpNg" aria-label="NG percent by line in five minute windows"></canvas></div></div>
+        <div><div class="lc-sub">Output per minute by line · last 60 minutes (dashed = plan)</div><div class="chart-box"><canvas id="lvChCmpOut" aria-label="Output per minute by line against plan"></canvas></div></div>
+      </div>
+    </section>
+
+    <section class="grid-live">
+      <div class="panel">
+        <div class="panel-head"><h2>Lines right now</h2><span class="muted">Last 5 minutes</span></div>
+        <div class="lines" id="lvLines"></div>
+      </div>
+      <div class="col-right">
+        <div class="panel">
+          <div class="panel-head"><h2><span class="live-dot" aria-hidden="true"></span>Live stream, GO vs NG</h2><span class="muted" id="lvStreamNow">Every 5 seconds, last 3 minutes</span></div>
+          <div class="chart-box"><canvas id="lvChStream" aria-label="GO and NG parts every 5 seconds, last 3 minutes"></canvas></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Output per minute, GO vs NG</h2><span class="muted">Last 60 minutes</span></div>
+          <div class="chart-box"><canvas id="lvChRate" aria-label="Parts per minute, GO and NG, last 60 minutes"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-3">
+      <div class="panel">
+        <div class="panel-head"><h2>NG % this shift</h2><span class="muted">5-minute buckets</span></div>
+        <div class="chart-box"><canvas id="lvChNg" aria-label="NG percent in five minute buckets with USL"></canvas></div>
+        <p class="chart-foot" id="lvNgFoot"></p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>NG reasons</h2><span class="muted">This shift</span></div>
+        <div class="chart-box"><canvas id="lvChReason" aria-label="NG parts by rejection reason"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Live RM consumption</h2><span class="muted">This shift</span></div>
+        <div id="lvRm"></div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="panel ai">
+        <div class="panel-head"><h2><span class="ai-dot" aria-hidden="true"></span>AI live insights</h2><span class="muted">Refreshes every 10 seconds</span></div>
+        <ul class="insights" id="lvInsights"></ul>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Event log</h2><span class="muted" id="lvEvCount"></span></div>
+        <ul class="events" id="lvEvents"></ul>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Line 1 vs Line 2: all KPIs</h2><span class="muted">Updates every second · ▲ marks the better line</span></div>
+      <div id="lvCompare"></div>
+    </section>
+
+    <footer class="foot">DEMO DASHBOARD. Prepared by Prowesstics IT Services Pvt. Ltd. for discussion only. All figures are simulated and illustrative.</footer>
+  </main>
+</div>
+
+<div id="viewMonthly" hidden>
+<section class="filters" aria-label="Filters">
+  <label>Period<select id="fMode"><option value="month">Single month</option><option value="cum">Cumulative (range)</option></select></label>
+  <label id="fFromWrap" hidden>From<select id="fFrom"></select></label>
+  <label><span id="fMonthLbl">Month</span><select id="fMonth"></select></label>
+  <div class="presets" id="fPresets" hidden role="group" aria-label="Quick ranges">
+    <button data-p="fy">FY to date</button><button data-p="3">Last 3 M</button><button data-p="6">Last 6 M</button><button data-p="12">All 12 M</button>
+  </div>
+  <label>Line<select id="fLine"></select></label>
+  <label>Variant<select id="fVariant"></select></label>
+  <label>Raw material<select id="fRm"></select></label>
+  <span class="filters-note" id="filterNote"></span>
+  <button class="btn link" id="btnReset" title="Restore the demo data">Reset demo data</button>
+</section>
+
+<main>
+  <section class="kpis" id="kpis" aria-label="Key metrics"></section>
+
+  <section class="grid-main">
+    <div class="panel" id="prodPanel">
+      <div class="panel-head">
+        <h2>Production details</h2>
+        <span class="muted" id="prodMonthLbl"></span>
+      </div>
+      <div class="lines" id="lineCards"></div>
+    </div>
+
+    <div class="col-right">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Available RM stock</h2>
+          <span class="muted" id="stockMonthLbl"></span>
+        </div>
+        <div id="stockTable"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Scrap % control chart</h2>
+          <div class="seg" role="group" aria-label="Control limit mode">
+            <button data-lim="auto" class="on">Auto (3σ)</button>
+            <button data-lim="manual">Manual</button>
+          </div>
+        </div>
+        <div class="limits-row" id="limitsRow">
+          <label>USL %<input type="number" step="0.1" id="inUsl"></label>
+          <label>LSL %<input type="number" step="0.1" id="inLsl"></label>
+        </div>
+        <div class="chart-box tall"><canvas id="chSpc" aria-label="Monthly scrap percent with average, USL and LSL"></canvas></div>
+        <p class="chart-foot" id="spcFoot"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid-3">
+    <div class="panel">
+      <div class="panel-head"><h2 id="partsTitle">Produced parts vs month</h2></div>
+      <div class="chart-box"><canvas id="chParts" aria-label="Good parts produced per month by line"></canvas></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2 id="wasteTitle">Wastage kg by raw material</h2></div>
+      <div class="chart-box"><canvas id="chWaste" aria-label="Wastage kilograms per month by raw material"></canvas></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Set vs actual consumption</h2><span class="muted" id="svaLbl"></span></div>
+      <div class="chart-box"><canvas id="chSva" aria-label="Set versus actual RM consumption for selected month"></canvas></div>
+    </div>
+  </section>
+
+  <section class="grid-3">
+    <div class="panel">
+      <div class="panel-head"><h2>Where the wasted material goes</h2><span class="muted" id="wfLbl"></span></div>
+      <div class="chart-box"><canvas id="chFlow" aria-label="Wasted material by cause"></canvas></div>
+      <p class="chart-foot" id="wfFoot"></p>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Scrap cost share</h2><span class="muted" id="dnLbl"></span></div>
+      <div class="chart-box donut-box"><canvas id="chDonut" aria-label="Share of scrap cost by material"></canvas><div class="donut-center" id="dnCenter"></div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Scrap % heatmap</h2><span class="muted">Month × line</span></div>
+      <div id="heatmap" class="heat-wrap"></div>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="panel ai">
+      <div class="panel-head">
+        <h2><span class="ai-dot" aria-hidden="true"></span>AI insights</h2>
+        <span class="muted">Auto-generated from the current data</span>
+      </div>
+      <ul class="insights" id="insights"></ul>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>What-if simulator</h2><span class="muted" id="wiLbl"></span></div>
+      <div class="slider">
+        <div class="slider-top"><span>Reduce wastage by</span><b id="wiWasteVal">20%</b></div>
+        <input type="range" id="wiWaste" min="0" max="60" step="5" value="20">
+      </div>
+      <div class="slider">
+        <div class="slider-top"><span>RM price change</span><b id="wiPriceVal">0%</b></div>
+        <input type="range" id="wiPrice" min="-20" max="20" step="1" value="0">
+      </div>
+      <div class="wi-results" id="wiResults"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Raw material master</h2>
+      <span class="muted">Demo assumptions for a rubber-to-metal bonded AVS plant. Confirm with the customer.</span>
+    </div>
+    <div id="rmMaster" class="table-wrap"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Data table</h2>
+      <button class="btn ghost sm" id="btnTable" aria-expanded="false">Show table</button>
+    </div>
+    <div id="dataTable" class="table-wrap" hidden></div>
+  </section>
+
+  <footer class="foot">
+    DEMO DASHBOARD. Prepared by Prowesstics IT Services Pvt. Ltd. for discussion only. All figures are simulated and illustrative. Build <span id="buildId"></span>.
+  </footer>
+</main>
+</div>
+
+<!-- Inputs drawer -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="Edit inputs">
+  <div class="drawer-head">
+    <h2>Edit inputs</h2>
+    <button class="btn ghost sm" id="btnClose">Close</button>
+  </div>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="prod" class="on">Production</button>
+    <button role="tab" data-tab="stock">Stock &amp; inward</button>
+    <button role="tab" data-tab="std">Part weights &amp; rates</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <p class="drawer-foot">Changes apply instantly and stay saved in this browser.</p>
+</aside>
+
+<!-- Upload / download dialog -->
+<dialog id="dlgData">
+  <h2>Upload or download data</h2>
+  <ol class="steps">
+    <li><b>Download the template</b> (Excel, 4 sheets: Production, Part Weights, Stock, Rates). It is pre-filled with the current data.</li>
+    <li>Replace the numbers with real plant data. Keep the column headings as they are.</li>
+    <li><b>Upload</b> the file. The whole dashboard refreshes.</li>
+  </ol>
+  <div class="dlg-actions">
+    <button class="btn" id="btnTemplate">Download template (.xlsx)</button>
+    <label class="btn ghost file">Upload .xlsx<input type="file" id="fileIn" accept=".xlsx,.xls,.csv"></label>
+  </div>
+  <p class="muted" id="uploadMsg"></p>
+  <div class="dlg-actions end"><button class="btn ghost" id="btnDlgClose">Close</button></div>
+</dialog>
+
+<script src="viz.js?v=20261028100614"></script>
+<script src="materials.js?v=20261024121736"></script>
+<script src="app.js?v=20261028100614"></script>
+<script src="live.js?v=20261028100614"></script>
+<div class="toast" id="toast" hidden></div>
+<script src="lib/jspdf.umd.min.js?v=20261028100614" defer></script>
+<script src="lib/html2canvas.min.js?v=20261028100614" defer></script>
+<script src="export.js?v=20261028100614"></script>
+<script src="refresh.js?v=20261028100614"></script>
+</body>
+</html>

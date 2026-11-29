@@ -1,0 +1,12 @@
+# Raw source clips from Pexels (large). Only the cut media/ feeds and sheets/ ship.
+footage/
+
+# Internal working docs (not for the public site)
+PWT_APP_PORTAL_Handover.md
+PWT_APP_PORTAL_Brief_Rev2.md
+design_ref/
+*.bak
+
+# OS / test artifacts
+.DS_Store
+__test.html
