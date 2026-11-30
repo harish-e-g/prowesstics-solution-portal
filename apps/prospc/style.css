@@ -852,3 +852,14 @@ body {
   .badge-yellow { background: #fef9c3 !important; color: #a16207 !important; border: 1px solid #fde047 !important; }
   .badge-red    { background: #fee2e2 !important; color: #b91c1c !important; border: 1px solid #fca5a5 !important; }
 }
+
+/* ===== Part A · glass / glossy restyle to match the Prowesstics portal (surface only) ===== */
+.card, .mini-card, .status-kpi, .alert-item, .alert-drawer, .spc-item, .toast { border-radius: 16px; }
+.card, .mini-card {
+  background: rgba(255,255,255,.76);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1); backdrop-filter: blur(16px) saturate(1.1);
+  border: 1px solid rgba(255,255,255,.72);
+  box-shadow: 0 1px 0 rgba(255,255,255,.75) inset, 0 10px 26px rgba(10,31,68,.10), 0 2px 6px rgba(10,31,68,.05);
+}
+.tab-btn, .shift-tab, .btn-sm, .badge-green, .badge-yellow, .badge-red { border-radius: 999px; }
+.icon-btn, .export-btn, .date-input, .alert-ack-btn { border-radius: 11px; }

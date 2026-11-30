@@ -410,3 +410,15 @@ b,strong,th,h1,h2,h3{font-weight:600}
 @media (max-width:900px){ .lc-bar-cell{display:none} }
 @media (max-width:900px){ .lc-table th,.lc-table td{white-space:normal;padding:7px 6px} .lc-pill{white-space:normal} }
 [hidden]{display:none !important}
+
+/* ===== Part A · glass / glossy restyle to match the Prowesstics portal (surface only) ===== */
+.panel, .kpi, .chart-box, .gauge, .card, .drawer, .dlg { border-radius: 16px; }
+.panel, .chart-box {
+  background: rgba(255,255,255,.76);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1); backdrop-filter: blur(16px) saturate(1.1);
+  border: 1px solid rgba(255,255,255,.72);
+  box-shadow: 0 1px 0 rgba(255,255,255,.75) inset, 0 10px 26px rgba(10,31,68,.10), 0 2px 6px rgba(10,31,68,.05);
+}
+.kpi { box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 6px 18px rgba(10,31,68,.08); }
+.btn { border-radius: 11px; }
+[role=tab] { border-radius: 14px 14px 0 0; }
