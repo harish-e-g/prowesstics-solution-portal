@@ -475,7 +475,23 @@ function closeModal(id){$(id).classList.remove('on');}
 /* embed + external */
 function renderEmbed(C){
  if(C.kind==='embed'){$('s-embed').innerHTML=`<div class="greet"><h1>${C.name}</h1><span class="cap">${C.user.toUpperCase()} · OPENS INSIDE THE PORTAL</span></div><iframe class="embframe" src="${C.src}" title="${C.name}"></iframe>`;}
- else {$('s-embed').innerHTML=`<div class="greet"><h1>${C.name}</h1></div><div class="block extpanel"><div style="font-weight:800;font-size:17px">The ProTrace station cockpit is a separate live application.</div><p style="color:var(--sub);max-width:640px">It is hosted on its own server and is being wired to open inside this portal. For now it opens in a new tab. The in-portal embed follows once the cockpit sends the frame-ancestors header.</p><a class="btn pri" href="${C.url}" target="_blank" rel="noopener">Open the ProTrace cockpit</a></div>`;}
+ else {
+  // ProTrace is a separate app on its own server. Its response headers were checked and it returns
+  // X-Frame-Options: DENY and CSP frame-ancestors 'none', so it genuinely refuses to be framed - and
+  // that block cannot be fixed from this static portal, nor reliably detected from the client (a
+  // blocked cross-origin frame is indistinguishable from an allowed one). Per REV7 Part B we keep the
+  // user inside the portal with an honest message - never a new tab, never a navigation away. If the
+  // cockpit server is later changed to allow this origin, swap this panel for:
+  //   <iframe class="embframe" src="${C.url}" title="${C.name}"></iframe>
+  $('s-embed').innerHTML=`<div class="greet"><h1>${C.name}</h1><span class="cap">${C.user.toUpperCase()} · STAYS INSIDE THE PORTAL</span></div>
+   <div class="block extpanel">
+    <div style="font-weight:800;font-size:17px">The ProTrace cockpit can't be embedded yet</div>
+    <p style="color:var(--sub);max-width:680px">The portal tried to open the ProTrace station cockpit inside this page, but the cockpit's own server refuses to be framed: it returns <b>X-Frame-Options: DENY</b> and <b>Content-Security-Policy: frame-ancestors 'none'</b>. That is a setting on the cockpit's server, not something this static portal can change - so it stays here inside the portal rather than opening a separate tab or a separate login.</p>
+    <p style="color:var(--sub);max-width:680px">Follow-up for whoever administers <b>protrace-cockpit-staging.up.railway.app</b>: allow this portal's origin to frame the cockpit (relax <b>X-Frame-Options</b> and set a permissive <b>frame-ancestors</b>). Once that ships, this panel can embed the live cockpit.</p>
+    <div class="cap" style="margin-top:4px">COCKPIT ADDRESS</div>
+    <div style="font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--ink);word-break:break-all">${esc(C.url)}</div>
+   </div>`;
+ }
 }
 
 /* live demo placeholder (built in a later step) */
