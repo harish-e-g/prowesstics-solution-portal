@@ -339,12 +339,12 @@ function renderLive(){
  <div id="askresult" class="askresult" hidden></div>
  <div class="pains" id="pains"></div>
  <div class="cams">
-  <div class="feedbig"><video id="vid" src="${C.feeds.big.src}" muted loop autoplay playsinline></video><canvas id="ov" width="960" height="540"></canvas><div class="camlbl">${C.feeds.big.label}</div></div>
+  <div class="feedbig"><video id="vid" src="${C.feeds.big.src}" muted loop autoplay playsinline></video><canvas id="ov" width="960" height="540"></canvas><div class="live" style="position:absolute;left:8px;top:8px;z-index:3;background:rgba(0,0,0,.55);padding:3px 9px;border-radius:999px;color:#fff"><span class="pd"></span>LIVE</div><div class="camlbl">${C.feeds.big.label}</div></div>
   <div class="smallcol">${smalls}</div>
   <div class="rail"><div class="rh"><div class="cap">${C.railTitle}</div></div><div id="rail"></div></div>
  </div>
  <div class="tl"><div class="cap">TODAY ON ONE LINE · DRAG TO REPLAY ANY MOMENT ON THE CAMERAS ABOVE</div>
-  <svg id="tl" viewBox="0 0 1290 50" role="img" aria-label="Timeline of the day">${C.timeline}<rect id="tlhead" x="478" y="0" width="3" height="32" style="fill:var(--a1)"></rect><text x="6" y="46" font-size="12" fill="#4B5670">05:00</text><text x="320" y="46" font-size="12" fill="#4B5670">09:00</text><text x="636" y="46" font-size="12" fill="#4B5670">13:00</text><text x="952" y="46" font-size="12" fill="#4B5670">17:00</text><text x="1240" y="46" font-size="12" fill="#4B5670">21:00</text></svg></div>
+  <svg id="tl" viewBox="0 0 1290 50" role="img" aria-label="Timeline of the day">${C.timeline}<rect id="tlhead" x="478" y="0" width="3" height="32" style="fill:var(--a1)"></rect><text x="6" y="46" font-size="12" style="fill:var(--ink2)">05:00</text><text x="320" y="46" font-size="12" style="fill:var(--ink2)">09:00</text><text x="636" y="46" font-size="12" style="fill:var(--ink2)">13:00</text><text x="952" y="46" font-size="12" style="fill:var(--ink2)">17:00</text><text x="1240" y="46" font-size="12" style="fill:var(--ink2)">21:00</text></svg></div>
  <div class="lower">
   <div class="reg"><div class="reghead"><div class="cap">${C.user.toUpperCase()}'S REGISTER · TAP A ROW FOR THE RECORD</div><div class="filters" id="filters"></div></div><div class="tablewrap"><table id="regtable"></table></div></div>
   <div class="insight"><div class="cap">${C.insightTitle}</div><div class="heat" id="heat">${C.insight()}</div><div class="legend"><span>Low</span><span style="display:flex;gap:2px">${[0.08,0.3,0.5,0.72,0.95].map(v=>`<span class="cell" style="background:${heatColor(v)}"></span>`).join('')}</span><span>High</span></div><div class="concl">${C.conclusion}</div></div>
@@ -395,7 +395,29 @@ function renderRecords(){const C=MODULES[cur];
 }
 
 /* reports */
-function renderReports(){const C=MODULES[cur];$('s-reports').innerHTML=`<div class="greet"><h1>${C.name} · reports</h1></div><div class="block"><h3>${C.reportTitle}</h3><div class="cap">TO: ${C.user.toUpperCase()} · SAMPLE</div><div class="mailv">${C.report().map(r=>`<div class="mrow"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div><div class="foot">Illustrative figures. Recipients and timing are set with the customer.</div></div>`;}
+/* ===== REV8 dashboard widgets ===== */
+const ANALYTICS={
+ proinspect:{ring:{pct:98,val:'98%',label:'First-pass OK'},bars:{title:'Holds by station',labels:['ST-2','ST-4','ST-7'],vals:[2,4,1]}},
+ prowms:{ring:{pct:86,val:'86%',label:'Exceptions closed'},bars:{title:'Exceptions by bay',labels:['A-01','A-03','A-05','A-07','C-02'],vals:[1,3,1,2,1]}},
+ promember:{ring:{pct:88,val:'88%',label:'Fees current'},bars:{title:'Visits by day',labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],vals:[24,22,26,20,31,14,9]},crew:true},
+ proshield:{ring:{pct:75,val:'75%',label:'Cases cleared'},bars:{title:'Cases by lane',labels:['L1','L2','L3','L4','L5'],vals:[1,1,4,1,1]}},
+ prosafe:{ring:{pct:100,val:'100%',label:'D4 evacuated'},bars:{title:'Events by zone',labels:['A1','B2','C3','D4','E5','F6'],vals:[1,0,1,2,1,0]}}
+};
+function wRing(pct,val,label){const r=62,c=2*Math.PI*r,off=c*(1-Math.max(0,Math.min(100,pct))/100);return `<div class="ring"><svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="${r}" fill="none" style="stroke:var(--track)" stroke-width="12"></circle><circle cx="75" cy="75" r="${r}" fill="none" style="stroke:var(--a1)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"></circle></svg><div class="rc"><div class="rv">${esc(val)}</div><div class="rl">${esc(label)}</div></div></div>`;}
+function wKpi(pairs){return `<div class="kpi">${pairs.map(p=>`<div class="ki"><div class="kv">${esc(String(p[1]))}</div><div class="kl">${esc(p[0])}</div></div>`).join('')}</div>`;}
+function wBars(b){const mx=Math.max(1,...b.vals);return `<div class="bars">${b.vals.map((v,i)=>`<div class="bar" style="height:${Math.max(5,Math.round(v/mx*100))}%"><span>${esc(b.labels[i])}</span></div>`).join('')}</div>`;}
+function crewPeople(){return (typeof GMEM!=='undefined'?GMEM:[]).slice(0,8).map(m=>({name:m.n,sub:m.fees==='DUE'?'Fees due':(m.in?'On the floor':'Member'),active:Math.max(1,Math.min(7,Math.round(m.week||0)))}));}
+function wCrew(people){return `<div class="crew">${people.map(p=>`<div class="crewBox"><div class="cn">${esc(p.name)}</div><div class="cs">${esc(p.sub)}</div><div class="crewDots">${Array.from({length:7},(_,i)=>`<i class="${i<p.active?'':'off'}"></i>`).join('')}</div></div>`).join('')}</div>`;}
+function renderReports(){const C=MODULES[cur];const A=ANALYTICS[cur];const kpis=C.report().slice(0,6);
+ const over=`<div class="grid" id="repOver">`+
+  (A&&A.ring?`<div class="card c4"><div class="ct">Headline</div>${wRing(A.ring.pct,A.ring.val,A.ring.label)}<div class="legend2"><span class="lg"><span class="dot" style="background:var(--a1)"></span>Done</span><span class="lg"><span class="dot" style="background:var(--track)"></span>Remaining</span></div></div>`:'')+
+  `<div class="card ${A&&A.ring?'c8':'c12'}"><div class="ct">Key figures</div>${wKpi(kpis)}</div>`+
+  (A&&A.bars?`<div class="card ${A&&A.crew?'c6':'c12'}"><div class="ct">${esc(A.bars.title)}</div>${wBars(A.bars)}</div>`:'')+
+  (A&&A.crew?`<div class="card c6"><div class="ct">Who is active now</div>${wCrew(crewPeople())}</div>`:'')+
+  `</div>`;
+ const detail=`<div class="card" id="repDetail" style="display:none"><div class="ct">${esc(C.reportTitle||(C.name+' report'))}</div><div class="mailv">${C.report().map(r=>`<div class="mrow"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('')}</div><div class="foot">Illustrative figures. Recipients and timing are set with the customer.</div></div>`;
+ $('s-reports').innerHTML=`<div class="greet"><h1>${C.name} · reports</h1><span class="live"><span class="pd"></span>LIVE DATA · SAMPLE</span></div><div class="reghead"><div class="cap">TO: ${C.user.toUpperCase()} · SAMPLE</div><div class="seg" id="repseg"><button aria-pressed="true" data-v="over">Overview</button><button aria-pressed="false" data-v="detail">Detail</button></div></div>${over}${detail}`;
+ const seg=$('repseg');if(seg)seg.querySelectorAll('button').forEach(b=>b.onclick=()=>{seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');const d=b.dataset.v==='detail';const ov=$('repOver'),dt=$('repDetail');if(ov)ov.style.display=d?'none':'';if(dt)dt.style.display=d?'':'none';});}
 
 /* actions log */
 function renderActions(){

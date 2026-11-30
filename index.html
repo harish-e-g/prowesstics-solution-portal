@@ -186,6 +186,48 @@ td .nm{font-weight:800}
 @keyframes recblink{0%,100%{opacity:1;transform:translate(-50%,-50%) scale(1)}50%{opacity:.22;transform:translate(-50%,-50%) scale(.68)}}
 @media (prefers-reduced-motion:reduce){.livedemo .rec::before{animation:none}}
 @media (prefers-reduced-motion:reduce){.tablewrap.pulse{animation:none}}
+
+/* ===== REV8 dashboard widgets (12-col glass grid, ring, KPI+legend, segmented, live pulse, bars/meter, crew) ===== */
+.grid{display:grid;gap:16px;grid-template-columns:repeat(12,1fr)}
+.card{background:linear-gradient(150deg,var(--card1),var(--card2) 55%);-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 10px 30px var(--shadow),0 2px 8px rgba(0,0,0,.4);padding:16px;display:flex;flex-direction:column;gap:12px}
+.card .ct{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--sub);text-transform:uppercase}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c6{grid-column:span 6}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media(max-width:1100px){.c3{grid-column:span 6}.c4{grid-column:span 6}.c8{grid-column:span 12}.c6{grid-column:span 12}}
+@media(max-width:700px){.grid{grid-template-columns:repeat(6,1fr)}.c3,.c4,.c6,.c8,.c12{grid-column:span 6}}
+.ring{position:relative;width:150px;height:150px;margin:4px auto}
+.ring svg{transform:rotate(-90deg);display:block}
+.ring .rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.ring .rv{font-size:30px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.ring .rl{font-size:11px;color:var(--sub);font-weight:700;text-align:center;max-width:120px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
+.kpi .ki{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.kpi .kv{font-size:21px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi .kl{font-size:11px;color:var(--sub);font-weight:700}
+.legend2{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--sub);margin-top:2px}
+.legend2 .lg{display:flex;align-items:center;gap:6px}
+.legend2 .dot{width:10px;height:10px;border-radius:3px;flex:none}
+.seg{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.seg button{padding:5px 14px;font-size:12.5px;font-weight:800;border-radius:999px;color:var(--sub)}
+.seg button[aria-pressed="true"]{background:var(--a1);color:var(--onAccent)}
+.live{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:800;color:var(--sub);letter-spacing:.04em}
+.live .pd{width:9px;height:9px;border-radius:50%;background:var(--a1);box-shadow:0 0 0 0 var(--tint1);animation:pulseDot 1.8s ease-out infinite}
+@keyframes pulseDot{0%{box-shadow:0 0 0 0 var(--tint1)}70%{box-shadow:0 0 0 10px rgba(0,0,0,0)}100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}}
+@media (prefers-reduced-motion:reduce){.live .pd{animation:none}}
+.bars{display:flex;align-items:flex-end;gap:7px;height:118px;padding-bottom:20px}
+.bars .bar{flex:1;background:linear-gradient(180deg,var(--a1),var(--a2));border-radius:6px 6px 3px 3px;min-height:4px;position:relative}
+.bars .bar span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:10px;color:var(--sub)}
+.mrowm{display:flex;flex-direction:column;gap:9px}
+.mrowm .mr2{display:flex;flex-direction:column;gap:4px}
+.mrowm .ml{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700}
+.meter{height:9px;border-radius:999px;background:var(--track);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--a2),var(--a1))}
+.crew{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.crewBox{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.crewBox .cn{font-size:13px;font-weight:800}
+.crewBox .cs{font-size:11px;color:var(--sub)}
+.crewDots{display:flex;gap:3px;flex-wrap:wrap}
+.crewDots i{width:9px;height:9px;border-radius:50%;background:var(--a1)}
+.crewDots i.off{background:var(--track)}
 </style>
 </head>
 <body>
