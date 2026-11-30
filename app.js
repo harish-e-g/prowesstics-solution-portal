@@ -308,7 +308,7 @@ $('subnav').innerHTML=SUB.map(s=>`<button data-s="${s[0]}">${s[1]}</button>`).jo
 document.querySelectorAll('#subnav button').forEach(b=>b.onclick=()=>showSub(b.dataset.s));
 
 function openModule(id){
- cur=id;painSel=null;filterFn=null;regFilter='all';chipSel='all';
+ cur=id;painSel=null;filterFn=null;regFilter='all';chipSel='all';activeLabel=null;
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===id));
  $('livedemo').classList.remove('on');
  const C=MODULES[id];
@@ -330,6 +330,7 @@ function renderLive(){
  $('s-live').innerHTML=`
  <div class="greet"><h1 id="greet">${C.greet(new Date().getHours())}</h1>
   <div class="ask"><div class="cap">ASK · PICK A QUESTION</div><div class="askq" id="askq"></div></div></div>
+ <div id="askresult" class="askresult" hidden></div>
  <div class="pains" id="pains"></div>
  <div class="cams">
   <div class="feedbig"><video id="vid" src="${C.feeds.big.src}" muted loop autoplay playsinline></video><canvas id="ov" width="960" height="540"></canvas><div class="camlbl">${C.feeds.big.label}</div></div>
@@ -349,14 +350,23 @@ function renderLive(){
  startOverlay();initTimeline();
 }
 function renderAsk(){const C=MODULES[cur];$('askq').innerHTML=C.asks.map((a,i)=>`<button data-i="${i}">${a[0]}</button>`).join('');
- $('askq').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('askq').querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');painSel=null;document.querySelectorAll('.pain').forEach(p=>p.classList.remove('sel'));filterFn=C.asks[+b.dataset.i][1];regFilter='flt';renderReg();});}
+ $('askq').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('askq').querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');painSel=null;document.querySelectorAll('.pain').forEach(p=>p.classList.remove('sel'));applyFilter(C.asks[+b.dataset.i][1],C.asks[+b.dataset.i][0]);});}
 function renderPains(){const C=MODULES[cur];$('pains').innerHTML=C.pains.map((p,i)=>{const n=val(p.n);return `<button class="pain ${p.cls}" data-i="${i}"><div class="pc">${p.cap}</div><div class="pr"><span class="pn num">${n}</span><span style="display:flex;flex-direction:column;gap:2px"><span class="pt">${p.t}</span><span class="pd">${val(p.d)}</span></span></div></button>`;}).join('');
- document.querySelectorAll('.pain').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(painSel===i){painSel=null;filterFn=null;regFilter='all';}else{painSel=i;filterFn=C.pains[i].f;regFilter='flt';}document.querySelectorAll('.pain').forEach((p,j)=>p.classList.toggle('sel',j===painSel));$('askq').querySelectorAll('button').forEach(x=>x.classList.remove('on'));renderReg();});}
+ document.querySelectorAll('.pain').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if($('askq'))$('askq').querySelectorAll('button').forEach(x=>x.classList.remove('on'));if(painSel===i){clearFilter();}else{painSel=i;document.querySelectorAll('.pain').forEach((p,j)=>p.classList.toggle('sel',j===i));applyFilter(C.pains[i].f,C.pains[i].cap);}});}
 function curRows(){const C=MODULES[cur];let list=C.rows.slice();if(regFilter==='flt'&&filterFn)list=list.filter(filterFn);else if(chipSel!=='all'){const ch=C.chips.find(c=>c[0]===chipSel);if(ch)list=list.filter(ch[2]);}return list;}
+/* every Ask/pain click lands a visible answer: inline strip under ASK, chip-row state, scroll + pulse */
+function applyFilter(fn,label){filterFn=fn;regFilter='flt';activeLabel=label;renderReg();scrollReg();}
+function clearFilter(){filterFn=null;regFilter='all';activeLabel=null;chipSel='all';painSel=null;document.querySelectorAll('.pain').forEach(p=>p.classList.remove('sel'));if($('askq'))$('askq').querySelectorAll('button').forEach(x=>x.classList.remove('on'));renderReg();}
+function showAnswer(){const el=$('askresult');if(!el)return;const C=MODULES[cur];if(regFilter!=='flt'||!activeLabel){el.hidden=true;el.innerHTML='';return;}const list=curRows();const names=list.slice(0,6).map(r=>esc(C.key(r))).join(', ');const extra=list.length>6?', +'+(list.length-6)+' more':'';el.hidden=false;el.innerHTML=`<span class="ansdot"></span><span><b>${esc(activeLabel)}</b> &rarr; <b>${list.length}</b> ${list.length===1?'result':'results'}${list.length?': '+names+extra:''}</span><button class="ansx" onclick="clearFilter()">Clear</button>`;}
+function scrollReg(){const t=$('regtable');if(!t)return;const tw=t.closest('.tablewrap');(tw||t).scrollIntoView({behavior:'smooth',block:'center'});if(tw){tw.classList.remove('pulse');void tw.offsetWidth;tw.classList.add('pulse');setTimeout(()=>tw.classList.remove('pulse'),1500);}}
 function renderReg(){const C=MODULES[cur];const list=curRows();const t=$('regtable');if(!t)return;
  t.innerHTML=`<thead><tr>${C.cols.map(c=>`<th>${c.h}</th>`).join('')}</tr></thead><tbody>${list.map(r=>`<tr class="mrow" data-k="${esc(C.key(r))}">${C.cols.map(c=>`<td class="${c.n?'n':''}">${c.g(r)}</td>`).join('')}</tr>`).join('')}</tbody>`;
  t.querySelectorAll('.mrow').forEach(tr=>tr.onclick=()=>openRecord(tr.dataset.k));
- const f=$('filters');if(f){f.innerHTML=C.chips.map(c=>`<button data-c="${c[0]}" class="${chipSel===c[0]&&regFilter==='all'?'on':''}">${c[1]}</button>`).join('');f.querySelectorAll('button').forEach(b=>b.onclick=()=>{chipSel=b.dataset.c;regFilter='all';filterFn=null;painSel=null;document.querySelectorAll('.pain').forEach(p=>p.classList.remove('sel'));$('askq')&&$('askq').querySelectorAll('button').forEach(x=>x.classList.remove('on'));renderReg();});}
+ const f=$('filters');if(f){
+  if(regFilter==='flt'&&activeLabel){f.innerHTML=`<button class="ansclear" onclick="clearFilter()">Answering: ${esc(activeLabel)} &nbsp;·&nbsp; show all</button>`;}
+  else{f.innerHTML=C.chips.map(c=>`<button data-c="${c[0]}" class="${chipSel===c[0]?'on':''}">${c[1]}</button>`).join('');f.querySelectorAll('button[data-c]').forEach(b=>b.onclick=()=>{chipSel=b.dataset.c;regFilter='all';filterFn=null;activeLabel=null;painSel=null;document.querySelectorAll('.pain').forEach(p=>p.classList.remove('sel'));if($('askq'))$('askq').querySelectorAll('button').forEach(x=>x.classList.remove('on'));renderReg();});}
+ }
+ showAnswer();
 }
 function renderRail(){const C=MODULES[cur];const items=C.rail();$('rail').innerHTML=items.map(it=>{
  const acts=it.alert?`<div class="ra">${actBtns(it.row)}</div>`:'';

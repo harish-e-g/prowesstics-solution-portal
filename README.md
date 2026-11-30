@@ -4,6 +4,10 @@ Harish E G's sales tool for ProVision AI, shown to manufacturers and other buyer
 like a working industrial AI application, not a web page with a marketing video. Light "Sunrise Ops"
 theme, UX 4 layout, Avenir only.
 
+> This repo is the **Prowesstics Solution Portal** only (ProInspect AI, ProWMS AI, ProTrace AI,
+> ProSPC AI, ProYield AI, ProMember AI, ProShield AI, ProSafe AI). It is **not** SalesDay / PERCH / PIP+
+> and shares no code, data or scope with that separate product.
+
 **Live site:** https://harish-e-g.github.io/prowesstics-solution-portal/
 
 ## The eight solutions
@@ -19,8 +23,8 @@ is what that user manages, and the picture answers that user's main planning que
 | ProShield AI | Loss prevention | Suspected miss-scans at the self-checkout, flagged for staff review. Flags the item, never the person | This repo (camera) |
 | ProSafe AI | Safety officer | Fire and smoke: active alarm, time to detect, people in zone, responders, site zone map | This repo (camera) |
 | ProTrace AI | Quality head | Station verification cockpit | External app (Railway), opens from a panel |
-| ProSPC | Operator, quality engineer | Statistical process control dashboard | Embedded from `apps/prospc/`, Sunrise theme |
-| ProYield | Plant head, finance | Live line and yield / scrap dashboard | Embedded from `apps/proyield/`, Sunrise theme |
+| ProSPC AI | Operator, quality engineer | Statistical process control dashboard | Embedded from `apps/prospc/`, Sunrise theme |
+| ProYield AI | Plant head, finance | Live line and yield / scrap dashboard | Embedded from `apps/proyield/`, Sunrise theme |
 
 Every camera solution has four views: **Live** (the UX 4 screen), **Records** (the register and a
 per-record page), **Reports** (the periodic note) and **Actions** (a log of every action taken). No
@@ -71,8 +75,8 @@ media/          MP4 feeds and Live demo sample files
 lib/ort/        onnxruntime-web runtime (shipped, no CDN at run time)
 models/         YOLOX ONNX models (Apache-2.0)
 logos/          confirmed client logos (empty until Harish supplies them)
-apps/prospc/    ProSPC dashboard, embedded, Sunrise theme, Chart.js bundled locally
-apps/proyield/  ProYield dashboard, embedded, Sunrise theme
+apps/prospc/    ProSPC AI dashboard, embedded, Sunrise theme, Chart.js bundled locally
+apps/proyield/  ProYield AI dashboard, embedded, Sunrise theme
 footage/        raw source clips from Pexels (gitignored; only media/ ships)
 ```
 
