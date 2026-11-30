@@ -41,7 +41,7 @@ const WB={0:[330,262,96,486],4:[330,266,96,482],14:[445,150,58,490],20:[452,250,
 const MB={0:[602,282,96,486],4:[602,286,96,482],14:[570,150,62,490],20:[516,256,58,486],24:[520,278,55,484],29.6:[516,270,58,486]};
 MODULES.promember={kind:'camera',name:'ProMember AI',user:'Gym owner',
  greet:h=>`Good ${part(h)}. Here is your gym at ${String(h).padStart(2,'0')}:00.`,
- feeds:{big:{src:'media/_placeholder.mp4',label:'CAM-02 · FREE WEIGHTS'},smalls:[{src:'media/_placeholder.mp4',label:'CAM-01 · ENTRY',flag:'1 entry needs a look · two on one swipe',flagAct:{title:'Two people on one swipe · entry 07:58',name:'Entry 07:58',what:'Sent to front desk to check',ch:'Front desk',msg:'One swipe at 07:58 let in two people. Ask the front desk to check the entry clip, confirm the second person, and add a note to the member record.'}},{src:'media/_placeholder.mp4',label:'CAM-03 · CARDIO'}]},
+ feeds:{big:{src:'media/gym_weights.mp4',label:'CAM-02 · FREE WEIGHTS'},smalls:[{src:'media/gym_entry.mp4',label:'CAM-01 · ENTRY',flag:'1 entry needs a look · two on one swipe',flagAct:{title:'Two people on one swipe · entry 07:58',name:'Entry 07:58',what:'Sent to front desk to check',ch:'Front desk',msg:'One swipe at 07:58 let in two people. Ask the front desk to check the entry clip, confirm the second person, and add a note to the member record.'}},{src:'media/gym_cardio.mp4',label:'CAM-03 · CARDIO'}]},
  overlay:(ox,t)=>{
   const w=obj(lerpKF(WB,t),'DIVYA R','Monthly · Paid','#F8BB5D');
   const m=obj(lerpKF(MB,t),'SANJAY P','Quarterly · Due','#E14B4B');
@@ -100,7 +100,7 @@ const INUN=[
 ];
 MODULES.proinspect={kind:'camera',name:'ProInspect AI',user:'Line supervisor',
  greet:h=>`Good ${part(h)}. Two units are held on line 2 at ${String(h).padStart(2,'0')}:00.`,
- feeds:{big:{src:'media/asm.mp4',label:'CAM-04 · STATION ST-4'},smalls:[{src:'media/asm.mp4',label:'CAM-05 · ST-2'},{src:'media/asm.mp4',label:'CAM-06 · ST-7'}]},
+ feeds:{big:{src:'media/insp_st4.mp4',label:'CAM-04 · STATION ST-4'},smalls:[{src:'media/insp_st2.mp4',label:'CAM-05 · ST-2'},{src:'media/insp_st7.mp4',label:'CAM-06 · ST-7'}]},
  overlay:(ox)=>{oBox(ox,330,120,636,505,'#2EBDD6');oTag(ox,330,120-26,['MOTHER PART · UNIT #118'],'#2EBDD6');oRing(ox,392,232,30,'#E14B4B');oTag(ox,362,172,['MISSING','Long bolt + washer · pos 4'],'#E14B4B');},
  pains:[
   {cls:'p-coral',cap:'UNITS HELD NOW',n:()=>INUN.filter(u=>u.status==='HELD').length,t:'held at a station',d:()=>INUN.filter(u=>u.status==='HELD').map(u=>u.u).join(', '),f:u=>u.status==='HELD'},
@@ -149,7 +149,7 @@ const WTASK=[
 ];
 MODULES.prowms={kind:'camera',name:'ProWMS AI',user:'Stores manager',
  greet:h=>`Good ${part(h)}. Three pallets are held in stores at ${String(h).padStart(2,'0')}:00.`,
- feeds:{big:{src:'media/wh.mp4',label:'CAM-12 · AISLE A'},smalls:[{src:'media/wh.mp4',label:'CAM-13 · AISLE B'},{src:'media/wh.mp4',label:'CAM-14 · DISPATCH'}]},
+ feeds:{big:{src:'media/wms_aisleA.mp4',label:'CAM-12 · AISLE A'},smalls:[{src:'media/wms_aisleB.mp4',label:'CAM-13 · AISLE B'},{src:'media/wms_dispatch.mp4',label:'CAM-14 · DISPATCH'}]},
  overlay:(ox)=>{oBox(ox,540,120,672,512,'#2EBDD6');oTag(ox,540,120-26,['PICKER · BAY A-03'],'#2EBDD6');oRing(ox,648,300,32,'#E14B4B');oTag(ox,560,236,['PICK MISMATCH','Task PK-2291 · 5 of 4'],'#E14B4B');},
  pains:[
   {cls:'p-coral',cap:'PICKS NOT MATCHING TASK',n:()=>WTASK.filter(w=>w.cnt!==w.exp).length,t:'differ from the task',d:()=>WTASK.filter(w=>w.cnt!==w.exp).map(w=>w.task).join(', '),f:w=>w.cnt!==w.exp},
@@ -195,7 +195,7 @@ const SCASE=[
 ];
 MODULES.proshield={kind:'camera',name:'ProShield AI',user:'Loss prevention',
  greet:h=>`Good ${part(h)}. Two cases are waiting for review at ${String(h).padStart(2,'0')}:00.`,
- feeds:{big:{src:'media/_placeholder.mp4',label:'CAM-03 · SELF-CHECKOUT LANE 3'},smalls:[{src:'media/_placeholder.mp4',label:'CAM-07 · LANE 1'},{src:'media/_placeholder.mp4',label:'CAM-09 · EXIT'}]},
+ feeds:{big:{src:'media/shield_checkout.mp4',label:'CAM-03 · SELF-CHECKOUT LANE 3'},smalls:[{src:'media/shield_lane.mp4',label:'CAM-07 · LANE 1'},{src:'media/shield_exit.mp4',label:'CAM-09 · EXIT'}]},
  overlay:(ox)=>{oCover(ox,394,48,650,236);oRing(ox,470,300,30,'#E14B4B');oTag(ox,440,236,['NOT SCANNED','Case C-1043 · for review'],'#E14B4B');oBox(ox,70,70,360,520,'#2EBDD6');oTag(ox,70,44,['PERSON · NEUTRAL'],'#2EBDD6');},
  pains:[
   {cls:'p-coral',cap:'ITEMS NOT SCANNED',n:()=>SCASE.length,t:'flags today',d:'All sent for a staff check',f:()=>true},
@@ -239,7 +239,7 @@ const SEV=[
 ];
 MODULES.prosafe={kind:'camera',name:'ProSafe AI',user:'Safety officer',
  greet:h=>`One alarm is active in zone D4 at ${String(h).padStart(2,'0')}:00. Evacuation is under way.`,
- feeds:{big:{src:'media/_placeholder.mp4',label:'CAM-21 · ZONE D4 DRY STORE'},smalls:[{src:'media/_placeholder.mp4',label:'CAM-22 · D4 NORTH'},{src:'media/_placeholder.mp4',label:'CAM-23 · D4 EXIT'}]},
+ feeds:{big:{src:'media/safe_zone.mp4',label:'CAM-21 · ZONE D4 DRY STORE'},smalls:[{src:'media/safe_north.mp4',label:'CAM-22 · D4 NORTH'},{src:'media/safe_exit.mp4',label:'CAM-23 · D4 EXIT'}]},
  overlay:(ox,t)=>{const z=lerpKF(ZF,t);oBox(ox,z[0],z[1],z[2],z[3],'#E14B4B',true);const f=lerpKF(FF,t);oRing(ox,f[0],f[1],44,'#E14B4B');oTag(ox,f[0]-44,Math.max(0,f[1]-70),['FLAME · ZONE D4'],'#E14B4B');},
  pains:[
   {cls:'p-coral',cap:'ACTIVE ALARM',n:()=>SEV.filter(e=>e.status==='ACTIVE').length,t:'zone in alarm now',d:'D4 dry store, flame confirmed',f:e=>e.status==='ACTIVE'},
