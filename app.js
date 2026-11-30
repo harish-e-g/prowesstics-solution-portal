@@ -82,7 +82,7 @@ MODULES.promember={kind:'camera',name:'ProMember AI',user:'Gym owner',
   const kv=[['AGE',m.age],['BLOOD',m.bl],['CLASS',m.cls+'weight'],['PRACTICE',m.pr],['PLAN',m.pl],['LAST PAID',m.paid],['NEXT DUE',m.due],['FEES',m.fees]];
   const rnd=seeded(m.six+m.age);let cells='';for(let i=0;i<26;i++){cells+=`<span class="cell" style="background:${heatColor(Math.min(1,(m.week/8)*(0.5+rnd())))}"></span>`;}
   return `<div class="kv">${kv.map(k=>`<div class="k"><div class="cap">${k[0]}</div><b>${k[1]}</b></div>`).join('')}</div>`+
-   (m.fees==='DUE'?`<div class="block" style="background:#FBECEC;border-color:var(--danger)"><div style="font-weight:800">Fees due since ${m.due}. Carry the next action.</div><div class="draft"><div class="row">${actBtns(m)}</div></div></div>`:'')+
+   (m.fees==='DUE'?`<div class="block" style="background:rgba(225,75,75,.14);border-color:var(--a5)"><div style="font-weight:800">Fees due since ${m.due}. Carry the next action.</div><div class="draft"><div class="row">${actBtns(m)}</div></div></div>`:'')+
    `<div><div class="cap" style="margin-bottom:6px">ATTENDANCE · LAST 26 WEEKS</div><div class="heat"><div class="heatrow" style="flex-wrap:wrap;gap:3px">${cells}</div><div class="hx" style="padding-left:0"><span>26 weeks ago</span><span>this week</span></div></div></div>`+
    `<div class="mailv"><div class="mrow"><span>Hours today</span><b>${m.today.toFixed(1)} h</b></div><div class="mrow"><span>This week</span><b>${m.week.toFixed(1)} h</b></div><div class="mrow"><span>This month</span><b>${m.month} h</b></div><div class="mrow"><span>Last six months</span><b>${m.six} h</b></div></div>`;
  },
@@ -136,7 +136,7 @@ MODULES.proinspect={kind:'camera',name:'ProInspect AI',user:'Line supervisor',
   const kv=[['UNIT',u.u],['WORK ORDER',u.wo],['STATION',u.st],['PARTS',u.present+' / '+u.total],['HELD SINCE',u.held||'·'],['STATUS',u.status],['CLOSED BY',u.by||'·'],['SHIFT','A']];
   const parts=['Stator','Locating bush x2','Harness clip','Long bolt x4','Washer x4'];
   return `<div class="kv">${kv.map(k=>`<div class="k"><div class="cap">${k[0]}</div><b>${k[1]}</b></div>`).join('')}</div>`+
-   (u.miss?`<div class="block" style="background:#FBECEC;border-color:var(--danger)"><div style="font-weight:800">Missing child part: ${u.miss}. Carry the next action.</div><div class="draft"><div class="row">${actBtns(u)}</div></div></div>`:'')+
+   (u.miss?`<div class="block" style="background:rgba(225,75,75,.14);border-color:var(--a5)"><div style="font-weight:800">Missing child part: ${u.miss}. Carry the next action.</div><div class="draft"><div class="row">${actBtns(u)}</div></div></div>`:'')+
    `<div><div class="cap" style="margin-bottom:6px">BILL OF MATERIALS</div><div class="mailv">${parts.map(p=>`<div class="mrow"><span>${p}</span><b>${(u.miss&&p.toLowerCase().includes(u.miss.toLowerCase().split(' ')[0]))?'MISSING':'present'}</b></div>`).join('')}</div></div>`;
  },
  insightTitle:'MISSES BY PART AND STATION · THIS WEEK',
@@ -187,7 +187,7 @@ MODULES.prowms={kind:'camera',name:'ProWMS AI',user:'Stores manager',
  record:w=>{
   const kv=[['TASK',w.task],['BAY',w.bay],['EXPECTED',w.exp],['COUNTED',w.cnt],['STATUS',w.status],['PICKER',w.picker],['HELD SINCE',w.held||'·'],['AISLE',w.bay[0]]];
   return `<div class="kv">${kv.map(k=>`<div class="k"><div class="cap">${k[0]}</div><b>${k[1]}</b></div>`).join('')}</div>`+
-   (w.status==='HELD'?`<div class="block" style="background:#FBECEC;border-color:var(--danger)"><div style="font-weight:800">Count differs from the task. Carry the next action.</div><div class="draft"><div class="row">${actBtns(w)}</div></div></div>`:'');
+   (w.status==='HELD'?`<div class="block" style="background:rgba(225,75,75,.14);border-color:var(--a5)"><div style="font-weight:800">Count differs from the task. Carry the next action.</div><div class="draft"><div class="row">${actBtns(w)}</div></div></div>`:'');
  },
  insightTitle:'BAY OCCUPANCY · AISLE A',
  insight:()=>{const rnd=seeded(21);const bays=['A-01','A-02','A-03','A-04','A-05','A-06','A-07','A-08'];let h='';bays.forEach(b=>{let v=0.3+rnd()*0.4;if(b==='A-03'||b==='A-07')v=0.95;h+=`<div class="heatrow"><span class="hl" style="width:54px">${b}</span><span class="cell" style="flex:1;height:20px;background:${heatColor(v)}"></span><span style="width:46px;text-align:right;font-size:12px" class="num">${Math.round(v*100)}%</span></div>`;});return h;},
@@ -286,7 +286,7 @@ MODULES.prosafe={kind:'camera',name:'ProSafe AI',user:'Safety officer',
   const kv=[['EVENT',e.e],['ZONE',e.zone],['FIRST SMOKE',e.smoke],['FIRST FLAME',e.flame],['PEOPLE',e.people],['NOTIFIED',e.notified],['ACK',e.ack],['ALL CLEAR',e.clear]];
   const tl=[['Smoke detected',e.smoke],['Flame confirmed',e.flame],['Siren, sprinkler, doors','auto'],['Responders notified',e.notified],['Warden acknowledged',e.ack],['All clear',e.clear]];
   return `<div class="kv">${kv.map(k=>`<div class="k"><div class="cap">${k[0]}</div><b>${k[1]}</b></div>`).join('')}</div>`+
-   (e.status==='ACTIVE'?`<div class="block" style="background:#FBECEC;border-color:var(--danger)"><div style="font-weight:800">Alarm active. Carry the next action.</div><div class="draft"><div class="row">${actBtns(e)}</div></div></div>`:'')+
+   (e.status==='ACTIVE'?`<div class="block" style="background:rgba(225,75,75,.14);border-color:var(--a5)"><div style="font-weight:800">Alarm active. Carry the next action.</div><div class="draft"><div class="row">${actBtns(e)}</div></div></div>`:'')+
    `<div><div class="cap" style="margin-bottom:6px">DETECTION TIMELINE</div><div class="mailv">${tl.map(r=>`<div class="mrow"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div></div>`;
  },
  insightTitle:'SITE ZONE MAP · ALARM ZONE LIT',
@@ -403,7 +403,12 @@ function renderRail(){const C=MODULES[cur];const items=C.rail();$('rail').innerH
 }
 
 /* action buttons for a row */
-function actBtns(row){const C=MODULES[cur];const acts=C.actions(row);return acts.map((a,i)=>`<button class="btn ${a.pri?'pri':''}" data-act="${i}" data-k="${esc(C.key(row))}">${a.label}</button>`).join('');}
+function actIcon(k){const s='<svg viewBox="0 0 24 24" aria-hidden="true">';
+ if(k==='mail')return s+'<rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M3 6l9 6.5L21 6"/></svg>';
+ if(k==='call')return s+'<path d="M5 4h3.5l1.8 4.5-2.3 1.6a12 12 0 005.9 5.9l1.6-2.3L20 16.5V20a1.5 1.5 0 01-1.6 1.5A15.5 15.5 0 013.5 6.6 1.5 1.5 0 015 4z"/></svg>';
+ if(k==='wa')return s+'<path d="M12 3.5a8.5 8.5 0 00-7.3 12.8L3.5 20.5l4.4-1.1A8.5 8.5 0 1012 3.5z"/><path d="M8.8 9c.4 2.5 3 5 5.4 5.4"/></svg>';
+ return s+'<path d="M7 9a5 5 0 0110 0c0 5.5 2.2 6 2.2 7.5H4.8C4.8 15 7 14.5 7 9z"/><path d="M10 19.5a2 2 0 004 0"/></svg>';}
+function actBtns(row){const C=MODULES[cur];const acts=C.actions(row);return acts.map((a,i)=>`<button class="actbtn" data-act="${i}" data-k="${esc(C.key(row))}">${actIcon(a.k)}<span class="albl">${esc(a.label)}</span></button>`).join('');}
 
 /* records screen */
 function renderRecords(){const C=MODULES[cur];
@@ -461,7 +466,7 @@ function openDraft(a,row){
  const who=a.name||(row?C.key(row):'·');
  LOG.unshift({time:nowHM(),mod:C.name,name:who,what:a.what||a.label,channel:a.ch});
  $('dTitle').textContent=a.label+(row?' · '+C.key(row):'');
- $('dBody').innerHTML=`<div class="cap">DRAFT · NOTHING IS SENT</div><textarea readonly>${esc(a.msg)}</textarea><div class="row">${url?`<a class="btn pri" href="${url}" target="_blank" rel="noopener">Open ${a.ch} draft</a>`:''}<button class="btn" onclick="closeModal('draftModal')">Close</button></div><div class="foot">Opening a draft does not send it. A named manager sends or calls.</div>`;
+ $('dBody').innerHTML=`<div class="cap">DRAFT · NOTHING IS SENT</div><textarea readonly>${esc(a.msg)}</textarea><div class="row">${url?`<a class="actbtn" href="${url}" target="_blank" rel="noopener">${actIcon(a.k)}<span class="albl">Open ${esc(a.ch)} draft</span></a>`:''}<button class="btn" onclick="closeModal('draftModal')">Close</button></div><div class="foot">Opening a draft does not send it. A named manager sends or calls.</div>`;
  openModal('draftModal');
 }
 function openModal(id){$(id).classList.add('on');}
