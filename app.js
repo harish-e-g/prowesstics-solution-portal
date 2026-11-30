@@ -40,7 +40,7 @@ const WB={0:[330,262,96,486],4:[330,266,96,482],14:[445,150,58,490],20:[452,250,
 const MB={0:[602,282,96,486],4:[602,286,96,482],14:[570,150,62,490],20:[516,256,58,486],24:[520,278,55,484],29.6:[516,270,58,486]};
 MODULES.promember={kind:'camera',name:'ProMember AI',user:'Gym owner',
  greet:h=>`Good ${part(h)}. Here is your gym at ${String(h).padStart(2,'0')}:00.`,
- feeds:{big:{src:'media/gym_wide.mp4',label:'CAM-02 · FREE WEIGHTS'},smalls:[{src:'media/gym_close.mp4',label:'CAM-01 · ENTRY',flag:'1 entry needs a look · two on one swipe',flagAct:{title:'Two people on one swipe · entry 07:58',name:'Entry 07:58',what:'Sent to front desk to check',ch:'Front desk',msg:'One swipe at 07:58 let in two people. Ask the front desk to check the entry clip, confirm the second person, and add a note to the member record.'}},{src:'media/gym_wide.mp4',label:'CAM-03 · CARDIO'}]},
+ feeds:{big:{src:'media/_placeholder.mp4',label:'CAM-02 · FREE WEIGHTS'},smalls:[{src:'media/_placeholder.mp4',label:'CAM-01 · ENTRY',flag:'1 entry needs a look · two on one swipe',flagAct:{title:'Two people on one swipe · entry 07:58',name:'Entry 07:58',what:'Sent to front desk to check',ch:'Front desk',msg:'One swipe at 07:58 let in two people. Ask the front desk to check the entry clip, confirm the second person, and add a note to the member record.'}},{src:'media/_placeholder.mp4',label:'CAM-03 · CARDIO'}]},
  overlay:(ox,t)=>{
   const w=obj(lerpKF(WB,t),'DIVYA R','Monthly · Paid','#FFB020');
   const m=obj(lerpKF(MB,t),'SANJAY P','Quarterly · Due','#FF6B57');
@@ -194,7 +194,7 @@ const SCASE=[
 ];
 MODULES.proshield={kind:'camera',name:'ProShield AI',user:'Loss prevention',
  greet:h=>`Good ${part(h)}. Two cases are waiting for review at ${String(h).padStart(2,'0')}:00.`,
- feeds:{big:{src:'media/shop.mp4',label:'CAM-03 · SELF-CHECKOUT LANE 3'},smalls:[{src:'media/shop.mp4',label:'CAM-07 · LANE 1'},{src:'media/shop.mp4',label:'CAM-09 · EXIT'}]},
+ feeds:{big:{src:'media/_placeholder.mp4',label:'CAM-03 · SELF-CHECKOUT LANE 3'},smalls:[{src:'media/_placeholder.mp4',label:'CAM-07 · LANE 1'},{src:'media/_placeholder.mp4',label:'CAM-09 · EXIT'}]},
  overlay:(ox)=>{oCover(ox,394,48,650,236);oRing(ox,470,300,30,'#FF6B57');oTag(ox,440,236,['NOT SCANNED','Case C-1043 · for review'],'#FF6B57');oBox(ox,70,70,360,520,'#19B8C2');oTag(ox,70,44,['PERSON · NEUTRAL'],'#19B8C2');},
  pains:[
   {cls:'p-coral',cap:'ITEMS NOT SCANNED',n:()=>SCASE.length,t:'flags today',d:'All sent for a staff check',f:()=>true},
@@ -238,7 +238,7 @@ const SEV=[
 ];
 MODULES.prosafe={kind:'camera',name:'ProSafe AI',user:'Safety officer',
  greet:h=>`One alarm is active in zone D4 at ${String(h).padStart(2,'0')}:00. Evacuation is under way.`,
- feeds:{big:{src:'media/fire.mp4',label:'CAM-21 · ZONE D4 DRY STORE'},smalls:[{src:'media/fire.mp4',label:'CAM-22 · D4 NORTH'},{src:'media/fire.mp4',label:'CAM-23 · D4 EXIT'}]},
+ feeds:{big:{src:'media/_placeholder.mp4',label:'CAM-21 · ZONE D4 DRY STORE'},smalls:[{src:'media/_placeholder.mp4',label:'CAM-22 · D4 NORTH'},{src:'media/_placeholder.mp4',label:'CAM-23 · D4 EXIT'}]},
  overlay:(ox,t)=>{const z=lerpKF(ZF,t);oBox(ox,z[0],z[1],z[2],z[3],'#FF6B57',true);const f=lerpKF(FF,t);oRing(ox,f[0],f[1],44,'#FF6B57');oTag(ox,f[0]-44,Math.max(0,f[1]-70),['FLAME · ZONE D4'],'#FF6B57');},
  pains:[
   {cls:'p-coral',cap:'ACTIVE ALARM',n:()=>SEV.filter(e=>e.status==='ACTIVE').length,t:'zone in alarm now',d:'D4 dry store, flame confirmed',f:e=>e.status==='ACTIVE'},
@@ -294,7 +294,7 @@ const CLIENTS=[
 ].filter(c=>c.file&&!c.skip);
 function clientsStrip(){if(!CLIENTS.length)return '';return `<div class="block" style="padding:12px 14px"><div class="cap" style="margin-bottom:10px">TRUSTED BY</div><div style="display:flex;gap:20px 24px;align-items:center;flex-wrap:wrap">${CLIENTS.map(c=>c.dark?`<span style="background:var(--navy);padding:7px 12px;display:inline-flex;align-items:center"><img src="logos/${esc(c.file)}" alt="${esc(c.name)}" style="height:22px;display:block" loading="lazy"></span>`:`<img src="logos/${esc(c.file)}" alt="${esc(c.name)}" title="${esc(c.name)}" style="height:26px;display:block" loading="lazy">`).join('')}</div></div>`;}
 const LOG=[];
-let cur='promember',painSel=null,filterFn=null,regFilter='all',chipSel='all',sub='live';
+let cur='promember',painSel=null,filterFn=null,regFilter='all',chipSel='all',sub='live',activeLabel=null;
 let rafId=null;
 
 function val(x){return typeof x==='function'?x():x;}
