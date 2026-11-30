@@ -11,6 +11,77 @@ const fmtSize=b=>b>1e9?(b/1e9).toFixed(2)+' GB':b>1e6?(b/1e6).toFixed(1)+' MB':(
 const STOP=new Set('the a an and or of to in for on with is are was were be as by at from this that it its into over under per each all any no not we you they our your their has have had will can may than then also more most some such out up off its'.split(' '));
 
 function host(){return $('s-proscan');}
+
+/* ================= SAM 3 (optional, real, via Roboflow hosted API) =================
+   Off by default. Sends the keyframe over the network to Roboflow with a user-supplied
+   key kept only in localStorage. Never hardcode a key, never log it, never fake a mask. */
+const RF_KEY='prowesstics_roboflow_key';
+const SEG={frame:null,top:'object'};
+function rfKey(){try{return localStorage.getItem(RF_KEY)||'';}catch(e){return '';}}
+function sam3Section(){
+ return `<div class="block" id="sam3box">
+  <div class="cap">DEEP SEGMENTATION &middot; SAM 3 (ROBOFLOW API)</div>
+  <label style="display:flex;align-items:center;gap:8px;font-weight:800;cursor:pointer"><input type="checkbox" id="sam3toggle"> Run SAM 3 segmentation on a keyframe</label>
+  <div style="font-size:12.5px;color:var(--sub)">Unlike the YOLOX detection above (which runs in your browser), this sends one keyframe over the network to Roboflow's hosted SAM 3 API. Off by default. Nothing is sent until you turn this on and run it.</div>
+  <div id="sam3body" hidden></div>
+ </div>`;
+}
+function wireSam3(){
+ const t=$('sam3toggle'),body=$('sam3body');if(!t||!body)return;
+ t.onchange=()=>{if(t.checked){body.hidden=false;renderSam3Body();}else{body.hidden=true;body.innerHTML='';}};
+}
+function renderSam3Body(){
+ const body=$('sam3body');if(!body)return;
+ if(!SEG.frame){body.innerHTML='<div style="color:var(--sub);font-size:13.5px">No keyframe available. Upload a video first.</div>';return;}
+ if(!rfKey()){
+  body.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><input id="sam3key" type="password" placeholder="Roboflow API key" autocomplete="off" style="flex:1;min-width:220px;font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--navy)"><button class="btn pri" id="sam3save">Save key</button></div>
+   <div style="font-size:12.5px;color:var(--sub);margin-top:6px">Add your Roboflow API key to enable SAM 3. Get a free key at roboflow.com &mdash; stored only in this browser, never sent anywhere but Roboflow's API, never committed to the repo. Roboflow bills API usage beyond its free tier; check your own Roboflow dashboard for usage.</div>`;
+  $('sam3save').onclick=()=>{const k=$('sam3key').value.trim();if(!k)return;try{localStorage.setItem(RF_KEY,k);}catch(e){}renderSam3Body();};
+  return;
+ }
+ body.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><input id="sam3prompt" value="${esc(SEG.top)}" placeholder="What to segment, e.g. person / pallet / bolt" style="flex:1;min-width:200px;font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--navy)"><button class="btn pri" id="sam3run">Segment keyframe</button><button class="btn" id="sam3forget">Change key</button><span id="sam3badge" class="badge b-ok" style="display:none">SAM 3 &middot; Roboflow API</span></div>
+  <div style="position:relative;max-width:640px;margin-top:10px;border-radius:14px;overflow:hidden"><canvas id="sam3canvas" style="width:100%;display:block"></canvas><canvas id="sam3ov" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>
+  <div id="sam3status" style="font-size:13px;color:var(--sub);margin-top:6px"></div>
+  <div style="font-size:12px;color:var(--sub)">Roboflow bills API usage beyond its free tier &mdash; check your own Roboflow dashboard for usage.</div>`;
+ const cv=$('sam3canvas');cv.width=SEG.frame.width;cv.height=SEG.frame.height;cv.getContext('2d').drawImage(SEG.frame,0,0);
+ const ov=$('sam3ov');ov.width=SEG.frame.width;ov.height=SEG.frame.height;
+ $('sam3run').onclick=()=>runSam3();
+ $('sam3forget').onclick=()=>{try{localStorage.removeItem(RF_KEY);}catch(e){}renderSam3Body();};
+}
+function samStatus(s,bad){const el=$('sam3status');if(el)el.innerHTML=bad?`<span style="color:var(--due);font-weight:800">${esc(s)}</span>`:esc(s);}
+async function runSam3(){
+ const key=rfKey();if(!key){renderSam3Body();return;}
+ if(!SEG.frame){samStatus('No keyframe to segment.',1);return;}
+ const prompt=($('sam3prompt').value||SEG.top).trim();if(!prompt){samStatus('Type what to segment first.',1);return;}
+ const ov=$('sam3ov');ov.getContext('2d').clearRect(0,0,ov.width,ov.height);const bg=$('sam3badge');if(bg)bg.style.display='none';
+ samStatus('Calling Roboflow SAM 3 ...');
+ const b64=SEG.frame.toDataURL('image/jpeg',0.85).split(',')[1];
+ let res;
+ try{res=await fetch('https://serverless.roboflow.com/sam3/concept_segment',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({image:{type:'base64',value:b64},prompts:[{type:'text',text:prompt}],output_prob_thresh:0.5,format:'polygon'})});}
+ catch(e){samStatus('SAM 3 call failed: the browser could not read a response from Roboflow. This usually means the API key is wrong or not authorized for serverless inference, the free quota is used up, or a network/CORS issue. Check the key with Change key, and your Roboflow dashboard. ['+e.message+']',1);return;}
+ if(res.status===401||res.status===403){samStatus('Roboflow rejected the API key ('+res.status+'). Check the key in Change key.',1);return;}
+ if(res.status===429){samStatus('Roboflow rate limit or quota reached (429). Check your Roboflow dashboard.',1);return;}
+ if(!res.ok){let t='';try{t=(await res.text()).slice(0,180);}catch(e){}samStatus('Roboflow API error '+res.status+'. '+t,1);return;}
+ let data;try{data=await res.json();}catch(e){samStatus('Could not parse Roboflow response.',1);return;}
+ const polys=extractPolygons(data);
+ if(!polys.length){samStatus('SAM 3 returned no masks for "'+prompt+'". Try a different prompt.',0);return;}
+ drawMasks(polys);if(bg)bg.style.display='inline-flex';samStatus('SAM 3 returned '+polys.length+' mask'+(polys.length===1?'':'s')+' for "'+prompt+'".');
+}
+function extractPolygons(d){
+ const out=[];
+ const scan=arr=>{(arr||[]).forEach(p=>{let pts=p.points||p.polygon||p.segmentation||p.mask;if(pts&&pts.points)pts=pts.points;if(Array.isArray(pts)&&pts.length){out.push(pts.map(pt=>Array.isArray(pt)?{x:+pt[0],y:+pt[1]}:{x:+pt.x,y:+pt.y}).filter(q=>isFinite(q.x)&&isFinite(q.y)));}});};
+ if(Array.isArray(d.predictions))scan(d.predictions);
+ if(Array.isArray(d.prompt_results))d.prompt_results.forEach(pr=>scan(pr.predictions||pr.masks||pr.instances||pr.results));
+ if(Array.isArray(d.results))d.results.forEach(r=>scan(r.predictions||r.masks));
+ if(Array.isArray(d.masks))scan(d.masks);
+ return out.filter(p=>p.length>=3);
+}
+function drawMasks(polys){
+ const ov=$('sam3ov');if(!ov)return;const x=ov.getContext('2d');x.clearRect(0,0,ov.width,ov.height);
+ const cols=['rgba(46,189,214,','rgba(248,187,93,','rgba(126,217,87,','rgba(255,107,87,'];
+ polys.forEach((p,i)=>{const c=cols[i%cols.length];x.beginPath();p.forEach((q,j)=>j?x.lineTo(q.x,q.y):x.moveTo(q.x,q.y));x.closePath();x.fillStyle=c+'0.35)';x.fill();x.strokeStyle=c+'0.95)';x.lineWidth=Math.max(2,ov.width/320);x.stroke();});
+}
+
 window.renderProScan=function(){
  const h=host();if(!h)return;
  h.innerHTML=`
@@ -71,6 +142,8 @@ async function analyzeVideo(file){
   status('Analyzing frame '+(i+1)+' of '+nSample+' ...');
   const bar=$('psbari');if(bar)bar.style.width=Math.round((i+1)/nSample*100)+'%';
  }
+ // keep a mid-clip keyframe so SAM 3 (optional) can segment a still from this video
+ try{await seekTo(v,Math.min(v.duration/2,v.duration-0.1));const seg=document.createElement('canvas');seg.width=vw;seg.height=vh;seg.getContext('2d').drawImage(v,0,0,vw,vh);SEG.frame=seg;}catch(e){SEG.frame=null;}
  URL.revokeObjectURL(url);
  renderVideoReport(file,v.duration,vw,vh,nSample,interval,frameAppear,peak,timeline,agreeTot);
 }
@@ -94,10 +167,12 @@ function renderVideoReport(file,dur,vw,vh,n,interval,frameAppear,peak,timeline,a
    <div class="cap" style="margin-top:10px">WHEN EACH TOP CLASS APPEARS &middot; START &rarr; END OF CLIP</div><div class="block">${lanes||'<span style="color:var(--sub)">No classes to chart.</span>'}</div></div>
   <div class="insight"><div class="cap">WHAT THIS FOOTAGE LOOKS LIKE</div><div class="block"><div style="font-weight:800;font-size:15px">${esc(narrative.title)}</div><p style="color:var(--sub);font-size:14px;margin-top:6px">${esc(narrative.text)}</p><p style="color:var(--sub);font-size:12.5px;margin-top:8px"><b>Heuristic:</b> this reads the scene from the dominant detected COCO classes. It is not a claim that the model understands the footage.</p></div>
    <div class="block"><div class="cap">DETECTOR</div><div style="font-size:13.5px">YOLOX-Tiny + YOLOX-Nano ensemble, running in your browser. Two models; "agreement" means both found the same object. See MODELS.md.</div></div>
-   <div class="block"><div class="cap">PIXEL-LEVEL SEGMENTATION</div><div style="font-size:13.5px;color:var(--sub)">Masking individual parts (SAM 3) is a GPU model in the planned ProVision inference service, not available in this in-browser demo. See SERVER_PLAN.md. No segmentation overlay is faked here.</div></div>
+   ${sam3Section()}
   </div>
  </div>
  <div class="foot">General models find people, vehicles and common objects in any video. Finding faults on your own parts needs a model trained on your parts, which is what Prowesstics builds.</div>`);
+ SEG.top=top[0]||'object';
+ wireSam3();
 }
 function inferScene(appear,peak){
  const has=c=>appear[c]>0;const strong=c=>(appear[c]||0)>=1;

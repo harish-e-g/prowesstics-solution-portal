@@ -35,8 +35,23 @@ Both detectors use COCO 80-class labels, 416x416 input, grid/stride decode, per-
 models find people, vehicles and common objects in any video. Finding faults on a customer's own parts
 needs a model trained on those parts, which is what Prowesstics builds.
 
-## Not a browser model
+## SAM 3 (optional, personal use) — via the Roboflow hosted API
 
 SAM 3 (Meta, SAM License, commercial use allowed, weights gated) is a GPU-class model with a 1008 px
-input. It is **not** a browser model and is not faked here. It is described in `SERVER_PLAN.md` as part
-of a future ProVision inference service, with a panel on the Live demo page.
+input and does **not** run in the browser. ProScan AI offers it as an **optional** "Deep segmentation"
+toggle, **off by default**, that calls the **Roboflow Serverless Inference API**
+(`https://serverless.roboflow.com/sam3/concept_segment`, docs: https://docs.roboflow.com/deploy/supported-models/sam3)
+directly from the browser over `fetch()`:
+
+- **Not client-side, not bundled.** The keyframe is sent over the network to Roboflow; SAM 3 runs on
+  their servers. This is different from the YOLOX ensemble above, which runs fully in the browser.
+- **User-supplied key.** The user pastes their own Roboflow API key; it is stored only in this browser
+  (`localStorage`, key `prowesstics_roboflow_key`), never hardcoded in source, never logged, never
+  committed to the repo. With no key set, the toggle asks for one and makes no network call.
+- **Real or nothing.** Returned polygon masks are drawn as translucent overlays with a "SAM 3 ·
+  Roboflow API" badge. A failed call (invalid key 401/403, quota 429, network error) surfaces the real
+  reason; no canned/static mask is ever shown.
+- **Cost.** Roboflow bills usage beyond its free tier; this is a personal-exploration path on Harish's
+  own fork, not a Prowesstics-company commitment.
+
+The YOLOX in-browser detection path (above) is unchanged.
