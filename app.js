@@ -54,7 +54,7 @@ const WB={0:[330,262,96,486],4:[330,266,96,482],14:[445,150,58,490],20:[452,250,
 const MB={0:[602,282,96,486],4:[602,286,96,482],14:[570,150,62,490],20:[516,256,58,486],24:[520,278,55,484],29.6:[516,270,58,486]};
 MODULES.promember={kind:'camera',name:'ProMember AI',user:'Gym owner',
  greet:h=>`Good ${part(h)}. Here is your gym at ${String(h).padStart(2,'0')}:00.`,
- feeds:{big:{src:'media/gym_weights.mp4',label:'CAM-02 · FREE WEIGHTS'},smalls:[{src:'media/gym_entry.mp4',label:'CAM-01 · ENTRY',flag:'1 entry needs a look · two on one swipe',flagAct:{title:'Two people on one swipe · entry 07:58',name:'Entry 07:58',what:'Sent to front desk to check',ch:'Front desk',msg:'One swipe at 07:58 let in two people. Ask the front desk to check the entry clip, confirm the second person, and add a note to the member record.'}},{src:'media/gym_cardio.mp4',label:'CAM-03 · CARDIO'}]},
+ feeds:{big:{src:'media/gym_weights.mp4',label:'CAM-02 · FREE WEIGHTS'},smalls:[{src:'media/gym_entry.mp4',label:'CAM-01 · ENTRY',flag:'1 entry needs a look · two on one swipe',flagAct:{title:'Two people on one swipe · entry 07:58',name:'Entry 07:58',what:'Sent to front desk to check',ch:'Front desk',msg:'One swipe at 07:58 let in two people. Ask the front desk to check the entry clip, confirm the second person, and add a note to the member record.'}},{src:'media/gym_cardio.mp4',label:'CAM-03 · CARDIO',det:'Cardio zone, 9 active'}]},
  overlay:(ox,t)=>{
   // Shirtless male member doing a slow deadlift: one box, keyframed to track the stand/bend cycle (clip ~28.5s).
   const K={0:[410,86,574,492],8:[440,100,610,494],12:[384,200,614,500],15:[384,238,612,502],19:[420,96,588,490],28:[410,86,574,492]};
@@ -110,7 +110,7 @@ const INUN=[
 ];
 MODULES.proinspect={kind:'camera',name:'ProInspect AI',user:'Line supervisor',
  greet:h=>`Good ${part(h)}. Two units are held on line 2 at ${String(h).padStart(2,'0')}:00.`,
- feeds:{big:{src:'media/insp_st4.mp4',label:'CAM-04 · STATION ST-4'},smalls:[{src:'media/insp_st2.mp4',label:'CAM-05 · ST-2'},{src:'media/insp_st7.mp4',label:'CAM-06 · ST-7'}]},
+ feeds:{big:{src:'media/insp_st4.mp4',label:'CAM-04 · STATION ST-4'},smalls:[{src:'media/insp_st2.mp4',label:'CAM-05 · ST-2',det:'Torque check, pass'},{src:'media/insp_st7.mp4',label:'CAM-06 · ST-7',det:'Parts present, 9 of 9'}]},
  overlay:(ox)=>{
   // Hand-on-part repair clip: bolt holes aren't cleanly visible, so no false-precision bolt grid - honest finding chip.
   oChip(ox,['ProInspect AI · UNIT #118','Held · 7 of 9 parts present','Missing: long bolt + washer (pos 4)'],{col:OVL.fault()});
@@ -162,7 +162,7 @@ const WTASK=[
 ];
 MODULES.prowms={kind:'camera',name:'ProWMS AI',user:'Stores manager',
  greet:h=>`Good ${part(h)}. Three pallets are held in stores at ${String(h).padStart(2,'0')}:00.`,
- feeds:{big:{src:'media/wms_aisleA.mp4',label:'CAM-12 · AISLE A'},smalls:[{src:'media/wms_aisleB.mp4',label:'CAM-13 · AISLE B'},{src:'media/wms_dispatch.mp4',label:'CAM-14 · DISPATCH'}]},
+ feeds:{big:{src:'media/wms_aisleA.mp4',label:'CAM-12 · AISLE A'},smalls:[{src:'media/wms_aisleB.mp4',label:'CAM-13 · AISLE B',det:'Racking, stable'},{src:'media/wms_dispatch.mp4',label:'CAM-14 · DISPATCH',det:'Loading, 3 pallets'}]},
  overlay:(ox)=>{
   // Wide aisle shot with no single localisable pick face - corner chip, not a phantom slot column.
   oChip(ox,['ProWMS AI · BAY A-03','Pick mismatch · task PK-2291','Counted 5 of 4 expected'],{col:OVL.fault()});
@@ -211,7 +211,7 @@ const SCASE=[
 ];
 MODULES.proshield={kind:'camera',name:'ProShield AI',user:'Loss prevention',
  greet:h=>`Good ${part(h)}. Two cases are waiting for review at ${String(h).padStart(2,'0')}:00.`,
- feeds:{big:{src:'media/shield_checkout.mp4',label:'CAM-03 · SELF-CHECKOUT LANE 3'},smalls:[{src:'media/shield_lane.mp4',label:'CAM-07 · LANE 1'},{src:'media/shield_exit.mp4',label:'CAM-09 · EXIT'}]},
+ feeds:{big:{src:'media/shield_checkout.mp4',label:'CAM-03 · SELF-CHECKOUT LANE 3'},smalls:[{src:'media/shield_lane.mp4',label:'CAM-07 · LANE 1',det:'Scans normal'},{src:'media/shield_exit.mp4',label:'CAM-09 · EXIT',det:'Exit clear'}]},
  overlay:(ox,t)=>{
   // Shopper at the self-checkout, centre of frame: one box, keyframed to follow the lean left/right (clip 40s).
   const K={0:[380,36,660,540],10:[430,28,700,540],20:[360,44,640,540],30:[450,26,720,540],40:[380,36,660,540]};
@@ -261,7 +261,7 @@ const SEV=[
 ];
 MODULES.prosafe={kind:'camera',name:'ProSafe AI',user:'Safety officer',
  greet:h=>`One alarm is active in zone D4 at ${String(h).padStart(2,'0')}:00. Evacuation is under way.`,
- feeds:{big:{src:'media/safe_zone.mp4',label:'CAM-21 · ZONE D4 DRY STORE'},smalls:[{src:'media/safe_north.mp4',label:'CAM-22 · D4 NORTH'},{src:'media/safe_exit.mp4',label:'CAM-23 · D4 EXIT'}]},
+ feeds:{big:{src:'media/safe_zone.mp4',label:'CAM-21 · ZONE D4 DRY STORE'},smalls:[{src:'media/safe_north.mp4',label:'CAM-22 · D4 NORTH',det:'Smoke detected'},{src:'media/safe_exit.mp4',label:'CAM-23 · D4 EXIT',det:'Evacuating'}]},
  overlay:(ox)=>{
   // Clip is an empty racking aisle with no visible flame - never draw a phantom flame box; status chip only.
   oChip(ox,['ProSafe AI · ZONE D4','Thermal alarm active','Aisle clear · evacuation confirmed'],{col:OVL.fault()});
@@ -354,7 +354,7 @@ function showScreen(s){document.querySelectorAll('.screen').forEach(e=>e.classLi
 /* ---- Live screen ---- */
 function renderLive(){
  const C=MODULES[cur];
- const smalls=C.feeds.smalls.map(f=>`<div class="feedsm"><video src="${f.src}" muted loop autoplay playsinline></video>${f.flag?`<div class="evflag" data-flag="1">${f.flag}</div>`:''}<div class="camlbl">${f.label}</div></div>`).join('');
+ const smalls=C.feeds.smalls.map(f=>`<div class="feedsm"><video src="${f.src}" muted loop autoplay playsinline></video><div class="scan" aria-hidden="true"></div>${f.flag?`<div class="evflag" data-flag="1">${f.flag}</div>`:(f.det?`<div class="det"><span class="dd"></span>${f.det}</div>`:'')}<div class="camlbl">${f.label}</div></div>`).join('');
  $('s-live').innerHTML=`
  <div class="greet"><h1 id="greet">${C.greet(new Date().getHours())}</h1>
   <div class="ask"><div class="cap">ASK · PICK A QUESTION</div><div class="askq" id="askq"></div></div></div>
