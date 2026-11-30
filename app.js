@@ -304,7 +304,7 @@ const FF={0:[432,92],15:[360,92],30:[286,96],45:[282,112],60:[246,122]};
 /* ---- embeds + external ---- */
 MODULES.prospc={kind:'embed',name:'ProSPC AI',user:'Operator and quality engineer',src:'apps/prospc/index.html'};
 MODULES.proyield={kind:'embed',name:'ProYield AI',user:'Plant head and finance',src:'apps/proyield/index.html'};
-MODULES.protrace={kind:'external',name:'ProTrace AI',user:'Quality head',url:'https://protrace-cockpit-staging.up.railway.app'};
+MODULES.protrace={kind:'embed',name:'ProTrace AI',user:'Quality head',src:'apps/protrace/index.html'};
 MODULES.proscan={kind:'tool',name:'ProScan AI',user:'Any team'};
 
 const ORDER=['proinspect','prowms','promember','proshield','prosafe','protrace','prospc','proyield','proscan'];
@@ -476,24 +476,9 @@ function closeModal(id){$(id).classList.remove('on');}
 
 /* embed + external */
 function renderEmbed(C){
- if(C.kind==='embed'){$('s-embed').innerHTML=`<div class="greet"><h1>${C.name}</h1><span class="cap">${C.user.toUpperCase()} · OPENS INSIDE THE PORTAL</span></div><iframe class="embframe" src="${C.src}" title="${C.name}"></iframe>`;}
- else {
-  // ProTrace is a separate app on its own server. Its response headers were checked and it returns
-  // X-Frame-Options: DENY and CSP frame-ancestors 'none', so it genuinely refuses to be framed - and
-  // that block cannot be fixed from this static portal, nor reliably detected from the client (a
-  // blocked cross-origin frame is indistinguishable from an allowed one). Per REV7 Part B we keep the
-  // user inside the portal with an honest message - never a new tab, never a navigation away. If the
-  // cockpit server is later changed to allow this origin, swap this panel for:
-  //   <iframe class="embframe" src="${C.url}" title="${C.name}"></iframe>
-  $('s-embed').innerHTML=`<div class="greet"><h1>${C.name}</h1><span class="cap">${C.user.toUpperCase()} · STAYS INSIDE THE PORTAL</span></div>
-   <div class="block extpanel">
-    <div style="font-weight:800;font-size:17px">The ProTrace cockpit can't be embedded yet</div>
-    <p style="color:var(--sub);max-width:680px">The portal tried to open the ProTrace station cockpit inside this page, but the cockpit's own server refuses to be framed: it returns <b>X-Frame-Options: DENY</b> and <b>Content-Security-Policy: frame-ancestors 'none'</b>. That is a setting on the cockpit's server, not something this static portal can change - so it stays here inside the portal rather than opening a separate tab or a separate login.</p>
-    <p style="color:var(--sub);max-width:680px">Follow-up for whoever administers <b>protrace-cockpit-staging.up.railway.app</b>: allow this portal's origin to frame the cockpit (relax <b>X-Frame-Options</b> and set a permissive <b>frame-ancestors</b>). Once that ships, this panel can embed the live cockpit.</p>
-    <div class="cap" style="margin-top:4px">COCKPIT ADDRESS</div>
-    <div style="font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--ink);word-break:break-all">${esc(C.url)}</div>
-   </div>`;
- }
+ // Every embed (ProSPC AI, ProYield AI, ProTrace AI) runs fully inside the portal - no external
+ // host, no links out, no new tabs. ProTrace was ported from its server into apps/protrace/.
+ $('s-embed').innerHTML=`<div class="greet"><h1>${C.name}</h1><span class="cap">${C.user.toUpperCase()} · OPENS INSIDE THE PORTAL</span></div><iframe class="embframe" src="${C.src}" title="${C.name}"></iframe>`;
 }
 
 /* live demo placeholder (built in a later step) */
