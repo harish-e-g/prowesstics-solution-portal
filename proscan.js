@@ -49,37 +49,71 @@ function renderSam3Body(){
  $('sam3forget').onclick=()=>{try{localStorage.removeItem(RF_KEY);}catch(e){}renderSam3Body();};
 }
 function samStatus(s,bad){const el=$('sam3status');if(el)el.innerHTML=bad?`<span style="color:var(--danger);font-weight:800">${esc(s)}</span>`:esc(s);}
+/* Real confirmed Roboflow Workflow endpoint (see MODELS.md / PORTAL_TASK_REV6_SAM3_endpoint.md).
+   Image input question resolved against Roboflow docs: the workflow image input accepts
+   {type:'base64'} as well as {type:'url'}, so the extracted keyframe is sent as base64 directly
+   with no external hosting. Response masks come back as COCO RLE in each instance's rle_mask. */
+const SAM3_URL='https://serverless.roboflow.com/harishs-workspace-2egj5/workflows/prompted-factory-segmentation-1796021130128';
 async function runSam3(){
  const key=rfKey();if(!key){renderSam3Body();return;}
  if(!SEG.frame){samStatus('No keyframe to segment.',1);return;}
- const prompt=($('sam3prompt').value||SEG.top).trim();if(!prompt){samStatus('Type what to segment first.',1);return;}
+ const raw=($('sam3prompt').value||SEG.top).trim();if(!raw){samStatus('Type what to segment first.',1);return;}
+ const prompts=raw.split(',').map(s=>s.trim()).filter(Boolean);
  const ov=$('sam3ov');ov.getContext('2d').clearRect(0,0,ov.width,ov.height);const bg=$('sam3badge');if(bg)bg.style.display='none';
  samStatus('Calling Roboflow SAM 3 ...');
  const b64=SEG.frame.toDataURL('image/jpeg',0.85).split(',')[1];
  let res;
- try{res=await fetch('https://serverless.roboflow.com/sam3/concept_segment',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({image:{type:'base64',value:b64},prompts:[{type:'text',text:prompt}],output_prob_thresh:0.5,format:'polygon'})});}
+ try{res=await fetch(SAM3_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({inputs:{image:{type:'base64',value:b64},prompts:prompts}})});}
  catch(e){samStatus('SAM 3 call failed: the browser could not read a response from Roboflow. This usually means the API key is wrong or not authorized for serverless inference, the free quota is used up, or a network/CORS issue. Check the key with Change key, and your Roboflow dashboard. ['+e.message+']',1);return;}
  if(res.status===401||res.status===403){samStatus('Roboflow rejected the API key ('+res.status+'). Check the key in Change key.',1);return;}
  if(res.status===429){samStatus('Roboflow rate limit or quota reached (429). Check your Roboflow dashboard.',1);return;}
  if(!res.ok){let t='';try{t=(await res.text()).slice(0,180);}catch(e){}samStatus('Roboflow API error '+res.status+'. '+t,1);return;}
  let data;try{data=await res.json();}catch(e){samStatus('Could not parse Roboflow response.',1);return;}
- const polys=extractPolygons(data);
- if(!polys.length){samStatus('SAM 3 returned no masks for "'+prompt+'". Try a different prompt.',0);return;}
- drawMasks(polys);if(bg)bg.style.display='inline-flex';samStatus('SAM 3 returned '+polys.length+' mask'+(polys.length===1?'':'s')+' for "'+prompt+'".');
+ const masks=extractSam3Masks(data);
+ if(!masks.length){samStatus('SAM 3 returned no masks for "'+raw+'". Try a different prompt.',0);return;}
+ const drawn=drawMasks(masks);if(bg)bg.style.display='inline-flex';
+ samStatus('SAM 3 returned '+drawn+' mask'+(drawn===1?'':'s')+' for "'+raw+'".');
 }
-function extractPolygons(d){
- const out=[];
- const scan=arr=>{(arr||[]).forEach(p=>{let pts=p.points||p.polygon||p.segmentation||p.mask;if(pts&&pts.points)pts=pts.points;if(Array.isArray(pts)&&pts.length){out.push(pts.map(pt=>Array.isArray(pt)?{x:+pt[0],y:+pt[1]}:{x:+pt.x,y:+pt.y}).filter(q=>isFinite(q.x)&&isFinite(q.y)));}});};
- if(Array.isArray(d.predictions))scan(d.predictions);
- if(Array.isArray(d.prompt_results))d.prompt_results.forEach(pr=>scan(pr.predictions||pr.masks||pr.instances||pr.results));
- if(Array.isArray(d.results))d.results.forEach(r=>scan(r.predictions||r.masks));
- if(Array.isArray(d.masks))scan(d.masks);
- return out.filter(p=>p.length>=3);
+/* Pull the workflow's sam3_masks output (not output_image, which is just Roboflow's preview);
+   each instance carries a COCO RLE mask in rle_mask. */
+function extractSam3Masks(d){
+ let arr=null;
+ const find=o=>{if(arr||!o||typeof o!=='object')return;
+  if(Array.isArray(o.sam3_masks))arr=o.sam3_masks;
+  else if(Array.isArray(o.predictions)&&o.predictions.some(p=>p&&(p.rle_mask||p.rle)))arr=o.predictions;};
+ find(d);
+ if(!arr&&Array.isArray(d.outputs))d.outputs.forEach(find);
+ if(!arr&&Array.isArray(d.result))d.result.forEach(find);
+ if(!arr&&Array.isArray(d.results))d.results.forEach(find);
+ if(!arr)return [];
+ return arr.map(inst=>inst&&(inst.rle_mask||inst.rle||inst.mask)).filter(m=>m&&m.size&&m.counts!==undefined);
 }
-function drawMasks(polys){
- const ov=$('sam3ov');if(!ov)return;const x=ov.getContext('2d');x.clearRect(0,0,ov.width,ov.height);
- const cols=['rgba(46,189,214,','rgba(248,187,93,','rgba(126,217,87,','rgba(255,107,87,'];
- polys.forEach((p,i)=>{const c=cols[i%cols.length];x.beginPath();p.forEach((q,j)=>j?x.lineTo(q.x,q.y):x.moveTo(q.x,q.y));x.closePath();x.fillStyle=c+'0.35)';x.fill();x.strokeStyle=c+'0.95)';x.lineWidth=Math.max(2,ov.width/320);x.stroke();});
+/* COCO RLE codec: counts may be a compressed ASCII string (pycocotools LEB) or an int array;
+   size is [height,width]; runs are column-major, starting with background (0). */
+function rleCounts(counts){
+ if(Array.isArray(counts))return counts.map(Number);
+ const s=String(counts);const cnts=[];let m=0,p=0;
+ while(p<s.length){let x=0,k=0,more=1;
+  while(more){const c=s.charCodeAt(p)-48;x|=(c&0x1f)<<(5*k);more=c&0x20;p++;k++;if(!more&&(c&0x10))x|=(-1<<(5*k));}
+  if(m>2)x+=cnts[m-2];cnts.push(x);m++;}
+ return cnts;
+}
+function rleToMask(rle){const h=rle.size[0],w=rle.size[1];const cnts=rleCounts(rle.counts);const data=new Uint8Array(h*w);let idx=0,val=0;for(let i=0;i<cnts.length;i++){const run=cnts[i];for(let j=0;j<run&&idx<data.length;j++)data[idx++]=val;val=val?0:1;}return {w:w,h:h,data:data};}
+function hexToRgb(h){h=String(h).replace('#','').trim();if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return isFinite(n)?[(n>>16)&255,(n>>8)&255,n&255]:[142,227,239];}
+function drawMasks(rles){
+ const ov=$('sam3ov');if(!ov)return 0;const x=ov.getContext('2d');x.clearRect(0,0,ov.width,ov.height);
+ const toks=['--a1','--a2','--a4','--a3','--a5'].map(t=>{try{return getComputedStyle(document.documentElement).getPropertyValue(t).trim()||'#8EE3EF';}catch(e){return '#8EE3EF';}});
+ let n=0;
+ rles.forEach((rle,i)=>{
+  if(!rle||!rle.size||rle.counts===undefined)return;
+  const m=rleToMask(rle);if(!m.w||!m.h)return;
+  const off=document.createElement('canvas');off.width=m.w;off.height=m.h;const oc=off.getContext('2d');const img=oc.createImageData(m.w,m.h);
+  const rgb=hexToRgb(toks[i%toks.length]);
+  for(let xx=0;xx<m.w;xx++)for(let yy=0;yy<m.h;yy++){if(m.data[xx*m.h+yy]){const o=(yy*m.w+xx)*4;img.data[o]=rgb[0];img.data[o+1]=rgb[1];img.data[o+2]=rgb[2];img.data[o+3]=255;}}
+  oc.putImageData(img,0,0);
+  x.save();x.globalAlpha=0.4;x.drawImage(off,0,0,m.w,m.h,0,0,ov.width,ov.height);x.restore();n++;
+ });
+ return n;
 }
 
 window.renderProScan=function(){

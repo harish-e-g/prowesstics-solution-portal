@@ -39,18 +39,27 @@ needs a model trained on those parts, which is what Prowesstics builds.
 
 SAM 3 (Meta, SAM License, commercial use allowed, weights gated) is a GPU-class model with a 1008 px
 input and does **not** run in the browser. ProScan AI offers it as an **optional** "Deep segmentation"
-toggle, **off by default**, that calls the **Roboflow Serverless Inference API**
-(`https://serverless.roboflow.com/sam3/concept_segment`, docs: https://docs.roboflow.com/deploy/supported-models/sam3)
+toggle, **off by default**, that calls a **confirmed Roboflow Workflow (serverless inference)**
 directly from the browser over `fetch()`:
+`POST https://serverless.roboflow.com/harishs-workspace-2egj5/workflows/prompted-factory-segmentation-1796021130128`
+(docs: https://docs.roboflow.com/deploy/supported-models/sam3). Request body:
+`{"inputs":{"image":{"type":"base64","value":"<keyframe>"},"prompts":["wooden pallet","person"]}}`.
 
+- **Input question resolved (not assumed).** Roboflow's docs confirm the workflow image input accepts
+  `{"type":"base64"}` as well as `{"type":"url"}`, so the extracted keyframe is sent inline as base64 —
+  no external hosting of the frame is needed. The `prompts` array is built from the UI prompt field
+  (comma-split), not hardcoded.
 - **Not client-side, not bundled.** The keyframe is sent over the network to Roboflow; SAM 3 runs on
   their servers. This is different from the YOLOX ensemble above, which runs fully in the browser.
 - **User-supplied key.** The user pastes their own Roboflow API key; it is stored only in this browser
   (`localStorage`, key `prowesstics_roboflow_key`), never hardcoded in source, never logged, never
   committed to the repo. With no key set, the toggle asks for one and makes no network call.
-- **Real or nothing.** Returned polygon masks are drawn as translucent overlays with a "SAM 3 ·
-  Roboflow API" badge. A failed call (invalid key 401/403, quota 429, network error) surfaces the real
-  reason; no canned/static mask is ever shown.
+- **Real or nothing.** The workflow's `sam3_masks` output carries one COCO RLE mask per instance
+  (`rle_mask`); these are decoded client-side (compressed-string or int-array counts) and drawn as
+  translucent overlays (~40% opacity) on the keyframe. A failed call (invalid key 401/403, quota 429,
+  network/CORS error) surfaces the real reason; no canned/static mask is ever shown. Note: Roboflow's
+  error responses omit CORS headers, so a bad key shows "Failed to fetch" in-browser; a valid key's
+  200 response carries CORS and completes.
 - **Cost.** Roboflow bills usage beyond its free tier; this is a personal-exploration path on Harish's
   own fork, not a Prowesstics-company commitment.
 
