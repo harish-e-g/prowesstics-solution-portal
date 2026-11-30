@@ -5,12 +5,12 @@ like a working industrial AI application, not a web page with a marketing video.
 theme, UX 4 layout, Avenir only.
 
 > This repo is the **Prowesstics Solution Portal** only (ProInspect AI, ProWMS AI, ProTrace AI,
-> ProSPC AI, ProYield AI, ProMember AI, ProShield AI, ProSafe AI). It is **not** SalesDay / PERCH / PIP+
-> and shares no code, data or scope with that separate product.
+> ProSPC AI, ProYield AI, ProMember AI, ProShield AI, ProSafe AI, ProScan AI). It is **not**
+> SalesDay / PERCH / PIP+ and shares no code, data or scope with that separate product.
 
 **Live site:** https://harish-e-g.github.io/prowesstics-solution-portal/
 
-## The eight solutions
+## The nine solutions
 
 Each solution is designed from its end user's seat: the top blocks are that user's pains, the register
 is what that user manages, and the picture answers that user's main planning question.
@@ -25,6 +25,7 @@ is what that user manages, and the picture answers that user's main planning que
 | ProTrace AI | Quality head | Station verification cockpit | External app (Railway), opens from a panel |
 | ProSPC AI | Operator, quality engineer | Statistical process control dashboard | Embedded from `apps/prospc/`, Sunrise theme |
 | ProYield AI | Plant head, finance | Live line and yield / scrap dashboard | Embedded from `apps/proyield/`, Sunrise theme |
+| ProScan AI | Any team | Upload a spreadsheet, Word doc or short video and get analytics in the browser | This repo (upload tool) |
 
 Every camera solution has four views: **Live** (the UX 4 screen), **Records** (the register and a
 per-record page), **Reports** (the periodic note) and **Actions** (a log of every action taken). No
@@ -69,6 +70,7 @@ faces are not blurred and no one is accused. Footage is free-licence stock from 
 index.html      portal shell
 app.js          the engine and every module's data, dashboard and actions
 livedemo.js     in-browser detection (onnxruntime-web + YOLOX)
+proscan.js      ProScan AI: upload & analyze (video reuses the YOLOX pipeline; Excel via SheetJS, Word via mammoth.js)
 fonts.css       Avenir, embedded
 img/            logo
 media/          MP4 feeds and Live demo sample files

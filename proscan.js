@@ -1,0 +1,192 @@
+'use strict';
+/* ProScan AI - upload & analyze, fully client-side.
+   Video reuses the exact YOLOX ensemble from livedemo.js (window.PV).
+   Spreadsheets via SheetJS (XLSX), Word via mammoth.js. Nothing leaves the browser. */
+(function(){
+const MAX_BYTES=1024*1024*1024, MAX_DUR=600; // 1 GB, 10 minutes
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtDur=s=>{s=Math.round(s);return Math.floor(s/60)+'m '+(s%60)+'s';};
+const fmtSize=b=>b>1e9?(b/1e9).toFixed(2)+' GB':b>1e6?(b/1e6).toFixed(1)+' MB':(b/1e3).toFixed(0)+' KB';
+const STOP=new Set('the a an and or of to in for on with is are was were be as by at from this that it its into over under per each all any no not we you they our your their has have had will can may than then also more most some such out up off its'.split(' '));
+
+function host(){return $('s-proscan');}
+window.renderProScan=function(){
+ const h=host();if(!h)return;
+ h.innerHTML=`
+ <div class="greet"><h1>ProScan AI &middot; upload and analyze</h1></div>
+ <div class="block"><div style="font-weight:800;font-size:16px">Upload a spreadsheet, a Word document, or a short video. It is analyzed here in your browser &mdash; nothing is uploaded to a server.</div>
+  <div style="font-size:13.5px;color:var(--sub)">Accepted: .xlsx / .xls / .csv, .docx, or video up to 10 minutes and 1 GB. The tool figures out what the input is and reports accordingly.</div>
+  <div id="psdrop" class="block" style="border:2px dashed var(--line);background:var(--ground);text-align:center;padding:26px;cursor:pointer">
+   <div style="font-weight:800;font-size:16px">Drop a file here, or</div>
+   <label class="btn pri" style="cursor:pointer;margin-top:8px;display:inline-block">Choose a file<input id="psfile" type="file" accept=".xlsx,.xls,.csv,.docx,video/*" style="display:none"></label>
+   <div style="font-size:13px;color:var(--sub);margin-top:8px">Spreadsheet &rarr; data insights &nbsp;·&nbsp; Word &rarr; document insights &nbsp;·&nbsp; Video &rarr; object detection</div>
+  </div>
+  <div id="psstatus" style="font-size:14px;color:var(--sub)"></div>
+ </div>
+ <div id="psresult"></div>`;
+ const fi=$('psfile'),drop=$('psdrop');
+ fi.onchange=e=>{if(e.target.files[0])route(e.target.files[0]);};
+ drop.onclick=e=>{if(e.target.tagName!=='INPUT'&&e.target.tagName!=='LABEL')fi.click();};
+ drop.ondragover=e=>{e.preventDefault();drop.style.borderColor='var(--accent)';};
+ drop.ondragleave=()=>{drop.style.borderColor='var(--line)';};
+ drop.ondrop=e=>{e.preventDefault();drop.style.borderColor='var(--line)';if(e.dataTransfer.files[0])route(e.dataTransfer.files[0]);};
+};
+function status(s){const el=$('psstatus');if(el)el.innerHTML=s;}
+function result(h){const el=$('psresult');if(el)el.innerHTML=h;}
+function err(m){status(`<span style="color:var(--due);font-weight:800">${esc(m)}</span>`);}
+function tiles(arr){return `<div class="kv" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${arr.map(k=>`<div class="k"><div class="cap">${esc(k[0])}</div><b>${k[1]}</b></div>`).join('')}</div>`;}
+
+function route(file){
+ result('');
+ if(file.size>MAX_BYTES){err('File is '+fmtSize(file.size)+', over the 1 GB limit.');return;}
+ const name=file.name.toLowerCase();
+ if(file.type.startsWith('video/')||/\.(mp4|mov|webm|m4v|avi|mkv)$/.test(name)){analyzeVideo(file);}
+ else if(/\.(xlsx|xls|csv)$/.test(name)){analyzeSheet(file);}
+ else if(/\.docx$/.test(name)){analyzeDoc(file);}
+ else if(/\.doc$/.test(name)){err('Old .doc format is not supported in the browser. Please save it as .docx and try again.');}
+ else {err('Unsupported file type. Use .xlsx/.xls/.csv, .docx, or a video.');}
+}
+
+/* ---------- VIDEO ---------- */
+function seekTo(v,t){return new Promise(res=>{const h=()=>{v.removeEventListener('seeked',h);res();};v.addEventListener('seeked',h);try{v.currentTime=t;}catch(e){res();}});}
+async function analyzeVideo(file){
+ if(!window.PV){err('Detection models are unavailable.');return;}
+ status('Reading video ...');
+ const url=URL.createObjectURL(file);const v=document.createElement('video');v.muted=true;v.preload='auto';v.src=url;
+ try{await new Promise((res,rej)=>{v.onloadedmetadata=()=>res();v.onerror=()=>rej(new Error('Could not read this video file.'));});}catch(e){err(e.message);return;}
+ if(v.duration>MAX_DUR+0.5){err('Video is '+fmtDur(v.duration)+', over the 10 minute limit. Please trim it.');return;}
+ const vw=v.videoWidth,vh=v.videoHeight;
+ const nSample=Math.min(50,Math.max(8,Math.round(v.duration)));const interval=v.duration/nSample;
+ status('Starting models ...');await window.PV.ensureModels(status);
+ const frameAppear={},peak={},agree2=0,timeline=[];let agreeTot={a2:0,a1:0};
+ result(`<div class="block"><div class="cap">PROCESSING</div><div id="psbar" style="height:10px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:6px"><div id="psbari" style="height:100%;width:0;background:var(--accent)"></div></div></div>`);
+ for(let i=0;i<nSample;i++){
+  const t=Math.min(v.duration-0.05,i*interval);await seekTo(v,t);
+  let r;try{r=await window.PV.detect(v,vw,vh,0.35);}catch(e){continue;}
+  const present={};
+  r.fused.forEach(b=>{const cls=window.PV.COCO[b.cls];if(b.agree===2)agreeTot.a2++;else agreeTot.a1++;present[cls]=(present[cls]||0)+1;});
+  Object.keys(present).forEach(cls=>{frameAppear[cls]=(frameAppear[cls]||0)+1;peak[cls]=Math.max(peak[cls]||0,present[cls]);});
+  timeline.push({t,classes:Object.keys(present)});
+  status('Analyzing frame '+(i+1)+' of '+nSample+' ...');
+  const bar=$('psbari');if(bar)bar.style.width=Math.round((i+1)/nSample*100)+'%';
+ }
+ URL.revokeObjectURL(url);
+ renderVideoReport(file,v.duration,vw,vh,nSample,interval,frameAppear,peak,timeline,agreeTot);
+}
+function renderVideoReport(file,dur,vw,vh,n,interval,frameAppear,peak,timeline,agree){
+ const classes=Object.keys(frameAppear).sort((a,b)=>frameAppear[b]-frameAppear[a]);
+ const top=classes.slice(0,8);
+ const totalDet=agree.a2+agree.a1;const agreePct=totalDet?Math.round(agree.a2/totalDet*100):0;
+ status('Done. Analyzed '+n+' frames.');
+ const narrative=inferScene(frameAppear,peak);
+ const rows=top.map(c=>`<tr><td>${esc(c)}</td><td class="n">${peak[c]}</td><td class="n">${Math.round(frameAppear[c]/n*100)}%</td></tr>`).join('');
+ // timeline strip: for the top class, when present
+ const lanes=top.slice(0,5).map(c=>{
+  const cells=timeline.map(f=>`<span style="flex:1;height:14px;border-radius:2px;background:${f.classes.includes(c)?'var(--teal)':'var(--line)'}"></span>`).join('');
+  return `<div style="display:flex;align-items:center;gap:6px;margin:3px 0"><span style="width:90px;flex:none;font-size:12px;color:var(--sub)">${esc(c)}</span><span style="flex:1;display:flex;gap:1px">${cells}</span></div>`;
+ }).join('');
+ result(`
+ <div class="greet" style="margin-top:4px"><h1 style="font-size:20px">Video analysis</h1></div>
+ ${tiles([['File',esc(file.name.slice(0,22))],['Length',fmtDur(dur)],['Resolution',vw+'x'+vh],['Frames analyzed',n+' (every '+interval.toFixed(1)+'s)'],['Object classes',classes.length],['Model agreement',agreePct+'% of detections']])}
+ <div class="lower">
+  <div class="reg"><div class="cap">WHAT THE MODELS FOUND &middot; PEAK COUNT AND HOW OFTEN</div><div class="tablewrap"><table><thead><tr><th>CLASS</th><th>PEAK IN A FRAME</th><th>PRESENT</th></tr></thead><tbody>${rows||'<tr><td colspan="3" style="color:var(--sub);padding:14px 7px">No objects over the confidence threshold.</td></tr>'}</tbody></table></div>
+   <div class="cap" style="margin-top:10px">WHEN EACH TOP CLASS APPEARS &middot; START &rarr; END OF CLIP</div><div class="block">${lanes||'<span style="color:var(--sub)">No classes to chart.</span>'}</div></div>
+  <div class="insight"><div class="cap">WHAT THIS FOOTAGE LOOKS LIKE</div><div class="block"><div style="font-weight:800;font-size:15px">${esc(narrative.title)}</div><p style="color:var(--sub);font-size:14px;margin-top:6px">${esc(narrative.text)}</p><p style="color:var(--sub);font-size:12.5px;margin-top:8px"><b>Heuristic:</b> this reads the scene from the dominant detected COCO classes. It is not a claim that the model understands the footage.</p></div>
+   <div class="block"><div class="cap">DETECTOR</div><div style="font-size:13.5px">YOLOX-Tiny + YOLOX-Nano ensemble, running in your browser. Two models; "agreement" means both found the same object. See MODELS.md.</div></div>
+   <div class="block"><div class="cap">PIXEL-LEVEL SEGMENTATION</div><div style="font-size:13.5px;color:var(--sub)">Masking individual parts (SAM 3) is a GPU model in the planned ProVision inference service, not available in this in-browser demo. See SERVER_PLAN.md. No segmentation overlay is faked here.</div></div>
+  </div>
+ </div>
+ <div class="foot">General models find people, vehicles and common objects in any video. Finding faults on your own parts needs a model trained on your parts, which is what Prowesstics builds.</div>`);
+}
+function inferScene(appear,peak){
+ const has=c=>appear[c]>0;const strong=c=>(appear[c]||0)>=1;
+ const people=appear['person']||0;
+ const vehicles=(appear['car']||0)+(appear['truck']||0)+(appear['bus']||0)+(appear['motorcycle']||0)+(appear['forklift']||0);
+ const bags=(appear['suitcase']||0)+(appear['handbag']||0)+(appear['backpack']||0);
+ const kitchen=(appear['bottle']||0)+(appear['cup']||0)+(appear['bowl']||0)+(appear['wine glass']||0);
+ if(vehicles>people&&vehicles>0)return{title:'A yard, road or loading-dock scene',text:'Vehicles dominate the footage. This reads like a yard, gate, road or loading dock. Counting and dwell of vehicles would be the useful metrics here.'};
+ if(people>0&&bags>0)return{title:'A passage or entry scene with people and bags',text:'People together with bags and cases suggest an entrance, corridor or baggage area. People counting, dwell time and a drawn entry zone would be the useful metrics.'};
+ if(kitchen>people)return{title:'An indoor setting with containers and tableware',text:'Bottles, cups and tableware dominate, which points to a kitchen, canteen or packaging bench rather than a factory floor.'};
+ if(people>0)return{title:'A people-centred scene',text:'People are the dominant class. Occupancy, dwell time and zone entry/exit counts would be the useful metrics; draw a zone on the Live demo page to try it.'};
+ return{title:'No dominant scene detected',text:'The general detector did not find a strong, recurring class. A model trained on the specific objects in this footage would give a clearer read.'};
+}
+
+/* ---------- SPREADSHEET ---------- */
+async function analyzeSheet(file){
+ if(!window.XLSX){err('Spreadsheet reader unavailable.');return;}
+ status('Reading spreadsheet ...');
+ let wb;try{const buf=await file.arrayBuffer();wb=XLSX.read(buf,{type:'array',cellDates:true});}catch(e){err('Could not read this spreadsheet.');return;}
+ const sheetNames=wb.SheetNames;const ws=wb.Sheets[sheetNames[0]];
+ const grid=XLSX.utils.sheet_to_json(ws,{header:1,defval:null,blankrows:false});
+ if(!grid.length){err('The first sheet is empty.');return;}
+ const header=(grid[0]||[]).map((h,i)=>h==null?('Column '+(i+1)):String(h));
+ const data=grid.slice(1).filter(r=>r.some(c=>c!=null));
+ const cols=header.map((h,ci)=>{
+  const vals=data.map(r=>r[ci]).filter(v=>v!=null&&v!=='');
+  const nums=vals.filter(v=>typeof v==='number'&&isFinite(v));
+  const dates=vals.filter(v=>v instanceof Date);
+  let type='text',stat='';
+  if(nums.length>=vals.length*0.6&&nums.length){type='number';const mn=Math.min(...nums),mx=Math.max(...nums),av=nums.reduce((a,b)=>a+b,0)/nums.length;stat=`min ${round(mn)} · max ${round(mx)} · avg ${round(av)}`;}
+  else if(dates.length>=vals.length*0.6&&dates.length){type='date';const ts=dates.map(d=>d.getTime());stat=`${new Date(Math.min(...ts)).toISOString().slice(0,10)} to ${new Date(Math.max(...ts)).toISOString().slice(0,10)}`;}
+  else {const uniq=new Set(vals.map(String));stat=`${uniq.size} distinct`;}
+  return {h,type,stat,fill:data.length?Math.round(vals.length/data.length*100):0};
+ });
+ const eng=flagEngineering(header,cols,data);
+ renderSheetReport(file,sheetNames,header,data,cols,eng);
+}
+function round(n){return Math.abs(n)>=100?Math.round(n):Math.round(n*1000)/1000;}
+function flagEngineering(header,cols,data){
+ const out=[];
+ header.forEach((h,ci)=>{
+  const hl=h.toLowerCase();
+  if(/\b(tol|tolerance|usl|lsl|spec|nominal)\b/.test(hl))out.push(h+': tolerance / specification field');
+  else if(/\b(pass|fail|ok|ng|reject|result|status|verdict)\b/.test(hl)){const vals=data.map(r=>r[ci]).filter(v=>v!=null).map(String);const bad=vals.filter(v=>/fail|ng|reject|no/i.test(v)).length;out.push(h+': pass/fail field ('+bad+' of '+vals.length+' look like fail/NG)');}
+  else if(/\b(qty|quantity|count|units|pcs|nos)\b/.test(hl))out.push(h+': quantity field');
+  else if(/\b(cpk|cp|ppk|yield|scrap|defect|dpm|oee)\b/.test(hl))out.push(h+': quality / capability metric');
+  else if(/\b(date|time|shift|timestamp)\b/.test(hl))out.push(h+': date / time field');
+ });
+ return out;
+}
+function renderSheetReport(file,sheets,header,data,cols,eng){
+ status('Done. Parsed '+data.length+' rows.');
+ const crows=cols.map(c=>`<tr><td>${esc(c.h)}</td><td><span class="badge ${c.type==='number'?'b-ok':c.type==='date'?'b-warn':''}" style="border-color:var(--line)">${c.type}</span></td><td>${esc(c.stat)}</td><td class="n">${c.fill}%</td></tr>`).join('');
+ result(`
+ <div class="greet" style="margin-top:4px"><h1 style="font-size:20px">Data insights</h1></div>
+ ${tiles([['File',esc(file.name.slice(0,22))],['Sheets',sheets.length],['Rows',data.length],['Columns',header.length],['Numeric columns',cols.filter(c=>c.type==='number').length],['Date columns',cols.filter(c=>c.type==='date').length]])}
+ <div class="lower">
+  <div class="reg"><div class="cap">COLUMNS &middot; TYPE, RANGE AND HOW FILLED</div><div class="tablewrap"><table><thead><tr><th>COLUMN</th><th>TYPE</th><th>RANGE / STATS</th><th>FILLED</th></tr></thead><tbody>${crows}</tbody></table></div></div>
+  <div class="insight"><div class="cap">ENGINEERING-RELEVANT FIELDS</div><div class="block">${eng.length?('<ul style="margin:0;padding-left:18px;font-size:14px;display:flex;flex-direction:column;gap:6px">'+eng.map(e=>`<li>${esc(e)}</li>`).join('')+'</ul>'):'<span style="color:var(--sub)">No obvious tolerance, pass/fail, quantity or capability columns were recognised by name.</span>'}</div>
+   <div class="block"><div class="cap">HOW THIS WAS READ</div><div style="font-size:13.5px;color:var(--sub)">Parsed in your browser with SheetJS. No object detection is run on a document; this is a structural and statistical summary of the first sheet.</div></div></div>
+ </div>`);
+}
+
+/* ---------- WORD ---------- */
+async function analyzeDoc(file){
+ if(!window.mammoth){err('Word reader unavailable.');return;}
+ status('Reading document ...');
+ let html;try{const buf=await file.arrayBuffer();const res=await mammoth.convertToHtml({arrayBuffer:buf});html=res.value;}catch(e){err('Could not read this document.');return;}
+ const tmp=document.createElement('div');tmp.innerHTML=html;
+ const heads=[...tmp.querySelectorAll('h1,h2,h3')].map(h=>({lvl:h.tagName,txt:h.textContent.trim()})).filter(h=>h.txt);
+ const blocks=[...tmp.querySelectorAll('p,h1,h2,h3,h4,h5,h6,li,td,th')];
+ const text=(blocks.length?blocks.map(e=>e.textContent).join(' '):tmp.textContent).replace(/\s+/g,' ').trim();
+ const words=text?text.split(' ').length:0;
+ const tables=tmp.querySelectorAll('table').length;
+ const paras=tmp.querySelectorAll('p').length;
+ const freq={};text.toLowerCase().split(/[^a-z0-9]+/).forEach(w=>{if(w.length>4&&!STOP.has(w))freq[w]=(freq[w]||0)+1;});
+ const terms=Object.keys(freq).sort((a,b)=>freq[b]-freq[a]).slice(0,12);
+ renderDocReport(file,heads,words,tables,paras,terms);
+}
+function renderDocReport(file,heads,words,tables,paras,terms){
+ status('Done. '+words+' words.');
+ const hrows=heads.slice(0,20).map(h=>`<tr><td>${h.lvl}</td><td>${esc(h.txt)}</td></tr>`).join('');
+ result(`
+ <div class="greet" style="margin-top:4px"><h1 style="font-size:20px">Document insights</h1></div>
+ ${tiles([['File',esc(file.name.slice(0,22))],['Words',words],['Headings',heads.length],['Paragraphs',paras],['Tables',tables],['Read time','~'+Math.max(1,Math.round(words/200))+' min']])}
+ <div class="lower">
+  <div class="reg"><div class="cap">STRUCTURE &middot; HEADINGS</div><div class="tablewrap"><table><thead><tr><th>LEVEL</th><th>HEADING</th></tr></thead><tbody>${hrows||'<tr><td colspan="2" style="color:var(--sub);padding:14px 7px">No headings found (flat document).</td></tr>'}</tbody></table></div></div>
+  <div class="insight"><div class="cap">KEY TERMS</div><div class="block" style="display:flex;flex-wrap:wrap;gap:6px">${terms.length?terms.map(t=>`<span class="badge" style="border-color:var(--line);color:var(--navy)">${esc(t)}</span>`).join(''):'<span style="color:var(--sub)">Not enough text to extract terms.</span>'}</div>
+   <div class="block"><div class="cap">HOW THIS WAS READ</div><div style="font-size:13.5px;color:var(--sub)">Parsed in your browser with mammoth.js. No object detection is run on a document; this is a structural and content summary.</div></div></div>
+ </div>`);
+}
+})();

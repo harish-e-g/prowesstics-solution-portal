@@ -280,8 +280,9 @@ const FF={0:[432,92],15:[360,92],30:[286,96],45:[282,112],60:[246,122]};
 MODULES.prospc={kind:'embed',name:'ProSPC AI',user:'Operator and quality engineer',src:'apps/prospc/index.html'};
 MODULES.proyield={kind:'embed',name:'ProYield AI',user:'Plant head and finance',src:'apps/proyield/index.html'};
 MODULES.protrace={kind:'external',name:'ProTrace AI',user:'Quality head',url:'https://protrace-cockpit-staging.up.railway.app'};
+MODULES.proscan={kind:'tool',name:'ProScan AI',user:'Any team'};
 
-const ORDER=['proinspect','prowms','promember','proshield','prosafe','protrace','prospc','proyield'];
+const ORDER=['proinspect','prowms','promember','proshield','prosafe','protrace','prospc','proyield','proscan'];
 
 /* ===================== ENGINE ===================== */
 function statusBadge(s){const ok=/PASS|OK|CLEAR|CORRECTED|REWORKED|GENUINE/.test(s);const bad=/HELD|ACTIVE|REVIEW|OPEN/.test(s);return badge(ok?'b-ok':bad?'b-bad':'b-warn',s);}
@@ -314,6 +315,7 @@ function openModule(id){
  $('livedemo').classList.remove('on');
  const C=MODULES[id];
  if(C.kind==='camera'){$('subnav').style.display='flex';showSub('live');}
+ else if(C.kind==='tool'){$('subnav').style.display='none';if(rafId)cancelAnimationFrame(rafId);if(window.renderProScan)renderProScan();showScreen('proscan');}
  else {$('subnav').style.display='none';renderEmbed(C);showScreen('embed');}
 }
 function showSub(s){sub=s;document.querySelectorAll('#subnav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));

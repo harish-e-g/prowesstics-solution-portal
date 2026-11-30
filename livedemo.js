@@ -137,4 +137,6 @@ window.renderLiveDemo=function(host){
  cv.onpointerup=()=>{drawing=null;zoneMode=false;host.querySelector('#ldzone').classList.remove('pri');setStatus('Zone set. Run detection on a clip to count objects in the zone.');};
  setStatus('Pick a sample to begin.');
 };
+/* expose the real detection pipeline so ProScan AI reuses the exact same models */
+window.PV={detect,ensureModels,COCO};
 })();
