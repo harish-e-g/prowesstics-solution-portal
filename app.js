@@ -12,6 +12,8 @@ function badge(cls,txt){return `<span class="badge ${cls}">${txt}</span>`;}
 function rrect(ox,x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));ox.beginPath();if(ox.roundRect){ox.roundRect(x,y,w,h,r);}else{ox.moveTo(x+r,y);ox.arcTo(x+w,y,x+w,y+h,r);ox.arcTo(x+w,y+h,x,y+h,r);ox.arcTo(x,y+h,x,y,r);ox.arcTo(x,y,x+w,y,r);ox.closePath();}}
 function oBox(ox,x0,y0,x1,y1,col,dash){ox.strokeStyle=col;ox.lineWidth=3;ox.setLineDash(dash?[9,6]:[]);rrect(ox,x0,y0,x1-x0,y1-y0,10);ox.stroke();ox.setLineDash([]);}
 function oRing(ox,cx,cy,r,col){ox.strokeStyle=col;ox.lineWidth=4;ox.beginPath();ox.arc(cx,cy,r,0,7);ox.stroke();}
+/* oMark: rounded part/slot marker. Only the flagged (missing/mismatch) one shouts; present ones stay a quiet thin outline, no label. */
+function oMark(ox,cx,cy,flagged,s){s=s||30;const x=cx-s/2,y=cy-s/2;if(flagged){ox.fillStyle='rgba(225,75,75,.18)';rrect(ox,x,y,s,s,9);ox.fill();ox.strokeStyle='#E14B4B';ox.lineWidth=3;rrect(ox,x,y,s,s,9);ox.stroke();ox.lineWidth=2.5;ox.beginPath();ox.moveTo(cx-6,cy-6);ox.lineTo(cx+6,cy+6);ox.moveTo(cx+6,cy-6);ox.lineTo(cx-6,cy+6);ox.stroke();}else{ox.strokeStyle='rgba(255,255,255,.62)';ox.lineWidth=1.5;rrect(ox,x,y,s,s,9);ox.stroke();ox.fillStyle='rgba(255,255,255,.5)';ox.beginPath();ox.arc(cx,cy,3,0,7);ox.fill();}ox.setLineDash([]);}
 function oCover(ox,x0,y0,x1,y1){ox.fillStyle='#10151f';rrect(ox,x0,y0,x1-x0,y1-y0,10);ox.fill();ox.strokeStyle='#2a3344';ox.lineWidth=1;rrect(ox,x0,y0,x1-x0,y1-y0,10);ox.stroke();ox.fillStyle='#8893a7';ox.font='800 12px Avenir,sans-serif';ox.fillText('SCREEN MASKED',x0+8,y0+18);}
 function oTag(ox,x,y,lines,col){ox.font='800 15px Avenir,sans-serif';let w=0;lines.forEach((l,i)=>{ox.font=(i?'500 13px':'800 15px')+' Avenir,sans-serif';w=Math.max(w,ox.measureText(l).width);});w+=16;const h=lines.length>1?44:26;x=Math.max(0,Math.min(x,960-w));y=Math.max(0,y);ox.fillStyle=col;rrect(ox,x,y,w,h,9);ox.fill();ox.fillStyle='#15191E';lines.forEach((l,i)=>{ox.font=(i?'500 13px':'800 15px')+' Avenir,sans-serif';ox.fillText(l,x+8,y+(i?34:17));});return {x,y,w,h};}
 function lerpKF(K,t){const ks=Object.keys(K).map(Number).sort((a,b)=>a-b);if(t<=ks[0])return K[ks[0]];if(t>=ks[ks.length-1])return K[ks[ks.length-1]];for(let i=0;i<ks.length-1;i++){if(t>=ks[i]&&t<=ks[i+1]){const k=(t-ks[i])/(ks[i+1]-ks[i]);return K[ks[i]].map((v,j)=>v+(K[ks[i+1]][j]-v)*k);}}return K[ks[0]];}
@@ -101,7 +103,7 @@ const INUN=[
 MODULES.proinspect={kind:'camera',name:'ProInspect AI',user:'Line supervisor',
  greet:h=>`Good ${part(h)}. Two units are held on line 2 at ${String(h).padStart(2,'0')}:00.`,
  feeds:{big:{src:'media/insp_st4.mp4',label:'CAM-04 · STATION ST-4'},smalls:[{src:'media/insp_st2.mp4',label:'CAM-05 · ST-2'},{src:'media/insp_st7.mp4',label:'CAM-06 · ST-7'}]},
- overlay:(ox)=>{oBox(ox,330,120,636,505,'#2EBDD6');oTag(ox,330,120-26,['MOTHER PART · UNIT #118'],'#2EBDD6');oRing(ox,392,232,30,'#E14B4B');oTag(ox,362,172,['MISSING','Long bolt + washer · pos 4'],'#E14B4B');},
+ overlay:(ox)=>{oBox(ox,300,150,640,470,'#2EBDD6');oTag(ox,300,150-26,['MOTHER PART · UNIT #118'],'#2EBDD6');const B=[[380,230],[560,230],[560,390],[380,390]];B.forEach((p,i)=>oMark(ox,p[0],p[1],i===3,30));oTag(ox,300,474,['MISSING','Long bolt + washer · pos 4'],'#E14B4B');},
  pains:[
   {cls:'p-coral',cap:'UNITS HELD NOW',n:()=>INUN.filter(u=>u.status==='HELD').length,t:'held at a station',d:()=>INUN.filter(u=>u.status==='HELD').map(u=>u.u).join(', '),f:u=>u.status==='HELD'},
   {cls:'p-amber',cap:'MOST MISSED PART',n:'Washer',nbig:0,t:'missed most this shift',d:'Position 4, station ST-4',f:u=>/[Ww]asher/.test(u.miss)},
@@ -150,7 +152,7 @@ const WTASK=[
 MODULES.prowms={kind:'camera',name:'ProWMS AI',user:'Stores manager',
  greet:h=>`Good ${part(h)}. Three pallets are held in stores at ${String(h).padStart(2,'0')}:00.`,
  feeds:{big:{src:'media/wms_aisleA.mp4',label:'CAM-12 · AISLE A'},smalls:[{src:'media/wms_aisleB.mp4',label:'CAM-13 · AISLE B'},{src:'media/wms_dispatch.mp4',label:'CAM-14 · DISPATCH'}]},
- overlay:(ox)=>{oBox(ox,540,120,672,512,'#2EBDD6');oTag(ox,540,120-26,['PICKER · BAY A-03'],'#2EBDD6');oRing(ox,648,300,32,'#E14B4B');oTag(ox,560,236,['PICK MISMATCH','Task PK-2291 · 5 of 4'],'#E14B4B');},
+ overlay:(ox)=>{oBox(ox,520,110,700,470,'#2EBDD6');oTag(ox,520,110-26,['BAY A-03 · PICK FACE'],'#2EBDD6');const S=[[610,178],[610,266],[610,354],[610,442]];S.forEach((p,i)=>oMark(ox,p[0],p[1],i===2,38));oTag(ox,468,398,['PICK MISMATCH','Task PK-2291 · 5 of 4'],'#E14B4B');},
  pains:[
   {cls:'p-coral',cap:'PICKS NOT MATCHING TASK',n:()=>WTASK.filter(w=>w.cnt!==w.exp).length,t:'differ from the task',d:()=>WTASK.filter(w=>w.cnt!==w.exp).map(w=>w.task).join(', '),f:w=>w.cnt!==w.exp},
   {cls:'p-amber',cap:'PALLETS HELD',n:()=>WTASK.filter(w=>w.status==='HELD').length,t:'held at staging',d:'Dispatch blocked until cleared',f:w=>w.status==='HELD'},
