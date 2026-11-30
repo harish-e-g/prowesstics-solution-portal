@@ -17,6 +17,16 @@ function oRing(ox,cx,cy,r,col){ox.strokeStyle=col;ox.lineWidth=4;ox.beginPath();
 function oMark(ox,cx,cy,flagged,s){s=s||30;const x=cx-s/2,y=cy-s/2;if(flagged){const fc=OVL.fault();ox.save();ox.globalAlpha=.2;ox.fillStyle=fc;rrect(ox,x,y,s,s,9);ox.fill();ox.restore();ox.strokeStyle=fc;ox.lineWidth=3;rrect(ox,x,y,s,s,9);ox.stroke();ox.lineWidth=2.5;ox.beginPath();ox.moveTo(cx-6,cy-6);ox.lineTo(cx+6,cy+6);ox.moveTo(cx+6,cy-6);ox.lineTo(cx-6,cy+6);ox.stroke();}else{ox.strokeStyle='rgba(255,255,255,.62)';ox.lineWidth=1.5;rrect(ox,x,y,s,s,9);ox.stroke();ox.fillStyle='rgba(255,255,255,.5)';ox.beginPath();ox.arc(cx,cy,3,0,7);ox.fill();}ox.setLineDash([]);}
 function oCover(ox,x0,y0,x1,y1){ox.fillStyle='#10151f';rrect(ox,x0,y0,x1-x0,y1-y0,10);ox.fill();ox.strokeStyle='#2a3344';ox.lineWidth=1;rrect(ox,x0,y0,x1-x0,y1-y0,10);ox.stroke();ox.fillStyle='#8893a7';ox.font='800 12px Avenir,sans-serif';ox.fillText('SCREEN MASKED',x0+8,y0+18);}
 function oTag(ox,x,y,lines,col){ox.font='800 15px Avenir,sans-serif';let w=0;lines.forEach((l,i)=>{ox.font=(i?'500 13px':'800 15px')+' Avenir,sans-serif';w=Math.max(w,ox.measureText(l).width);});w+=16;const h=lines.length>1?44:26;x=Math.max(0,Math.min(x,960-w));y=Math.max(0,y);ox.fillStyle=col;rrect(ox,x,y,w,h,9);ox.fill();ox.fillStyle=OVL.ink();lines.forEach((l,i)=>{ox.font=(i?'500 13px':'800 15px')+' Avenir,sans-serif';ox.fillText(l,x+8,y+(i?34:17));});return {x,y,w,h};}
+/* oChip: a corner caption chip. Used instead of a bounding box when the clip's subject
+   can't be reliably localised to pixels - an honest label, not a false-precision rectangle. */
+function oChip(ox,lines,opt){opt=opt||{};const col=opt.col||OVL.ctx();const pad=11,lh=18;
+ ox.font='800 14px Avenir,sans-serif';let w=0;lines.forEach((l,i)=>{ox.font=(i?'600 12.5px':'800 14px')+' Avenir,sans-serif';w=Math.max(w,ox.measureText(l).width);});
+ w+=pad*2+16;const h=pad*2+lines.length*lh-4;const c=opt.corner||'bl';
+ const x=c.indexOf('r')>=0?960-w-16:16;const y=c.indexOf('t')>=0?16:540-h-16;
+ ox.save();ox.fillStyle='rgba(8,9,10,.74)';rrect(ox,x,y,w,h,13);ox.fill();ox.lineWidth=1.5;ox.strokeStyle=col;rrect(ox,x,y,w,h,13);ox.stroke();
+ ox.fillStyle=col;ox.beginPath();ox.arc(x+pad+4,y+pad+6,4.5,0,7);ox.fill();
+ lines.forEach((l,i)=>{ox.font=(i?'600 12.5px':'800 14px')+' Avenir,sans-serif';ox.fillStyle=i?'rgba(241,243,236,.82)':'#F1F3EC';ox.fillText(l,x+pad+16,y+pad+12+i*lh);});
+ ox.restore();}
 function lerpKF(K,t){const ks=Object.keys(K).map(Number).sort((a,b)=>a-b);if(t<=ks[0])return K[ks[0]];if(t>=ks[ks.length-1])return K[ks[ks.length-1]];for(let i=0;i<ks.length-1;i++){if(t>=ks[i]&&t<=ks[i+1]){const k=(t-ks[i])/(ks[i+1]-ks[i]);return K[ks[i]].map((v,j)=>v+(K[ks[i+1]][j]-v)*k);}}return K[ks[0]];}
 
 /* ===================== MODULE DATA ===================== */
@@ -45,15 +55,11 @@ const MB={0:[602,282,96,486],4:[602,286,96,482],14:[570,150,62,490],20:[516,256,
 MODULES.promember={kind:'camera',name:'ProMember AI',user:'Gym owner',
  greet:h=>`Good ${part(h)}. Here is your gym at ${String(h).padStart(2,'0')}:00.`,
  feeds:{big:{src:'media/gym_weights.mp4',label:'CAM-02 · FREE WEIGHTS'},smalls:[{src:'media/gym_entry.mp4',label:'CAM-01 · ENTRY',flag:'1 entry needs a look · two on one swipe',flagAct:{title:'Two people on one swipe · entry 07:58',name:'Entry 07:58',what:'Sent to front desk to check',ch:'Front desk',msg:'One swipe at 07:58 let in two people. Ask the front desk to check the entry clip, confirm the second person, and add a note to the member record.'}},{src:'media/gym_cardio.mp4',label:'CAM-03 · CARDIO'}]},
- overlay:(ox,t)=>{
-  const w=obj(lerpKF(WB,t),'DIVYA R','Monthly · Paid',OVL.warn());
-  const m=obj(lerpKF(MB,t),'SANJAY P','Quarterly · Due',OVL.fault());
-  const mid=(w.cx+m.cx)/2;if(w.r>mid-5)w.r=mid-5;if(m.l<mid+5)m.l=mid+5;
-  [w,m].forEach(b=>oBox(ox,b.l,b.top,b.r,b.bot,b.col));
-  const wt=oTag(ox,w.l,Math.max(0,w.top-44),['DIVYA R','Monthly · Paid'],OVL.warn());
-  let mx=m.l;if(mx<wt.x+wt.w&&wt.x<mx+140)mx=Math.min(m.r,960-140);
-  oTag(ox,mx,Math.max(0,m.top-44),['SANJAY P','Quarterly · Due'],OVL.fault());
-  function obj(b,n,s,c){return {l:b[0]-b[2],r:b[0]+b[2],top:b[1],bot:b[3],cx:b[0],col:c};}
+ overlay:(ox)=>{
+  // One person is visible in this clip (behind the barbell); box that member, no second phantom box.
+  oBox(ox,250,58,440,532,OVL.ctx());
+  oTag(ox,250,58-26,['MEMBER · DIVYA R'],OVL.ctx());
+  oChip(ox,['ProMember AI · on the floor','2 members inside with fees due'],{col:OVL.warn()});
  },
  pains:[
   {cls:'p-coral',cap:'MONEY NOT COLLECTED',n:()=>GMEM.filter(m=>m.in&&m.fees==='DUE').length,t:'inside with fees due',d:()=>GMEM.filter(m=>m.in&&m.fees==='DUE').map(m=>m.n).join(', '),f:m=>m.in&&m.fees==='DUE'},
@@ -104,7 +110,10 @@ const INUN=[
 MODULES.proinspect={kind:'camera',name:'ProInspect AI',user:'Line supervisor',
  greet:h=>`Good ${part(h)}. Two units are held on line 2 at ${String(h).padStart(2,'0')}:00.`,
  feeds:{big:{src:'media/insp_st4.mp4',label:'CAM-04 · STATION ST-4'},smalls:[{src:'media/insp_st2.mp4',label:'CAM-05 · ST-2'},{src:'media/insp_st7.mp4',label:'CAM-06 · ST-7'}]},
- overlay:(ox)=>{oBox(ox,300,150,640,470,OVL.ctx());oTag(ox,300,150-26,['MOTHER PART · UNIT #118'],OVL.ctx());const B=[[380,230],[560,230],[560,390],[380,390]];B.forEach((p,i)=>oMark(ox,p[0],p[1],i===3,30));oTag(ox,300,474,['MISSING','Long bolt + washer · pos 4'],OVL.fault());},
+ overlay:(ox)=>{
+  // Hand-on-part repair clip: bolt holes aren't cleanly visible, so no false-precision bolt grid - honest finding chip.
+  oChip(ox,['ProInspect AI · UNIT #118','Held · 7 of 9 parts present','Missing: long bolt + washer (pos 4)'],{col:OVL.fault()});
+ },
  pains:[
   {cls:'p-coral',cap:'UNITS HELD NOW',n:()=>INUN.filter(u=>u.status==='HELD').length,t:'held at a station',d:()=>INUN.filter(u=>u.status==='HELD').map(u=>u.u).join(', '),f:u=>u.status==='HELD'},
   {cls:'p-amber',cap:'MOST MISSED PART',n:'Washer',nbig:0,t:'missed most this shift',d:'Position 4, station ST-4',f:u=>/[Ww]asher/.test(u.miss)},
@@ -153,7 +162,10 @@ const WTASK=[
 MODULES.prowms={kind:'camera',name:'ProWMS AI',user:'Stores manager',
  greet:h=>`Good ${part(h)}. Three pallets are held in stores at ${String(h).padStart(2,'0')}:00.`,
  feeds:{big:{src:'media/wms_aisleA.mp4',label:'CAM-12 · AISLE A'},smalls:[{src:'media/wms_aisleB.mp4',label:'CAM-13 · AISLE B'},{src:'media/wms_dispatch.mp4',label:'CAM-14 · DISPATCH'}]},
- overlay:(ox)=>{oBox(ox,520,110,700,470,OVL.ctx());oTag(ox,520,110-26,['BAY A-03 · PICK FACE'],OVL.ctx());const S=[[610,178],[610,266],[610,354],[610,442]];S.forEach((p,i)=>oMark(ox,p[0],p[1],i===2,38));oTag(ox,468,398,['PICK MISMATCH','Task PK-2291 · 5 of 4'],OVL.fault());},
+ overlay:(ox)=>{
+  // Wide aisle shot with no single localisable pick face - corner chip, not a phantom slot column.
+  oChip(ox,['ProWMS AI · BAY A-03','Pick mismatch · task PK-2291','Counted 5 of 4 expected'],{col:OVL.fault()});
+ },
  pains:[
   {cls:'p-coral',cap:'PICKS NOT MATCHING TASK',n:()=>WTASK.filter(w=>w.cnt!==w.exp).length,t:'differ from the task',d:()=>WTASK.filter(w=>w.cnt!==w.exp).map(w=>w.task).join(', '),f:w=>w.cnt!==w.exp},
   {cls:'p-amber',cap:'PALLETS HELD',n:()=>WTASK.filter(w=>w.status==='HELD').length,t:'held at staging',d:'Dispatch blocked until cleared',f:w=>w.status==='HELD'},
@@ -199,7 +211,12 @@ const SCASE=[
 MODULES.proshield={kind:'camera',name:'ProShield AI',user:'Loss prevention',
  greet:h=>`Good ${part(h)}. Two cases are waiting for review at ${String(h).padStart(2,'0')}:00.`,
  feeds:{big:{src:'media/shield_checkout.mp4',label:'CAM-03 · SELF-CHECKOUT LANE 3'},smalls:[{src:'media/shield_lane.mp4',label:'CAM-07 · LANE 1'},{src:'media/shield_exit.mp4',label:'CAM-09 · EXIT'}]},
- overlay:(ox)=>{oCover(ox,394,48,650,236);oRing(ox,470,300,30,OVL.fault());oTag(ox,440,236,['NOT SCANNED','Case C-1043 · for review'],OVL.fault());oBox(ox,70,70,360,520,OVL.ctx());oTag(ox,70,44,['PERSON · NEUTRAL'],OVL.ctx());},
+ overlay:(ox)=>{
+  // Person is reliably in the left of frame at the self-checkout; box them, chip the not-scanned event.
+  oBox(ox,40,34,338,534,OVL.ctx());
+  oTag(ox,40,34-26,['PERSON · LANE 3'],OVL.ctx());
+  oChip(ox,['ProShield AI · self-checkout','Item not scanned · case C-1043','Sent for review'],{col:OVL.fault(),corner:'br'});
+ },
  pains:[
   {cls:'p-coral',cap:'ITEMS NOT SCANNED',n:()=>SCASE.length,t:'flags today',d:'All sent for a staff check',f:()=>true},
   {cls:'p-amber',cap:'CASES WAITING REVIEW',n:()=>SCASE.filter(c=>c.status==='REVIEW').length,t:'need a human to check',d:'Lane 3, this hour',f:c=>c.status==='REVIEW'},
@@ -243,7 +260,10 @@ const SEV=[
 MODULES.prosafe={kind:'camera',name:'ProSafe AI',user:'Safety officer',
  greet:h=>`One alarm is active in zone D4 at ${String(h).padStart(2,'0')}:00. Evacuation is under way.`,
  feeds:{big:{src:'media/safe_zone.mp4',label:'CAM-21 · ZONE D4 DRY STORE'},smalls:[{src:'media/safe_north.mp4',label:'CAM-22 · D4 NORTH'},{src:'media/safe_exit.mp4',label:'CAM-23 · D4 EXIT'}]},
- overlay:(ox,t)=>{const z=lerpKF(ZF,t);oBox(ox,z[0],z[1],z[2],z[3],OVL.fault(),true);const f=lerpKF(FF,t);oRing(ox,f[0],f[1],44,OVL.fault());oTag(ox,f[0]-44,Math.max(0,f[1]-70),['FLAME · ZONE D4'],OVL.fault());},
+ overlay:(ox)=>{
+  // Clip is an empty racking aisle with no visible flame - never draw a phantom flame box; status chip only.
+  oChip(ox,['ProSafe AI · ZONE D4','Thermal alarm active','Aisle clear · evacuation confirmed'],{col:OVL.fault()});
+ },
  pains:[
   {cls:'p-coral',cap:'ACTIVE ALARM',n:()=>SEV.filter(e=>e.status==='ACTIVE').length,t:'zone in alarm now',d:'D4 dry store, flame confirmed',f:e=>e.status==='ACTIVE'},
   {cls:'p-amber',cap:'TIME TO DETECT',n:'4 s',nbig:0,t:'smoke to alarm',d:'Camera saw smoke first',f:e=>e.status==='ACTIVE'},
@@ -339,7 +359,7 @@ function renderLive(){
  <div id="askresult" class="askresult" hidden></div>
  <div class="pains" id="pains"></div>
  <div class="cams">
-  <div class="feedbig"><video id="vid" src="${C.feeds.big.src}" muted loop autoplay playsinline></video><canvas id="ov" width="960" height="540"></canvas><div class="live" style="position:absolute;left:8px;top:8px;z-index:3;background:rgba(0,0,0,.55);padding:3px 9px;border-radius:999px;color:#fff"><span class="pd"></span>LIVE</div><div class="camlbl">${C.feeds.big.label}</div></div>
+  <div class="feedbig"><video id="vid" src="${C.feeds.big.src}" muted loop autoplay playsinline></video><canvas id="ov" width="960" height="540"></canvas><div class="live" style="position:absolute;right:8px;top:8px;z-index:3;background:rgba(0,0,0,.55);padding:3px 9px;border-radius:999px;color:#fff"><span class="pd"></span>LIVE</div><div class="camlbl">${C.feeds.big.label}</div></div>
   <div class="smallcol">${smalls}</div>
   <div class="rail"><div class="rh"><div class="cap">${C.railTitle}</div></div><div id="rail"></div></div>
  </div>
