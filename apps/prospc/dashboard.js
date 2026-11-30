@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   SPC Dashboard · Prowesstics ProSPC
+   SPC Dashboard · Prowesstics ProSPC AI
    dashboard.js · Complete client-side logic
    ═══════════════════════════════════════════════════════════════════════════ */
 

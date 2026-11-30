@@ -276,8 +276,8 @@ const ZF={0:[250,118,492,222],15:[248,130,468,222],30:[238,140,442,224],45:[225,
 const FF={0:[432,92],15:[360,92],30:[286,96],45:[282,112],60:[246,122]};
 
 /* ---- embeds + external ---- */
-MODULES.prospc={kind:'embed',name:'ProSPC',user:'Operator and quality engineer',src:'apps/prospc/index.html'};
-MODULES.proyield={kind:'embed',name:'ProYield',user:'Plant head and finance',src:'apps/proyield/index.html'};
+MODULES.prospc={kind:'embed',name:'ProSPC AI',user:'Operator and quality engineer',src:'apps/prospc/index.html'};
+MODULES.proyield={kind:'embed',name:'ProYield AI',user:'Plant head and finance',src:'apps/proyield/index.html'};
 MODULES.protrace={kind:'external',name:'ProTrace AI',user:'Quality head',url:'https://protrace-cockpit-staging.up.railway.app'};
 
 const ORDER=['proinspect','prowms','promember','proshield','prosafe','protrace','prospc','proyield'];
