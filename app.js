@@ -55,10 +55,11 @@ const MB={0:[602,282,96,486],4:[602,286,96,482],14:[570,150,62,490],20:[516,256,
 MODULES.promember={kind:'camera',name:'ProMember AI',user:'Gym owner',
  greet:h=>`Good ${part(h)}. Here is your gym at ${String(h).padStart(2,'0')}:00.`,
  feeds:{big:{src:'media/gym_weights.mp4',label:'CAM-02 · FREE WEIGHTS'},smalls:[{src:'media/gym_entry.mp4',label:'CAM-01 · ENTRY',flag:'1 entry needs a look · two on one swipe',flagAct:{title:'Two people on one swipe · entry 07:58',name:'Entry 07:58',what:'Sent to front desk to check',ch:'Front desk',msg:'One swipe at 07:58 let in two people. Ask the front desk to check the entry clip, confirm the second person, and add a note to the member record.'}},{src:'media/gym_cardio.mp4',label:'CAM-03 · CARDIO'}]},
- overlay:(ox)=>{
-  // One person is visible in this clip (behind the barbell); box that member, no second phantom box.
-  oBox(ox,250,58,440,532,OVL.ctx());
-  oTag(ox,250,58-26,['MEMBER · DIVYA R'],OVL.ctx());
+ overlay:(ox,t)=>{
+  // Shirtless male member doing a slow deadlift: one box, keyframed to track the stand/bend cycle (clip ~28.5s).
+  const K={0:[410,86,574,492],8:[440,100,610,494],12:[384,200,614,500],15:[384,238,612,502],19:[420,96,588,490],28:[410,86,574,492]};
+  const b=lerpKF(K,t);oBox(ox,b[0],b[1],b[2],b[3],OVL.ctx());
+  oTag(ox,b[0],Math.max(0,b[1]-26),['MEMBER · ARJUN K'],OVL.ctx());
   oChip(ox,['ProMember AI · on the floor','2 members inside with fees due'],{col:OVL.warn()});
  },
  pains:[
@@ -211,10 +212,11 @@ const SCASE=[
 MODULES.proshield={kind:'camera',name:'ProShield AI',user:'Loss prevention',
  greet:h=>`Good ${part(h)}. Two cases are waiting for review at ${String(h).padStart(2,'0')}:00.`,
  feeds:{big:{src:'media/shield_checkout.mp4',label:'CAM-03 · SELF-CHECKOUT LANE 3'},smalls:[{src:'media/shield_lane.mp4',label:'CAM-07 · LANE 1'},{src:'media/shield_exit.mp4',label:'CAM-09 · EXIT'}]},
- overlay:(ox)=>{
-  // Person is reliably in the left of frame at the self-checkout; box them, chip the not-scanned event.
-  oBox(ox,40,34,338,534,OVL.ctx());
-  oTag(ox,40,34-26,['PERSON · LANE 3'],OVL.ctx());
+ overlay:(ox,t)=>{
+  // Shopper at the self-checkout, centre of frame: one box, keyframed to follow the lean left/right (clip 40s).
+  const K={0:[380,36,660,540],10:[430,28,700,540],20:[360,44,640,540],30:[450,26,720,540],40:[380,36,660,540]};
+  const b=lerpKF(K,t);oBox(ox,b[0],b[1],b[2],b[3],OVL.ctx());
+  oTag(ox,b[0],Math.max(0,b[1]-26),['PERSON · LANE 3'],OVL.ctx());
   oChip(ox,['ProShield AI · self-checkout','Item not scanned · case C-1043','Sent for review'],{col:OVL.fault(),corner:'br'});
  },
  pains:[
