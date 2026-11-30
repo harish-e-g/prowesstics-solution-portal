@@ -20,9 +20,9 @@ const SEG={frame:null,top:'object'};
 function rfKey(){try{return localStorage.getItem(RF_KEY)||'';}catch(e){return '';}}
 function sam3Section(){
  return `<div class="block" id="sam3box">
-  <div class="cap">DEEP SEGMENTATION &middot; SAM 3 (ROBOFLOW API)</div>
-  <label style="display:flex;align-items:center;gap:8px;font-weight:800;cursor:pointer"><input type="checkbox" id="sam3toggle"> Run SAM 3 segmentation on a keyframe</label>
-  <div style="font-size:12.5px;color:var(--sub)">Unlike the YOLOX detection above (which runs in your browser), this sends one keyframe over the network to Roboflow's hosted SAM 3 API. Off by default. Nothing is sent until you turn this on and run it.</div>
+  <div class="cap">PROVISION AI &middot; DEEP SEGMENTATION</div>
+  <label style="display:flex;align-items:center;gap:8px;font-weight:800;cursor:pointer"><input type="checkbox" id="sam3toggle"> Run ProVision AI deep segmentation on a keyframe</label>
+  <div style="font-size:12.5px;color:var(--sub)">Unlike the YOLOX detection above (which runs in your browser), this sends one keyframe over the network to the ProVision AI segmentation service. Off by default. Nothing is sent until you turn this on and run it.</div>
   <div id="sam3body" hidden></div>
  </div>`;
 }
@@ -34,15 +34,15 @@ function renderSam3Body(){
  const body=$('sam3body');if(!body)return;
  if(!SEG.frame){body.innerHTML='<div style="color:var(--sub);font-size:13.5px">No keyframe available. Upload a video first.</div>';return;}
  if(!rfKey()){
-  body.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><input id="sam3key" type="password" placeholder="Roboflow API key" autocomplete="off" style="flex:1;min-width:220px;font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)"><button class="btn pri" id="sam3save">Save key</button></div>
-   <div style="font-size:12.5px;color:var(--sub);margin-top:6px">Add your Roboflow API key to enable SAM 3. Get a free key at roboflow.com &mdash; stored only in this browser, never sent anywhere but Roboflow's API, never committed to the repo. Roboflow bills API usage beyond its free tier; check your own Roboflow dashboard for usage.</div>`;
+  body.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><input id="sam3key" type="password" placeholder="Segmentation engine key" autocomplete="off" style="flex:1;min-width:220px;font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)"><button class="btn pri" id="sam3save">Save key</button></div>
+   <div style="font-size:12.5px;color:var(--sub);margin-top:6px">Add your segmentation engine key to enable ProVision AI deep segmentation. Stored only in this browser, never committed to the repo. Usage may be billed beyond the free tier &mdash; check your provider dashboard.</div>`;
   $('sam3save').onclick=()=>{const k=$('sam3key').value.trim();if(!k)return;try{localStorage.setItem(RF_KEY,k);}catch(e){}renderSam3Body();};
   return;
  }
- body.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><input id="sam3prompt" value="${esc(SEG.top)}" placeholder="What to segment, e.g. person / pallet / bolt" style="flex:1;min-width:200px;font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)"><button class="btn pri" id="sam3run">Segment keyframe</button><button class="btn" id="sam3forget">Change key</button><span id="sam3badge" class="badge b-ok" style="display:none">SAM 3 &middot; Roboflow API</span></div>
+ body.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><input id="sam3prompt" value="${esc(SEG.top)}" placeholder="What to segment, e.g. person / pallet / bolt" style="flex:1;min-width:200px;font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)"><button class="btn pri" id="sam3run">Segment keyframe</button><button class="btn" id="sam3forget">Change key</button><span id="sam3badge" class="badge b-ok" style="display:none">ProVision AI</span></div>
   <div style="position:relative;max-width:640px;margin-top:10px;border-radius:14px;overflow:hidden"><canvas id="sam3canvas" style="width:100%;display:block"></canvas><canvas id="sam3ov" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>
   <div id="sam3status" style="font-size:13px;color:var(--sub);margin-top:6px"></div>
-  <div style="font-size:12px;color:var(--sub)">Roboflow bills API usage beyond its free tier &mdash; check your own Roboflow dashboard for usage.</div>`;
+  <div style="font-size:12px;color:var(--sub)">Usage may be billed beyond the free tier &mdash; check your provider dashboard.</div>`;
  const cv=$('sam3canvas');cv.width=SEG.frame.width;cv.height=SEG.frame.height;cv.getContext('2d').drawImage(SEG.frame,0,0);
  const ov=$('sam3ov');ov.width=SEG.frame.width;ov.height=SEG.frame.height;
  $('sam3run').onclick=()=>runSam3();
@@ -60,19 +60,19 @@ async function runSam3(){
  const raw=($('sam3prompt').value||SEG.top).trim();if(!raw){samStatus('Type what to segment first.',1);return;}
  const prompts=raw.split(',').map(s=>s.trim()).filter(Boolean);
  const ov=$('sam3ov');ov.getContext('2d').clearRect(0,0,ov.width,ov.height);const bg=$('sam3badge');if(bg)bg.style.display='none';
- samStatus('Calling Roboflow SAM 3 ...');
+ samStatus('Calling ProVision AI ...');
  const b64=SEG.frame.toDataURL('image/jpeg',0.85).split(',')[1];
  let res;
  try{res=await fetch(SAM3_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({inputs:{image:{type:'base64',value:b64},prompts:prompts}})});}
- catch(e){samStatus('SAM 3 call failed: the browser could not read a response from Roboflow. This usually means the API key is wrong or not authorized for serverless inference, the free quota is used up, or a network/CORS issue. Check the key with Change key, and your Roboflow dashboard. ['+e.message+']',1);return;}
- if(res.status===401||res.status===403){samStatus('Roboflow rejected the API key ('+res.status+'). Check the key in Change key.',1);return;}
- if(res.status===429){samStatus('Roboflow rate limit or quota reached (429). Check your Roboflow dashboard.',1);return;}
- if(!res.ok){let t='';try{t=(await res.text()).slice(0,180);}catch(e){}samStatus('Roboflow API error '+res.status+'. '+t,1);return;}
- let data;try{data=await res.json();}catch(e){samStatus('Could not parse Roboflow response.',1);return;}
+ catch(e){samStatus('ProVision AI call failed: the browser could not read a response from the segmentation service. This usually means the key is wrong or not authorized, the quota is used up, or a network/CORS issue. Check the key with Change key. ['+e.message+']',1);return;}
+ if(res.status===401||res.status===403){samStatus('The segmentation service rejected the key ('+res.status+'). Check the key in Change key.',1);return;}
+ if(res.status===429){samStatus('Rate limit or quota reached (429). Check your provider dashboard.',1);return;}
+ if(!res.ok){let t='';try{t=(await res.text()).slice(0,180);}catch(e){}samStatus('Segmentation API error '+res.status+'. '+t,1);return;}
+ let data;try{data=await res.json();}catch(e){samStatus('Could not parse the segmentation response.',1);return;}
  const masks=extractSam3Masks(data);
- if(!masks.length){samStatus('SAM 3 returned no masks for "'+raw+'". Try a different prompt.',0);return;}
+ if(!masks.length){samStatus('ProVision AI returned no masks for "'+raw+'". Try a different prompt.',0);return;}
  const drawn=drawMasks(masks);if(bg)bg.style.display='inline-flex';
- samStatus('SAM 3 returned '+drawn+' mask'+(drawn===1?'':'s')+' for "'+raw+'".');
+ samStatus('ProVision AI returned '+drawn+' mask'+(drawn===1?'':'s')+' for "'+raw+'".');
 }
 /* Pull the workflow's sam3_masks output (not output_image, which is just Roboflow's preview);
    each instance carries a COCO RLE mask in rle_mask. */
