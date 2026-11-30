@@ -4,6 +4,13 @@
 const $ = id=>document.getElementById(id);
 const btn=$("btnDl"), menu=$("dlMenu"), toast=$("toast");
 
+/* REV8 tokens read live from theme.js on <html>, so exports match the current theme. */
+const TK = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function rgb(token){ // token hex -> [r,g,b] for jsPDF; falls back to dark neutral
+  const h=(TK(token)||"#15181A").replace("#","");
+  const s = h.length===3 ? h.split("").map(c=>c+c).join("") : h;
+  return [parseInt(s.slice(0,2),16)||0, parseInt(s.slice(2,4),16)||0, parseInt(s.slice(4,6),16)||0];
+}
 function say(msg, ms){ toast.textContent=msg; toast.hidden=false; clearTimeout(say.t); if(ms) say.t=setTimeout(()=>toast.hidden=true, ms); }
 function view(){ return $("viewLive").hidden ? "monthly" : "live"; }
 function viewEl(){ return view()==="live" ? $("viewLive") : $("viewMonthly"); }
@@ -49,7 +56,7 @@ function excel(){
 
 /* ---------- Capture helpers ---------- */
 async function shot(el, scale){
-  return html2canvas(el, {scale:scale||2, backgroundColor:"#121619", useCORS:true, logging:false, windowWidth:1440,
+  return html2canvas(el, {scale:scale||2, backgroundColor:TK("--bg0"), useCORS:true, logging:false, windowWidth:1440,
     ignoreElements: n=> n.id==="toast" || n.id==="dlMenu" || n.classList?.contains("drawer") || n.id==="scrim"});
 }
 function imgData(src){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>{const c=document.createElement("canvas"); c.width=i.naturalWidth; c.height=i.naturalHeight; c.getContext("2d").drawImage(i,0,0); res({url:c.toDataURL("image/png"), w:i.naturalWidth, h:i.naturalHeight});}; i.onerror=rej; i.src=src; }); }
@@ -61,7 +68,7 @@ async function pdf(){
   const doc = new jsPDF({orientation:"landscape", unit:"mm", format:"a4", compress:true});
   const W=297, H=210, M=10, CW=W-2*M, d=data();
   const [pw, sc] = await Promise.all([imgData("assets/prowesstics-logo.png"), imgData("assets/prowesstics-logo.png")]);
-  const navy=[26,31,36], gold=[248,187,93];
+  const navy=rgb("--bg1"), gold=rgb("--a4");
   await document.fonts.ready;
   const FONT=getComputedStyle(document.body).fontFamily;
   // text rendered in the dashboard font (Avenir) so the PDF matches the page
@@ -72,10 +79,10 @@ async function pdf(){
     return {url:c.toDataURL("image/png"), w:mmH*c.width/c.height, h:mmH};
   }
   function put(img, x, y, align){ doc.addImage(img.url,"PNG", align==="right"? x-img.w : align==="center"? x-img.w/2 : x, y, img.w, img.h); }
-  const ribbon=T("DEMO DASHBOARD  |  CAUTION: all figures are simulated for illustration only and do not represent actual the customer plant data.",4.6,"#15191E",600);
-  const title=T(`Yield & Scrap Management: ${d.title}`,8,"#EAEEF2",600);
-  const sub=T(`${d.period}   |   Generated ${new Date().toLocaleString("en-IN")}`,4.6,"#9AA4AE",400);
-  const foot=T("Prepared by Prowesstics IT Services Pvt. Ltd. for the customer. Demo dashboard for discussion; simulated data.",3.6,"#6B7682",400);
+  const ribbon=T("DEMO DASHBOARD  |  CAUTION: all figures are simulated for illustration only and do not represent actual the customer plant data.",4.6,TK("--onAccent"),600);
+  const title=T(`Yield & Scrap Management: ${d.title}`,8,TK("--ink"),600);
+  const sub=T(`${d.period}   |   Generated ${new Date().toLocaleString("en-IN")}`,4.6,TK("--ink2"),400);
+  const foot=T("Prepared by Prowesstics IT Services Pvt. Ltd. for the customer. Demo dashboard for discussion; simulated data.",3.6,TK("--ink3"),400);
   function header(first){
     doc.setFillColor(...gold); doc.rect(0,0,W,7,"F"); put(ribbon, W/2, 1.2, "center");
     doc.setFillColor(...navy); doc.rect(0,7,W,first?24:14,"F");
@@ -85,7 +92,7 @@ async function pdf(){
     if(first){ put(title, M, 21.2); put(sub, W-M, 23); return 35; }
     return 25;
   }
-  function footer(p, n){ put(foot, M, H-7.2); put(T(`Page ${p} of ${n}`,3.6,"#6B7682",400), W-M, H-7.2, "right"); }
+  function footer(p, n){ put(foot, M, H-7.2); put(T(`Page ${p} of ${n}`,3.6,TK("--ink3"),400), W-M, H-7.2, "right"); }
   const v=viewEl();
   const blocks=[...v.querySelectorAll("main > section")].filter(s=>!s.querySelector("#dataTable") || !$("dataTable").hidden);
   let y=header(true), page=1;
@@ -114,7 +121,7 @@ async function png(){
   const canvases=[]; for(const p of parts) if(p) canvases.push(await shot(p, 1.5));
   const width=Math.max(...canvases.map(c=>c.width)), height=canvases.reduce((s,c)=>s+c.height,0);
   const out=document.createElement("canvas"); out.width=width; out.height=height;
-  const g=out.getContext("2d"); g.fillStyle="#121619"; g.fillRect(0,0,width,height);
+  const g=out.getContext("2d"); g.fillStyle=TK("--bg0"); g.fillRect(0,0,width,height);
   let y=0; canvases.forEach(c=>{ g.drawImage(c,0,y); y+=c.height; });
   out.toBlob(b=>{ save(b, fname("png")); say("Dashboard image downloaded.", 3000); }, "image/png");
 }

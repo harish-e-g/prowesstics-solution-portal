@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <script src="../../theme.js"></script>
   <title>SPC Dashboard · Prowesstics ProSPC AI</title>
   <link rel="stylesheet" href="../../fonts.css"/>
   <link rel="stylesheet" href="style.css"/>
@@ -14,11 +15,11 @@
 <header class="header" id="mainHeader">
   <div class="brand">
     <svg width="38" height="38" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="19" cy="19" r="18" stroke="#2EBDD6" stroke-width="2" fill="#222930"/>
-      <path d="M19 8 L19 12 M19 26 L19 30 M8 19 L12 19 M26 19 L30 19" stroke="#2EBDD6" stroke-width="2" stroke-linecap="round"/>
-      <circle cx="19" cy="19" r="5" fill="none" stroke="#F8BB5D" stroke-width="2"/>
-      <circle cx="19" cy="19" r="2" fill="#F8BB5D"/>
-      <path d="M13 13 L16 16 M22 22 L25 25 M13 25 L16 22 M22 16 L25 13" stroke="#2EBDD6" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="19" cy="19" r="18" stroke="var(--a1)" stroke-width="2" fill="var(--bg1)"/>
+      <path d="M19 8 L19 12 M19 26 L19 30 M8 19 L12 19 M26 19 L30 19" stroke="var(--a1)" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="19" cy="19" r="5" fill="none" stroke="var(--a4)" stroke-width="2"/>
+      <circle cx="19" cy="19" r="2" fill="var(--a4)"/>
+      <path d="M13 13 L16 16 M22 22 L25 25 M13 25 L16 22 M22 16 L25 13" stroke="var(--a1)" stroke-width="1.5" stroke-linecap="round"/>
     </svg>
     <div class="brand-text">
       <h1>Prowesstics ProSPC AI</h1>
@@ -86,7 +87,7 @@
   <!-- Machine Tabs -->
   <nav class="machine-tabs" id="machineTabs">
     <button class="tab-btn active" data-machine="all" onclick="switchMachine('all')">
-      <span class="tab-dot" id="dot-all" style="background:#6B7682"></span>
+      <span class="tab-dot" id="dot-all" style="background:var(--ink3)"></span>
       All Machines
     </button>
     <button class="tab-btn" data-machine="GRD-01" onclick="switchMachine('GRD-01')">
@@ -112,7 +113,7 @@
     <!-- Summary Table -->
     <div class="card" style="margin-bottom:12px">
       <div class="card-title">
-        <span class="dot" style="background:#2EBDD6"></span>
+        <span class="dot" style="background:var(--a1)"></span>
         Machine Overview · Today
         <span class="card-refresh" id="allRefreshTs"></span>
       </div>
@@ -201,14 +202,14 @@
     <!-- X-bar & R Charts Row -->
     <div class="xbar-row">
       <div class="card">
-        <div class="card-title"><span class="dot" style="background:#F8BB5D"></span>X̄ Chart · Subgroup Means (n=5)</div>
+        <div class="card-title"><span class="dot" style="background:var(--a4)"></span>X̄ Chart · Subgroup Means (n=5)</div>
         <div class="xbar-msg" id="xbarMsg" style="display:none">Need at least 10 readings for X-bar & R charts</div>
         <div class="chart-wrap" style="height:200px" id="xbarWrap">
           <canvas id="xbarChart"></canvas>
         </div>
       </div>
       <div class="card">
-        <div class="card-title"><span class="dot" style="background:#1C96AC"></span>R Chart · Subgroup Ranges (n=5)</div>
+        <div class="card-title"><span class="dot" style="background:var(--a2)"></span>R Chart · Subgroup Ranges (n=5)</div>
         <div class="xbar-msg" id="rMsg" style="display:none">Need at least 10 readings for X-bar & R charts</div>
         <div class="chart-wrap" style="height:200px" id="rWrap">
           <canvas id="rChart"></canvas>
@@ -221,7 +222,7 @@
 
       <!-- SPC Indices -->
       <div class="card">
-        <div class="card-title"><span class="dot" style="background:#2FAE6B"></span>Process Capability Indices</div>
+        <div class="card-title"><span class="dot" style="background:var(--a1)"></span>Process Capability Indices</div>
         <div class="spc-grid" id="spcGrid">
           <div class="spc-item"><div class="spc-name">Cp</div><div class="spc-val" id="spcCp">·</div><div class="spc-status" id="spcCpS"></div></div>
           <div class="spc-item"><div class="spc-name">Cpk</div><div class="spc-val" id="spcCpk">·</div><div class="spc-status" id="spcCpkS"></div></div>
@@ -232,7 +233,7 @@
 
       <!-- Last Reading Panel -->
       <div class="card">
-        <div class="card-title"><span class="dot" style="background:#F0B429"></span>Last Inspection Result</div>
+        <div class="card-title"><span class="dot" style="background:var(--a4)"></span>Last Inspection Result</div>
         <div class="reading-grid" id="readingGrid">
           <div style="color:var(--sub);font-size:12px;text-align:center;padding:20px">No readings yet</div>
         </div>
@@ -240,7 +241,7 @@
 
       <!-- OEE Matrix -->
       <div class="card">
-        <div class="card-title"><span class="dot" style="background:#2EBDD6"></span>OEE Matrix</div>
+        <div class="card-title"><span class="dot" style="background:var(--a1)"></span>OEE Matrix</div>
         <div class="oee-grid" id="oeeGrid"></div>
       </div>
 

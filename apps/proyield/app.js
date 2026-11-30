@@ -3,10 +3,23 @@
 "use strict";
 
 const STORE_KEY = "sct-yield-scrap-v4";
-const SERIES = ["#2EBDD6","#F8BB5D","#1C96AC","#8E7BE6","#4FB477"]; // brand series, readable on dark surface
-const LINE_COLORS = {"Line 1":"#2EBDD6","Line 2":"#F8BB5D"};
-const STATUS = {good:"#2FAE6B", warn:"#F0B429", crit:"#E14B4B"};
-const NEUTRAL = "#6B7682";
+/* REV8 live tokens: chart/canvas colours are read from the shared theme.js CSS
+   custom properties on <html> so series recolour when the portal switches theme. */
+const TK = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let SERIES, LINE_COLORS, STATUS, NEUTRAL, SURFACE, BORDER_ON_SURFACE, GRID_C, AXIS_C, HEAT_RAMP;
+function readTokens(){
+  SERIES = [TK("--a1"), TK("--a2"), TK("--a3"), TK("--a4"), TK("--a5")];
+  LINE_COLORS = {"Line 1":TK("--a1"), "Line 2":TK("--a4")};
+  STATUS = {good:TK("--a1"), warn:TK("--a4"), crit:TK("--a5")};
+  NEUTRAL = TK("--ink3");
+  SURFACE = TK("--bg1");                 // opaque panel base, used for chart element borders
+  BORDER_ON_SURFACE = TK("--bg1");
+  GRID_C = TK("--line");
+  AXIS_C = TK("--ink2");
+  // cool -> hot heat ramp, token driven
+  HEAT_RAMP = [TK("--track"), TK("--a3"), TK("--a2"), TK("--a4"), TK("--a4"), TK("--a5"), TK("--a5")];
+}
+readTokens();
 
 /* ---------- Demo data ---------- */
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -223,9 +236,9 @@ function renderKpis(){
   const avg=arr=>{const f=arr.filter(x=>isFinite(x));return f.reduce((s,x)=>s+x,0)/(f.length||1);};
   const P2=v=>v.toFixed(2)+"%", P1=v=>v.toFixed(1)+"%", KG=v=>nf0.format(Math.round(v))+" kg", N0=v=>nf0.format(Math.round(v));
   const mk=(arr,c,cap,fmt)=>VIZ.spark(arr,c,{caption:cap,x0,x1,fmt,tips:ml,hi,ref:avg(arr),refLabel:"Avg"});
-  const sp=[ mk(all.map(x=>x.yield*100),"#2EBDD6","Material yield by month",P1), mk(all.map(x=>x.scrap*100),"#F8BB5D","Scrap % by month",P2),
-    mk(all.map(x=>x.waste),"#1C96AC","Wastage kg by month",KG), mk(all.map(x=>x.cost),"#F8BB5D","Scrap cost by month",inr),
-    mk(all.map(x=>x.good),"#2EBDD6","Good parts by month",N0), mk(all.map(x=>x.rejRate*100),STATUS.crit,"Rejection rate by month",P2) ];
+  const sp=[ mk(all.map(x=>x.yield*100),SERIES[0],"Material yield by month",P1), mk(all.map(x=>x.scrap*100),SERIES[1],"Scrap % by month",P2),
+    mk(all.map(x=>x.waste),SERIES[2],"Wastage kg by month",KG), mk(all.map(x=>x.cost),SERIES[1],"Scrap cost by month",inr),
+    mk(all.map(x=>x.good),SERIES[0],"Good parts by month",N0), mk(all.map(x=>x.rejRate*100),STATUS.crit,"Rejection rate by month",P2) ];
   $("kpis").innerHTML = tiles.map(([l,v,s,hl],k)=>`<div class="kpi${hl?" hl":""}"><div class="lbl">${l}</div><div class="val">${v}</div><div class="sub">${s}</div>${sp[k]}</div>`).join("");
 }
 
@@ -294,13 +307,7 @@ function renderStock(){
 /* ---------- Charts ---------- */
 Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
 Chart.defaults.font.size = 12;
-Chart.defaults.color = "#9AA4AE";
-Chart.defaults.plugins.tooltip.backgroundColor = "rgba(20,24,28,.95)";
-Chart.defaults.plugins.tooltip.titleColor = "#EAEEF2";
-Chart.defaults.plugins.tooltip.bodyColor = "#EAEEF2";
-Chart.defaults.plugins.tooltip.borderColor = "rgba(255,255,255,.12)";
 Chart.defaults.plugins.tooltip.borderWidth = 1;
-Chart.defaults.borderColor = "rgba(255,255,255,.07)";
 Chart.defaults.plugins.tooltip.padding = 10;
 Chart.defaults.plugins.tooltip.cornerRadius = 8;
 Chart.defaults.plugins.tooltip.titleFont = {weight:"600"};
@@ -309,7 +316,17 @@ Chart.defaults.plugins.legend.labels.boxWidth = 10;
 Chart.defaults.plugins.legend.labels.boxHeight = 10;
 Chart.defaults.plugins.legend.labels.useBorderRadius = true;
 Chart.defaults.plugins.legend.labels.borderRadius = 3;
-const GRID = {color:"rgba(255,255,255,.07)"}; const NOGRID={display:false};
+let GRID = {color:GRID_C}; const NOGRID={display:false};
+function applyChartTheme(){
+  Chart.defaults.color = AXIS_C;                           // axis / tick text
+  Chart.defaults.plugins.tooltip.backgroundColor = TK("--bg1");
+  Chart.defaults.plugins.tooltip.titleColor = TK("--ink");
+  Chart.defaults.plugins.tooltip.bodyColor = TK("--ink");
+  Chart.defaults.plugins.tooltip.borderColor = TK("--line");
+  Chart.defaults.borderColor = GRID_C;
+  GRID = {color:GRID_C};
+}
+applyChartTheme();
 const charts = {};
 function upsert(id, cfg){
   if(charts[id]){charts[id].data=cfg.data; charts[id].options=cfg.options; charts[id].update("none"); return;}
@@ -322,10 +339,10 @@ function renderSpc(){
   const out = s.vals.map(v=>v!==null&&(v>s.usl||v<s.lsl));
   $("inUsl").value = s.usl.toFixed(1); $("inLsl").value = s.lsl.toFixed(1);
   upsert("chSpc",{type:"line",data:{labels,datasets:[
-    {label:"Scrap %",data:s.vals,borderColor:"#2EBDD6",borderWidth:2,tension:0.25,fill:"origin",backgroundColor:VIZ.fill("#2EBDD6"),
+    {label:"Scrap %",data:s.vals,borderColor:SERIES[0],borderWidth:2,tension:0.25,fill:"origin",backgroundColor:VIZ.fill(SERIES[0]),
       pointRadius:s.vals.map((v,i)=>out[i]?6:inR.has(i)?5:3),
-      pointBackgroundColor:s.vals.map((v,i)=>out[i]?STATUS.crit:inR.has(i)?"#2EBDD6":"#6B7682"),
-      pointBorderColor:"#1A1F24",pointBorderWidth:2,pointHoverRadius:7,pointStyle:"circle"},
+      pointBackgroundColor:s.vals.map((v,i)=>out[i]?STATUS.crit:inR.has(i)?SERIES[0]:NEUTRAL),
+      pointBorderColor:BORDER_ON_SURFACE,pointBorderWidth:2,pointHoverRadius:7,pointStyle:"circle"},
     {label:"USL",data:labels.map(()=>s.usl),borderColor:STATUS.crit,borderWidth:1.5,borderDash:[6,4],pointRadius:0,pointHoverRadius:0,pointStyle:"line"},
     {label:"Average",data:labels.map(()=>s.mean),borderColor:NEUTRAL,borderWidth:1.5,pointRadius:0,pointHoverRadius:0,pointStyle:"line"},
     {label:"LSL",data:labels.map(()=>s.lsl),borderColor:STATUS.good,borderWidth:1.5,borderDash:[6,4],pointRadius:0,pointHoverRadius:0,pointStyle:"line"}
@@ -347,7 +364,7 @@ function renderParts(){
   upsert("chParts",{type:"bar",data:{labels,datasets:ls.map(l=>{ const raw=ms.map(m=>S.prod.filter(p=>p.month===m&&p.line===l&&(ui.variant==="all"||p.variant===ui.variant)).reduce((s,p)=>s+p.good,0));
     const c=LINE_COLORS[l]||SERIES[3];
     return {label:l,data:cum?runSum(raw):raw,
-    backgroundColor:cum?c:ms.map(m=>fade(c,m===ui.month)),borderRadius:4,borderSkipped:"start",borderColor:"#1A1F24",borderWidth:{left:1,right:1},maxBarThickness:cum?28:18};})},
+    backgroundColor:cum?c:ms.map(m=>fade(c,m===ui.month)),borderRadius:4,borderSkipped:"start",borderColor:BORDER_ON_SURFACE,borderWidth:{left:1,right:1},maxBarThickness:cum?28:18};})},
     options:{maintainAspectRatio:false,plugins:{legend:{position:"bottom"},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${nf0.format(c.parsed.y)} parts`}}},
       scales:{y:{grid:GRID,ticks:{callback:v=>v>=1e5?(v/1e5)+" L":nf0.format(v)}},x:{grid:NOGRID}}}});
 }
@@ -358,7 +375,7 @@ function renderWaste(){
   const aggs = ms.map(m=>agg(rowsFor(m)));
   upsert("chWaste",{type:"bar",data:{labels,datasets:units().map(u=>{const raw=aggs.map(g=>uSum(g,u).waste); return {
     label:u.name,data:cum?runSum(raw):raw,
-    backgroundColor:cum?u.color:ms.map(m=>fade(u.color,m===ui.month)),borderColor:"#1A1F24",borderWidth:{top:2},borderRadius:3,borderSkipped:false,maxBarThickness:cum?32:22};})},
+    backgroundColor:cum?u.color:ms.map(m=>fade(u.color,m===ui.month)),borderColor:BORDER_ON_SURFACE,borderWidth:{top:2},borderRadius:3,borderSkipped:false,maxBarThickness:cum?32:22};})},
     options:{maintainAspectRatio:false,plugins:{legend:{position:"bottom"},tooltip:{mode:"index",intersect:false,callbacks:{label:c=>`${c.dataset.label}: ${nf0.format(c.parsed.y)} kg`}}},
       scales:{x:{stacked:true,grid:NOGRID},y:{stacked:true,grid:GRID,ticks:{callback:v=>nf0.format(v)}}}}});
 }
@@ -367,10 +384,10 @@ function renderSva(){
   $("svaLbl").textContent = periodLabel(true);
   const a = agg(rowsPeriod()); const us = units().map(u=>({u,b:uSum(a,u)})).filter(x=>x.b.actual>0);
   upsert("chSva",{type:"bar",data:{labels:us.map(x=>x.u.name),datasets:[
-    {label:"Set (standard)",data:us.map(x=>x.b.set),backgroundColor:"#6B7682",borderRadius:4,borderSkipped:"start",maxBarThickness:16},
+    {label:"Set (standard)",data:us.map(x=>x.b.set),backgroundColor:NEUTRAL,borderRadius:4,borderSkipped:"start",maxBarThickness:16},
     {label:"Actual",data:us.map(x=>x.b.actual),backgroundColor:us.map(x=>x.u.color),borderRadius:4,borderSkipped:"start",maxBarThickness:16}
   ]},options:{indexAxis:"y",maintainAspectRatio:false,
-    plugins:{legend:{position:"bottom",labels:{generateLabels:ch=>[{text:"Set (standard)",fillStyle:"#6B7682",strokeStyle:"#6B7682",borderRadius:3},{text:"Actual (RM colour)",fillStyle:"#2EBDD6",strokeStyle:"#2EBDD6",borderRadius:3}]}},
+    plugins:{legend:{position:"bottom",labels:{generateLabels:ch=>[{text:"Set (standard)",fillStyle:NEUTRAL,strokeStyle:NEUTRAL,borderRadius:3},{text:"Actual (RM colour)",fillStyle:SERIES[0],strokeStyle:SERIES[0],borderRadius:3}]}},
       tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${nf0.format(c.parsed.x)} kg`,afterBody:it=>{const b=us[it[0].dataIndex].b;return `Wastage: ${nf0.format(b.waste)} kg (${pct(b.waste/b.actual)})`;}}}},
     scales:{x:{grid:GRID,ticks:{maxTicksLimit:5,maxRotation:0,callback:v=>v>=1e5?(v/1e5).toFixed(0)+" L":nf0.format(v)}},y:{grid:NOGRID}}}});
 }
@@ -386,16 +403,16 @@ function renderFlow(){
   let rejInr=0; ids.forEach(id=>rejInr+=rejBy[id]*rate(id));
   const items=[["Locked in NG parts (all materials)",rej,rejInr]].concat(Object.entries(byG).map(([g,v])=>[LBL[g]||g,v.kg,v.inr])).filter(x=>x[1]>0.5).sort((x,y)=>y[1]-x[1]);
   $("wfLbl").textContent = periodLabel(true);
-  upsert("chFlow",{type:"bar",data:{labels:items.map(x=>x[0]),datasets:[{label:"Wasted kg",data:items.map(x=>x[1]),backgroundColor:items.map(x=>x[0].startsWith("Locked")?STATUS.crit:"#2EBDD6"),borderRadius:4,borderSkipped:"start",maxBarThickness:18}]},
+  upsert("chFlow",{type:"bar",data:{labels:items.map(x=>x[0]),datasets:[{label:"Wasted kg",data:items.map(x=>x[1]),backgroundColor:items.map(x=>x[0].startsWith("Locked")?STATUS.crit:SERIES[0]),borderRadius:4,borderSkipped:"start",maxBarThickness:18}]},
     options:{indexAxis:"y",maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${nf0.format(c.raw)} kg · ${inr(items[c.dataIndex][2])}`}}},
       scales:{x:{grid:GRID,ticks:{maxTicksLimit:5,maxRotation:0,callback:v=>v>=1e5?(v/1e5).toFixed(1)+" L":nf0.format(v)}},y:{grid:NOGRID,ticks:{font:{size:11}}}}}});
-  $("wfFoot").innerHTML = `Of every 100 kg issued: <b>${(good/issued*100).toFixed(1)} kg</b> ends up in good parts, <b style="color:${STATUS.crit}">${(rej/issued*100).toFixed(1)} kg</b> is locked in NG parts and <b style="color:#2EBDD6">${(proc/issued*100).toFixed(1)} kg</b> is lost in process. By cost, NG parts account for <b>${inr(rejInr)}</b>.`;
+  $("wfFoot").innerHTML = `Of every 100 kg issued: <b>${(good/issued*100).toFixed(1)} kg</b> ends up in good parts, <b style="color:${STATUS.crit}">${(rej/issued*100).toFixed(1)} kg</b> is locked in NG parts and <b style="color:${SERIES[0]}">${(proc/issued*100).toFixed(1)} kg</b> is lost in process. By cost, NG parts account for <b>${inr(rejInr)}</b>.`;
 }
 function renderDonut(){
   const a=agg(rowsPeriod()), us=units().map(u=>({u,c:Math.max(0,uSum(a,u).cost)})).filter(x=>x.c>0).sort((x,y)=>y.c-x.c);
   const tot=us.reduce((s,x)=>s+x.c,0);
   $("dnLbl").textContent = periodLabel(true);
-  upsert("chDonut",{type:"doughnut",data:{labels:us.map(x=>x.u.name),datasets:[{data:us.map(x=>x.c),backgroundColor:us.map(x=>x.u.color),borderColor:"#1A1F24",borderWidth:2,hoverOffset:6}]},
+  upsert("chDonut",{type:"doughnut",data:{labels:us.map(x=>x.u.name),datasets:[{data:us.map(x=>x.c),backgroundColor:us.map(x=>x.u.color),borderColor:BORDER_ON_SURFACE,borderWidth:2,hoverOffset:6}]},
     options:{maintainAspectRatio:false,cutout:"68%",layout:{padding:{bottom:4}},plugins:{legend:{position:"bottom",labels:{boxWidth:10,font:{size:11}}},
       tooltip:{callbacks:{label:c=>`${c.label}: ${inr(c.raw)} (${(c.raw/tot*100).toFixed(1)}%)`}}}}});
   $("dnCenter").innerHTML = `<b>${inr(tot)}</b><span>Scrap cost</span>`;
@@ -405,8 +422,8 @@ function renderHeat(){
   const val=(m,l)=>{const g=agg(rowsFor(m).filter(p=>!l||p.line===l)); return isFinite(g.scrap)?g.scrap*100:null;};
   const grid=ls.map(l=>S.months.map(m=>val(m,l))).concat([S.months.map(m=>val(m,null))]);
   const all=grid.flat().filter(v=>v!=null), mn=Math.min(...all), mx=Math.max(...all);
-  const ramp=["#243041","#2E4452","#3C5A66","#6B6A46","#8A7A3E","#C97A2E","#E14B4B"];
-  const cell=v=>{ if(v==null) return `<td style="background:var(--surface-2)">-</td>`; const t=(v-mn)/((mx-mn)||1), k=Math.min(ramp.length-1,Math.floor(t*ramp.length)); return {bg:ramp[k],fg:k>=4?"#EAEEF2":"#EAEEF2"}; };
+  const ramp=HEAT_RAMP;
+  const cell=v=>{ if(v==null) return `<td style="background:var(--surface-2)">-</td>`; const t=(v-mn)/((mx-mn)||1), k=Math.min(ramp.length-1,Math.floor(t*ramp.length)); return {bg:ramp[k],fg:"var(--ink)"}; };
   const head=`<tr><th></th>${S.months.map(m=>`<th>${monthLabel(m).replace("-","<br>")}</th>`).join("")}</tr>`;
   const body=grid.map((row,r)=>`<tr><th class="rowh">${r<ls.length?ls[r]:"Plant"}</th>${row.map((v,c)=>{const s=cell(v); if(typeof s==="string") return s;
     return `<td class="${pm.has(S.months[c])?"sel":""}" style="background:${s.bg};color:${s.fg}" title="${r<ls.length?ls[r]:"Plant"}, ${monthLabel(S.months[c])}: ${v.toFixed(2)}% scrap">${v.toFixed(1)}</td>`;}).join("")}</tr>`).join("");
@@ -631,5 +648,15 @@ function exportData(){
   pm.forEach(m=>rowsFor(m).forEach(p=>{const g=agg([p]); rmList().forEach(id=>{const b=g.byRm[id]; data.push([monthLabel(m),p.line,vById(p.variant)?.name||p.variant,rmById(id).name,p.planned,p.good,p.rejected,r1(b.set),r1(b.actual),r1(b.waste),b.actual?Math.round(b.waste/b.actual*10000)/100:0,Math.round(b.cost)]);});}));
   return {title:"Monthly analysis", period:periodLabel(), sheets:[["Summary",summary],["Lines",lines],["RM Stock",stock],["Monthly Trend",trend],["Detail Data",data]]};
 }
-window.__monthly={charts,render,exportData,getState:()=>S};
+/* ---------- Live re-theme on portal theme switch ---------- */
+function retheme(){
+  readTokens();                                   // re-read REV8 tokens from <html>
+  if(window.AVS && window.AVS.recolor) window.AVS.recolor();  // refresh RM/group series colours
+  applyChartTheme();                              // tooltip/grid/axis defaults
+  render(false);                                  // rebuild every chart + swatch with new colours
+}
+window.addEventListener("pwt-theme", retheme);     // same-tab switch (theme.js dispatches this)
+window.addEventListener("storage", e=>{ if(e.key==="pwt_theme") retheme(); });  // portal in another frame/tab
+
+window.__monthly={charts,render,exportData,getState:()=>S,retheme};
 })();

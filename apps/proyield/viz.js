@@ -3,6 +3,9 @@
 "use strict";
 let uid=0;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* REV8 tokens read live from theme.js on <html>; read at call time so SVG helpers
+   recolour whenever the caller re-renders after a theme switch. */
+const TK = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
 /* Sparkline with context.
    opts: caption, x0, x1 (axis end labels), ref (number), refLabel, fmt (value formatter), tips (label per point), hi (Set of emphasised indexes), zero */
@@ -21,7 +24,7 @@ function spark(vals, color, opts){
   const line=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1)).join("");
   const area=line+`L${pts[pts.length-1][0].toFixed(1)},${H}L${pts[0][0].toFixed(1)},${H}Z`;
   const id="sg"+(++uid);
-  const ref = opts.ref!=null? `<line x1="0" x2="${W}" y1="${y(opts.ref).toFixed(1)}" y2="${y(opts.ref).toFixed(1)}" stroke="#6B7682" stroke-width="1" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>` : "";
+  const ref = opts.ref!=null? `<line x1="0" x2="${W}" y1="${y(opts.ref).toFixed(1)}" y2="${y(opts.ref).toFixed(1)}" stroke="${TK("--ink3")}" stroke-width="1" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>` : "";
   const hi = opts.hi? pts.filter(p=>opts.hi.has(p[2])).map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.4" fill="${color}"/>`).join("") : "";
   const tips = pts.map(p=>`<rect x="${(p[0]-step/2).toFixed(1)}" y="0" width="${step.toFixed(1)}" height="${H}" fill="transparent"><title>${esc((opts.tips&&opts.tips[p[2]])||"")}${opts.tips?": ":""}${esc(fmt(p[3]))}</title></rect>`).join("");
   const last=pts[pts.length-1], hiV=Math.max(...nums), loV=Math.min(...nums);
@@ -40,8 +43,9 @@ function spark(vals, color, opts){
 
 /* Zoned half gauge.
    o: min, max, value, target, zones [[from,to,"bad"|"warn"|"good"]...], label, valueText, sub, fmt */
-const ZONE={bad:"rgba(225,75,75,.22)",warn:"rgba(240,180,41,.22)",good:"rgba(47,174,107,.22)"}, SOLID={bad:"#E14B4B",warn:"#F0B429",good:"#2FAE6B"};
 function gauge(o){
+  const ZONE={bad:TK("--crit-bg"),warn:TK("--warn-bg"),good:TK("--good-bg")},
+        SOLID={bad:TK("--a5"),warn:TK("--a4"),good:TK("--a1")};
   const R=78, cx=100, cy=92, SW=14;
   const clamp=x=>Math.max(o.min,Math.min(o.max,x));
   const ang=x=>Math.PI*(1-(clamp(x)-o.min)/(o.max-o.min));
@@ -53,7 +57,7 @@ function gauge(o){
   const val=`<path d="${arc(o.min,o.value)}" fill="none" stroke="${SOLID[status]}" stroke-width="${SW-6}" stroke-linecap="round"/>`;
   let tgt="";
   if(o.target!=null){ const a=ang(o.target), p1=pt(a,R-SW/2-1), p2=pt(a,R+SW/2+1);
-    tgt=`<line x1="${p1[0].toFixed(2)}" y1="${p1[1].toFixed(2)}" x2="${p2[0].toFixed(2)}" y2="${p2[1].toFixed(2)}" stroke="#FFFFFF" stroke-width="3"/>`; }
+    tgt=`<line x1="${p1[0].toFixed(2)}" y1="${p1[1].toFixed(2)}" x2="${p2[0].toFixed(2)}" y2="${p2[1].toFixed(2)}" stroke="${TK("--ink")}" stroke-width="3"/>`; }
   const f=o.fmt||(x=>x);
   const pL=pt(Math.PI,R), pR=pt(0,R);
   const delta = o.target!=null? o.value-o.target : null;

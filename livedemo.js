@@ -2,6 +2,8 @@
 /* Live demo: real in-browser detection with onnxruntime-web + two YOLOX models (Apache-2.0).
    Nothing is scripted; nothing leaves the machine. See MODELS.md. */
 (function(){
+function tok(n,f){try{var v=getComputedStyle(document.documentElement).getPropertyValue(n).trim();return v||f;}catch(e){return f;}}
+function pal(){return [tok('--a1','#C8F560'),tok('--a2','#8EE3EF'),tok('--a3','#D9C2FF'),tok('--a4','#FFB36B'),tok('--a5','#FF8A8A'),tok('--ink','#F1F3EC')];}
 const COCO=['person','bicycle','car','motorcycle','airplane','bus','train','truck','boat','traffic light','fire hydrant','stop sign','parking meter','bench','bird','cat','dog','horse','sheep','cow','elephant','bear','zebra','giraffe','backpack','umbrella','handbag','tie','suitcase','frisbee','skis','snowboard','sports ball','kite','baseball bat','baseball glove','skateboard','surfboard','tennis racket','bottle','wine glass','cup','fork','knife','spoon','bowl','banana','apple','sandwich','orange','broccoli','carrot','hot dog','pizza','donut','cake','chair','couch','potted plant','bed','dining table','toilet','tv','laptop','mouse','remote','keyboard','cell phone','microwave','oven','toaster','sink','refrigerator','book','clock','vase','scissors','teddy bear','hair drier','toothbrush'];
 const INP=416,MODELS=[{name:'YOLOX-Tiny',file:'models/yolox_tiny.onnx'},{name:'YOLOX-Nano',file:'models/yolox_nano.onnx'}];
 let sessions=null,loading=null,backend='';
@@ -58,8 +60,7 @@ async function detect(src,w0,h0,conf){
  return {fused,counts:count(fused),backend};
 }
 function count(boxes){const c={};boxes.forEach(b=>{if(b.agree===2||b.score>0.35){c[COCO[b.cls]]=(c[COCO[b.cls]]||0)+1;}});return c;}
-const PAL=['#2EBDD6','#F8BB5D','#1C96AC','#2FAE6B','#E14B4B','#15191E'];
-function draw(ox,boxes,sx,sy){ox.lineWidth=3;ox.font='800 13px Avenir,sans-serif';boxes.forEach(b=>{
+function draw(ox,boxes,sx,sy){ox.lineWidth=3;ox.font='800 13px Avenir,sans-serif';const PAL=pal();boxes.forEach(b=>{
  const x=b.x0*sx,y=b.y0*sy,w=(b.x1-b.x0)*sx,h=(b.y1-b.y0)*sy;const two=b.agree===2;const col=PAL[b.cls%PAL.length];
  ox.strokeStyle=col;ox.lineWidth=two?3:1.5;ox.setLineDash(two?[]:[5,4]);ox.strokeRect(x,y,w,h);ox.setLineDash([]);
  const lbl=COCO[b.cls]+' '+Math.round(b.score*100)+'%'+(two?'':' (1 model)');ox.font='800 12px Avenir,sans-serif';const tw=ox.measureText(lbl).width+10;
@@ -106,7 +107,7 @@ window.renderLiveDemo=function(host){
  host.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const s=b.dataset.s;if(/\.mp4$/.test(s))showVid(s);else showImg(s);});
  host.querySelector('#ldfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);if(/video/.test(f.type))showVid(u);else showImg(u);};
  function renderCounts(counts,backend){const ent=Object.entries(counts).sort((a,b)=>b[1]-a[1]);countsT.innerHTML=ent.length?`<thead><tr><th>CLASS</th><th>COUNT</th></tr></thead><tbody>${ent.map(e=>`<tr><td>${e[0]}</td><td class="n" style="font-weight:800">${e[1]}</td></tr>`).join('')}</tbody>`:`<tbody><tr><td style="color:var(--sub);padding:14px 7px">No objects over the confidence threshold.</td></tr></tbody>`;host.querySelector('#ldbackend').textContent=backend?('Running on '+backend.toUpperCase()+' · offline'):'';}
- function drawFrame(boxes){ox.clearRect(0,0,cv.width,cv.height);if(zone){ox.strokeStyle='#15191E';ox.setLineDash([8,5]);ox.lineWidth=2;ox.strokeRect(zone.x,zone.y,zone.w,zone.h);ox.setLineDash([]);ox.fillStyle='rgba(21,25,30,.08)';ox.fillRect(zone.x,zone.y,zone.w,zone.h);}draw(ox,boxes,1,1);}
+ function drawFrame(boxes){ox.clearRect(0,0,cv.width,cv.height);if(zone){ox.strokeStyle=tok('--a2','#8EE3EF');ox.setLineDash([8,5]);ox.lineWidth=2;ox.strokeRect(zone.x,zone.y,zone.w,zone.h);ox.setLineDash([]);ox.fillStyle='rgba(255,255,255,.08)';ox.fillRect(zone.x,zone.y,zone.w,zone.h);}draw(ox,boxes,1,1);}
  host.querySelector('#ldrun').onclick=async()=>{
   try{setStatus('Starting models ...');await ensureModels(setStatus);setStatus('Detecting ...');
    if(mode==='img'){const r=await detect(img,img.naturalWidth,img.naturalHeight,0.3);drawFrame(r.fused);renderCounts(r.counts,r.backend);setStatus('Done. '+r.fused.length+' detections.');}

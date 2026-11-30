@@ -4,13 +4,20 @@
    Loss ranges are industry-typical estimates unless stated. All figures are for demo use and must be confirmed with the plant. */
 (function(){
 "use strict";
+/* Colours are the REV8 chart series tokens (a1..a5), read live from theme.js on <html>
+   so the raw-material groups recolour when the portal switches theme. */
+const TK = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const GROUP_TOKEN = {POL:"--a1", FIL:"--a2", MET:"--a3", PLA:"--a4", BND:"--a5"};
 const GROUPS = [
-  {id:"POL", name:"Polymers",               color:"#2EBDD6", note:"Elastomers mixed into the rubber compound"},
-  {id:"FIL", name:"Fillers & chemicals",    color:"#F8BB5D", note:"Carbon black, oil, activators, cure system, antidegradants"},
-  {id:"MET", name:"Metal inserts",          color:"#1C96AC", note:"Inner and outer sleeves, brackets, castings"},
-  {id:"PLA", name:"Plastic housings",       color:"#8E7BE6", note:"PA66-GF hydro-mount housings and brackets"},
-  {id:"BND", name:"Bonding & fluids",       color:"#4FB477", note:"Primer + cover coat bonding agent, hydro-mount fluid"}
+  {id:"POL", name:"Polymers",               color:TK("--a1"), note:"Elastomers mixed into the rubber compound"},
+  {id:"FIL", name:"Fillers & chemicals",    color:TK("--a2"), note:"Carbon black, oil, activators, cure system, antidegradants"},
+  {id:"MET", name:"Metal inserts",          color:TK("--a3"), note:"Inner and outer sleeves, brackets, castings"},
+  {id:"PLA", name:"Plastic housings",       color:TK("--a4"), note:"PA66-GF hydro-mount housings and brackets"},
+  {id:"BND", name:"Bonding & fluids",       color:TK("--a5"), note:"Primer + cover coat bonding agent, hydro-mount fluid"}
 ];
+/* Re-read the series tokens into the shared GROUPS array in place, so every consumer
+   (monthly donut/waste, live RM table) sees the new colours after a theme switch. */
+function recolor(){ GROUPS.forEach(g=>{ if(GROUP_TOKEN[g.id]) g.color = TK(GROUP_TOKEN[g.id]); }); }
 // rate = indicative INR/kg; loss = [low, high] fraction over standard; src = S (sourced) or E (estimated)
 const RMS = [
   {id:"NR",  group:"POL", name:"Natural Rubber (RSS-4 / ISNR-20)",     rate:182,  loss:[0.08,0.12], src:"S", why:"mixing loss, flash, runners, sprues"},
@@ -42,5 +49,5 @@ const SPECS = {
   "EM310": {name:"Hydro Engine Mount EM-310",     compound:0.58, inner:0.30, outer:0.70, plastic:0.35, bond:0.0030, fluid:0.10},
   "BS140": {name:"Suspension Bush SB-140",        compound:0.16, inner:0.12, outer:0.20, bond:0.0012}
 };
-window.AVS = {GROUPS, RMS, RECIPE, PHR_TOTAL, SPECS, buildStd};
+window.AVS = {GROUPS, RMS, RECIPE, PHR_TOTAL, SPECS, buildStd, recolor, GROUP_TOKEN};
 })();

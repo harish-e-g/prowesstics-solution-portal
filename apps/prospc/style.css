@@ -3,22 +3,21 @@
    Charcoal/graphite brand theme (dark), to match the Prowesstics portal
    ═══════════════════════════════════════════════════════════════════════════ */
 
-:root {
-  --bg:        #121619;
-  --surface:   #1A1F24;
-  --card:      #1A1F24;
-  --raised:    #222930;
-  --border:    #2C333B;
-  --accent:    #2EBDD6;
-  --accent2:   #F8BB5D;
-  --info:      #1C96AC;
-  --green:     #2FAE6B;
-  --yellow:    #F0B429;
-  --red:       #E14B4B;
-  --text:      #EAEEF2;
-  --sub:       #9AA4AE;
-  --dim:       #6B7682;
-  --ink:       #15191E;
+:root{
+ /* REV8 Graphite Lime fallback; the shared theme.js overrides these live on <html> */
+ --bg0:#08090A;--bg1:#15181A;--glow1:rgba(200,245,96,.12);--glow2:rgba(142,227,239,.07);
+ --ink:#F1F3EC;--ink2:#AEB4A6;--ink3:#7F8576;
+ --card1:rgba(255,255,255,.07);--card2:rgba(255,255,255,.015);
+ --tint1:rgba(200,245,96,.20);--tint2:rgba(120,150,40,.14);
+ --line:rgba(255,255,255,.10);--track:rgba(255,255,255,.07);
+ --a1:#C8F560;--a2:#8EE3EF;--a3:#D9C2FF;--a4:#FFB36B;--a5:#FF8A8A;
+ --onA2:#06191C;--face:#1A1D12;--shadow:rgba(0,0,0,.85);
+ --onAccent:#08090A;
+ /* aliases: map this app's token names onto REV8 tokens (follow them so the switcher re-themes everything) */
+ --bg:var(--bg0); --surface:var(--bg1); --card:var(--card1); --raised:var(--bg1); --border:var(--line);
+ --accent:var(--a1); --accent2:var(--a4); --info:var(--a2);
+ --green:var(--a1); --yellow:var(--a4); --red:var(--a5);
+ --text:var(--ink); --sub:var(--ink2); --dim:var(--ink3);
 }
 
 /* ── RESET & BASE ─────────────────────────────────────────────────────────── */
@@ -133,7 +132,7 @@ body {
   position: relative;
 }
 .icon-btn:hover {
-  background: rgba(46,189,214,0.2);
+  background: var(--tint1);
   border-color: var(--accent);
 }
 
@@ -158,8 +157,8 @@ body {
   padding: 0 3px;
 }
 
-.export-btn { background: rgba(46,189,214,0.15); border-color: rgba(46,189,214,0.4); }
-.export-btn:hover { background: rgba(46,189,214,0.3); }
+.export-btn { background: var(--tint2); border-color: var(--line); }
+.export-btn:hover { background: var(--tint1); }
 
 /* ── ALERT OVERLAY ────────────────────────────────────────────────────────── */
 .alert-overlay {
@@ -229,8 +228,8 @@ body {
 }
 .alert-count-label { font-size: 11px; color: var(--sub); }
 .btn-sm {
-  background: rgba(46,189,214,0.2);
-  border: 1px solid rgba(46,189,214,0.4);
+  background: var(--tint1);
+  border: 1px solid var(--line);
   color: var(--accent2);
   border-radius: 6px;
   padding: 5px 12px;
@@ -239,7 +238,7 @@ body {
   cursor: pointer;
   transition: background 0.2s;
 }
-.btn-sm:hover { background: rgba(46,189,214,0.35); }
+.btn-sm:hover { background: var(--tint2); }
 
 .alert-list {
   flex: 1;
@@ -387,7 +386,7 @@ body {
   white-space: nowrap;
 }
 .tab-btn:hover { background: rgba(255,255,255,0.06); color: var(--text); }
-.tab-btn.active { background: rgba(46,189,214,0.2); color: #fff; border: 1px solid rgba(46,189,214,0.4); }
+.tab-btn.active { background: var(--tint1); color: var(--text); border: 1px solid var(--line); }
 
 .tab-dot {
   width: 9px;
@@ -545,10 +544,10 @@ body {
   letter-spacing: 0.5px;
   white-space: nowrap;
 }
-.badge-green  { background: rgba(34,197,94,0.15);  color: var(--green);  border: 1px solid rgba(34,197,94,0.3); }
-.badge-yellow { background: rgba(234,179,8,0.15);  color: var(--yellow); border: 1px solid rgba(234,179,8,0.3); }
-.badge-red    { background: rgba(239,68,68,0.15);  color: var(--red);    border: 1px solid rgba(239,68,68,0.3); }
-.badge-blue   { background: rgba(46,189,214,0.15);  color: var(--accent); border: 1px solid rgba(46,189,214,0.3); }
+.badge-green  { background: color-mix(in srgb, var(--green) 15%, transparent);  color: var(--green);  border: 1px solid color-mix(in srgb, var(--green) 30%, transparent); }
+.badge-yellow { background: color-mix(in srgb, var(--yellow) 15%, transparent); color: var(--yellow); border: 1px solid color-mix(in srgb, var(--yellow) 30%, transparent); }
+.badge-red    { background: color-mix(in srgb, var(--red) 15%, transparent);    color: var(--red);    border: 1px solid color-mix(in srgb, var(--red) 30%, transparent); }
+.badge-blue   { background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); }
 
 .meta-item { display: flex; flex-direction: column; }
 .meta-item .m-val { font-size: 12px; font-weight: 600; color: #fff; white-space: nowrap; }
@@ -575,7 +574,7 @@ body {
   transition: background 0.2s, color 0.2s;
 }
 .shift-tab:hover { background: rgba(255,255,255,0.06); color: var(--text); }
-.shift-tab.active { background: var(--accent); color: var(--ink); }
+.shift-tab.active { background: var(--accent); color: var(--onAccent); }
 
 /* ── DATE INPUT ───────────────────────────────────────────────────────────── */
 .date-input {
@@ -768,14 +767,14 @@ body {
 
   .header {
     position: static;
-    border-bottom: 2px solid #1C96AC;
+    border-bottom: 2px solid #333;
     background: #fff !important;
     padding: 12px 20px;
     page-break-after: avoid;
   }
   .brand-text h1 { color: #111 !important; font-size: 16px; }
   .brand-text p  { color: #555 !important; }
-  .header-title h2 { color: #1C96AC !important; }
+  .header-title h2 { color: #111 !important; }
   .header-title p  { color: #555 !important; }
 
   .page {
@@ -821,7 +820,7 @@ body {
   .oee-label  { color: #555 !important; }
   .oee-value  { color: #111 !important; }
   .oee-total  { background: #f9f9f9 !important; border: 1px solid #ddd !important; }
-  .oee-total .ot-val { color: #1C96AC !important; }
+  .oee-total .ot-val { color: #111 !important; }
   .oee-total .ot-lbl { color: #555 !important; }
 
   .charts-row, .xbar-row { page-break-inside: avoid; }
@@ -859,10 +858,10 @@ body {
 /* ===== Part A · glass / glossy restyle to match the Prowesstics portal (dark, surface only) ===== */
 .card, .mini-card, .status-kpi, .alert-item, .alert-drawer, .spc-item, .toast { border-radius: 16px; }
 .card, .mini-card {
-  background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)), rgba(26,31,36,.72);
+  background: linear-gradient(150deg, var(--card1), var(--card2) 55%);
   -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2);
-  border: 1px solid rgba(255,255,255,.08);
-  box-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 10px 26px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.25);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 10px 26px var(--shadow), 0 2px 6px rgba(0,0,0,.25);
 }
 .tab-btn, .shift-tab, .btn-sm, .badge-green, .badge-yellow, .badge-red { border-radius: 999px; }
 .icon-btn, .export-btn, .date-input, .alert-ack-btn { border-radius: 11px; }

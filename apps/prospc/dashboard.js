@@ -5,6 +5,30 @@
 
 'use strict';
 
+/* ══ THEME TOKENS ════════════════════════════════════════════════════════════
+   Read the live REV8 tokens from <html> (set by the shared ../../theme.js).
+   Chart.js and inline SVG need string color values, so we resolve them at
+   runtime and re-resolve/rebuild whenever the portal switches theme. */
+function tok(name, fallback){
+  var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return v || fallback || '';
+}
+function themeColors(){
+  return {
+    a1:   tok('--a1', '#C8F560'),   // lime / primary accent
+    a2:   tok('--a2', '#8EE3EF'),   // cyan / info
+    a3:   tok('--a3', '#D9C2FF'),   // lilac
+    a4:   tok('--a4', '#FFB36B'),   // amber / secondary accent
+    a5:   tok('--a5', '#FF8A8A'),   // red / danger
+    ink:  tok('--ink',  '#F1F3EC'),
+    ink2: tok('--ink2', '#AEB4A6'),
+    ink3: tok('--ink3', '#7F8576'),
+    bg1:  tok('--bg1',  '#15181A'),
+    line: tok('--line', 'rgba(255,255,255,.10)'),
+  };
+}
+var THEME = themeColors();
+
 /* Inline status dot (vector, replaces emoji) */
 function DOT(c){return '<svg width="9" height="9" viewBox="0 0 9 9" style="vertical-align:-1px"><circle cx="4.5" cy="4.5" r="4.5" fill="'+c+'"/></svg>';}
 
@@ -12,22 +36,25 @@ function DOT(c){return '<svg width="9" height="9" viewBox="0 0 9 9" style="verti
 const MACHINES_CFG = {
   'GRD-01': {
     nominal: 50.000, usl: 50.050, lsl: 49.950,
-    sigma: 0.010, color: '#2EBDD6',
+    sigma: 0.010, colorKey: 'a1',
     part: 'Bearing Outer Race', partNo: 'PT-BR-001'
   },
   'GRD-02': {
     nominal: 50.010, usl: 50.050, lsl: 49.950,
-    sigma: 0.013, color: '#F8BB5D',
+    sigma: 0.013, colorKey: 'a4',
     part: 'Valve Housing', partNo: 'PT-VH-002'
   },
   'GRD-03': {
     nominal: 50.015, usl: 50.050, lsl: 49.950,
-    sigma: 0.016, color: '#1C96AC',
+    sigma: 0.016, colorKey: 'a2',
     part: 'Camshaft Bearing', partNo: 'PT-CB-003'
   },
 };
 
 const OEE_DATA = { avail: 94.5, perf: 89.2, qual: 98.4 };
+
+/* Resolve a machine's live series color from the current theme. */
+function cfgColor(cfg){ return THEME[cfg && cfg.colorKey] || THEME.a1; }
 
 /* ══ XBAR-R CONSTANTS (n=5) ══════════════════════════════════════════════════ */
 const XBAR_N  = 5;
@@ -143,31 +170,34 @@ function destroyCharts() {
   });
 }
 
-const CHART_DEFAULTS = {
-  responsive: true,
-  maintainAspectRatio: false,
-  animation: { duration: 400 },
-  plugins: {
-    legend: { labels: { color: '#9AA4AE', font: { size: 11 }, boxWidth: 12 } },
-    tooltip: {
-      backgroundColor: '#222930',
-      borderColor: '#2C333B',
-      borderWidth: 1,
-      titleColor: '#EAEEF2',
-      bodyColor: '#9AA4AE',
-    }
-  },
-  scales: {
-    x: {
-      ticks: { color: '#9AA4AE', maxTicksLimit: 15, font: { size: 10 } },
-      grid:  { color: 'rgba(255,255,255,0.07)' },
+/* Built fresh each chart render so Chart.js picks up live theme tokens. */
+function chartDefaults() {
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: { duration: 400 },
+    plugins: {
+      legend: { labels: { color: THEME.ink2, font: { size: 11 }, boxWidth: 12 } },
+      tooltip: {
+        backgroundColor: THEME.bg1,
+        borderColor: THEME.line,
+        borderWidth: 1,
+        titleColor: THEME.ink,
+        bodyColor: THEME.ink2,
+      }
     },
-    y: {
-      ticks: { color: '#9AA4AE', font: { size: 10 } },
-      grid:  { color: 'rgba(255,255,255,0.07)' },
+    scales: {
+      x: {
+        ticks: { color: THEME.ink2, maxTicksLimit: 15, font: { size: 10 } },
+        grid:  { color: THEME.line },
+      },
+      y: {
+        ticks: { color: THEME.ink2, font: { size: 10 } },
+        grid:  { color: THEME.line },
+      }
     }
-  }
-};
+  };
+}
 
 function mergeDeep(target, source) {
   const out = Object.assign({}, target);
@@ -204,9 +234,9 @@ function buildRunChart(readings, spc, machineId) {
   const nomArr  = Array(n).fill(nt);
 
   const pointColors = readings.map(r =>
-    r.status === 'ng' ? '#E14B4B' :
+    r.status === 'ng' ? THEME.a5 :
     (r.value > cfg.usl - (cfg.usl - cfg.nominal) * 0.5 || r.value < cfg.lsl + (cfg.nominal - cfg.lsl) * 0.5)
-      ? '#F0B429' : '#2FAE6B'
+      ? THEME.a4 : THEME.a1
   );
 
   charts.run = new Chart(canvas, {
@@ -217,7 +247,7 @@ function buildRunChart(readings, spc, machineId) {
         {
           label: 'Measured Value',
           data: values,
-          borderColor: cfg.color,
+          borderColor: cfgColor(cfg),
           backgroundColor: 'transparent',
           borderWidth: 2,
           pointRadius: 4,
@@ -229,7 +259,7 @@ function buildRunChart(readings, spc, machineId) {
         {
           label: `USL (${cfg.usl})`,
           data: uslArr,
-          borderColor: '#E14B4B',
+          borderColor: THEME.a5,
           borderDash: [6, 3],
           borderWidth: 1.5,
           pointRadius: 0,
@@ -239,7 +269,7 @@ function buildRunChart(readings, spc, machineId) {
         {
           label: `LSL (${cfg.lsl})`,
           data: lslArr,
-          borderColor: '#E14B4B',
+          borderColor: THEME.a5,
           borderDash: [6, 3],
           borderWidth: 1.5,
           pointRadius: 0,
@@ -249,7 +279,7 @@ function buildRunChart(readings, spc, machineId) {
         {
           label: `Mean (${meanVal.toFixed(4)})`,
           data: meanArr,
-          borderColor: '#2EBDD6',
+          borderColor: THEME.a2,
           borderDash: [4, 2],
           borderWidth: 1.5,
           pointRadius: 0,
@@ -259,7 +289,7 @@ function buildRunChart(readings, spc, machineId) {
         {
           label: `Nominal (${nt})`,
           data: nomArr,
-          borderColor: '#6B7682',
+          borderColor: THEME.ink3,
           borderDash: [2, 4],
           borderWidth: 1,
           pointRadius: 0,
@@ -268,7 +298,7 @@ function buildRunChart(readings, spc, machineId) {
         }
       ]
     },
-    options: mergeDeep(CHART_DEFAULTS, {
+    options: mergeDeep(chartDefaults(), {
       scales: {
         y: {
           min: cfg.lsl - 0.015,
@@ -342,8 +372,8 @@ function buildBellChart(readings, spc, machineId) {
         {
           label: 'Distribution',
           data: yNorm,
-          borderColor: cfg.color,
-          backgroundColor: cfg.color + '22',
+          borderColor: cfgColor(cfg),
+          backgroundColor: cfgColor(cfg) + '22',
           fill: true,
           borderWidth: 2,
           pointRadius: 0,
@@ -352,7 +382,7 @@ function buildBellChart(readings, spc, machineId) {
         {
           label: 'USL',
           data: xs.map(x => x >= cfg.usl ? normalPDF(cfg.usl, mu, sigma) : null),
-          borderColor: '#E14B4B',
+          borderColor: THEME.a5,
           borderWidth: 1.5,
           pointRadius: 0,
           borderDash: [5, 3],
@@ -361,7 +391,7 @@ function buildBellChart(readings, spc, machineId) {
         {
           label: 'LSL',
           data: xs.map(x => x <= cfg.lsl ? normalPDF(cfg.lsl, mu, sigma) : null),
-          borderColor: '#E14B4B',
+          borderColor: THEME.a5,
           borderWidth: 1.5,
           pointRadius: 0,
           borderDash: [5, 3],
@@ -369,7 +399,7 @@ function buildBellChart(readings, spc, machineId) {
         },
       ]
     },
-    options: mergeDeep(CHART_DEFAULTS, {
+    options: mergeDeep(chartDefaults(), {
       scales: {
         x: {
           ticks: {
@@ -416,7 +446,7 @@ function buildXbarChart(subgroups, machineId) {
   const lcl = xbarMean - XBAR_A2 * rMean;
 
   const pointColors = xbars.map(v =>
-    (v > ucl || v < lcl) ? '#E14B4B' : '#2FAE6B'
+    (v > ucl || v < lcl) ? THEME.a5 : THEME.a1
   );
 
   charts.xbar = new Chart(canvas, {
@@ -427,7 +457,7 @@ function buildXbarChart(subgroups, machineId) {
         {
           label: 'X̄',
           data: xbars,
-          borderColor: cfg.color,
+          borderColor: cfgColor(cfg),
           backgroundColor: 'transparent',
           borderWidth: 2,
           pointRadius: 5,
@@ -438,7 +468,7 @@ function buildXbarChart(subgroups, machineId) {
         {
           label: `UCL (${ucl.toFixed(4)})`,
           data: Array(xbars.length).fill(+ucl.toFixed(5)),
-          borderColor: '#E14B4B',
+          borderColor: THEME.a5,
           borderDash: [6, 3],
           borderWidth: 1.5,
           pointRadius: 0,
@@ -446,7 +476,7 @@ function buildXbarChart(subgroups, machineId) {
         {
           label: `CL (${xbarMean.toFixed(4)})`,
           data: Array(xbars.length).fill(+xbarMean.toFixed(5)),
-          borderColor: '#2EBDD6',
+          borderColor: THEME.a2,
           borderDash: [4, 2],
           borderWidth: 1.5,
           pointRadius: 0,
@@ -454,14 +484,14 @@ function buildXbarChart(subgroups, machineId) {
         {
           label: `LCL (${lcl.toFixed(4)})`,
           data: Array(xbars.length).fill(+lcl.toFixed(5)),
-          borderColor: '#E14B4B',
+          borderColor: THEME.a5,
           borderDash: [6, 3],
           borderWidth: 1.5,
           pointRadius: 0,
         },
       ]
     },
-    options: mergeDeep(CHART_DEFAULTS, {
+    options: mergeDeep(chartDefaults(), {
       scales: {
         y: { ticks: { callback: v => v.toFixed(3) } }
       }
@@ -494,7 +524,7 @@ function buildRChart(subgroups, machineId) {
   const rLCL  = XBAR_D3 * rMean;
 
   const pointColors = ranges.map(v =>
-    (v > rUCL || (rLCL > 0 && v < rLCL)) ? '#E14B4B' : '#1C96AC'
+    (v > rUCL || (rLCL > 0 && v < rLCL)) ? THEME.a5 : THEME.a2
   );
 
   charts.r = new Chart(canvas, {
@@ -505,7 +535,7 @@ function buildRChart(subgroups, machineId) {
         {
           label: 'Range',
           data: ranges,
-          borderColor: '#1C96AC',
+          borderColor: THEME.a2,
           backgroundColor: 'transparent',
           borderWidth: 2,
           pointRadius: 5,
@@ -516,7 +546,7 @@ function buildRChart(subgroups, machineId) {
         {
           label: `UCL (${rUCL.toFixed(4)})`,
           data: Array(ranges.length).fill(+rUCL.toFixed(5)),
-          borderColor: '#E14B4B',
+          borderColor: THEME.a5,
           borderDash: [6, 3],
           borderWidth: 1.5,
           pointRadius: 0,
@@ -524,14 +554,14 @@ function buildRChart(subgroups, machineId) {
         {
           label: `CL (${rMean.toFixed(4)})`,
           data: Array(ranges.length).fill(+rMean.toFixed(5)),
-          borderColor: '#2EBDD6',
+          borderColor: THEME.a2,
           borderDash: [4, 2],
           borderWidth: 1.5,
           pointRadius: 0,
         },
       ]
     },
-    options: mergeDeep(CHART_DEFAULTS, {
+    options: mergeDeep(chartDefaults(), {
       scales: {
         y: { min: 0, ticks: { callback: v => v.toFixed(4) } }
       }
@@ -585,7 +615,7 @@ function connectSSE(machineId) {
             state.alerts.unshift(payload.alert);
             renderAlerts();
             const a = payload.alert;
-            const icon = a.severity === 'critical' ? DOT('#E14B4B') : a.severity === 'warning' ? DOT('#F0B429') : DOT('#2EBDD6');
+            const icon = a.severity === 'critical' ? DOT(THEME.a5) : a.severity === 'warning' ? DOT(THEME.a4) : DOT(THEME.a2);
             showToast(
               a.severity === 'critical' ? 'NG Part Detected!' : 'Process Warning',
               a.message,
@@ -853,9 +883,9 @@ function renderOEE() {
   const oee = OEE_DATA.avail * OEE_DATA.perf * OEE_DATA.qual / 10000;
 
   const items = [
-    { label: 'Availability', value: OEE_DATA.avail, color: '#2EBDD6' },
-    { label: 'Performance',  value: OEE_DATA.perf,  color: '#F8BB5D' },
-    { label: 'Quality',      value: OEE_DATA.qual,  color: '#2FAE6B' },
+    { label: 'Availability', value: OEE_DATA.avail, color: THEME.a2 },
+    { label: 'Performance',  value: OEE_DATA.perf,  color: THEME.a4 },
+    { label: 'Quality',      value: OEE_DATA.qual,  color: THEME.a1 },
   ];
 
   grid.innerHTML = items.map(item => `
@@ -959,12 +989,12 @@ function renderAlerts() {
     return;
   }
 
-  const icons = { critical: DOT('#E14B4B'), warning: DOT('#F0B429'), info: DOT('#2EBDD6') };
+  const icons = { critical: DOT(THEME.a5), warning: DOT(THEME.a4), info: DOT(THEME.a2) };
 
   list.innerHTML = state.alerts.map(a => `
     <div class="alert-item ${a.severity} ${a.acknowledged ? 'acked' : ''}" id="alert-item-${a.id}">
       <div class="alert-item-header">
-        <span class="alert-severity-icon">${icons[a.severity] || DOT('#2EBDD6')}</span>
+        <span class="alert-severity-icon">${icons[a.severity] || DOT(THEME.a2)}</span>
         <span class="alert-machine">${a.machine_id}</span>
         <span class="alert-ts">${a.ts ? a.ts.slice(11, 19) : ''}</span>
       </div>
@@ -1041,12 +1071,12 @@ function showToast(title, message, type = 'info') {
   const container = document.getElementById('toastContainer');
   if (!container) return;
 
-  const icons = { success: DOT('#2FAE6B'), warning: DOT('#F0B429'), error: DOT('#E14B4B'), info: DOT('#2EBDD6') };
+  const icons = { success: DOT(THEME.a1), warning: DOT(THEME.a4), error: DOT(THEME.a5), info: DOT(THEME.a2) };
 
   const toast = document.createElement('div');
   toast.className = `toast ${type}`;
   toast.innerHTML = `
-    <span class="toast-icon">${icons[type] || DOT('#2EBDD6')}</span>
+    <span class="toast-icon">${icons[type] || DOT(THEME.a2)}</span>
     <div class="toast-body">
       <div class="toast-title">${escHtml(title)}</div>
       <div class="toast-msg">${escHtml(message)}</div>
@@ -1175,3 +1205,21 @@ document.addEventListener('DOMContentLoaded', () => {
     .then(() => setServerStatus(true))
     .catch(() => setServerStatus(false));
 });
+
+/* ══ THEME SWITCH ════════════════════════════════════════════════════════════
+   The shared ../../theme.js re-applies tokens on the <html> element and fires a
+   'pwt-theme' CustomEvent (same tab) / 'storage' event (portal in another frame)
+   when the palette changes. Re-read the tokens and rebuild every chart + the OEE
+   bars + status dots so Chart.js (which holds baked color strings) recolors. */
+function onThemeChange() {
+  THEME = themeColors();
+  renderOEE();
+  updateTabDots();
+  if (state.machine !== 'all') {
+    refresh();
+  } else {
+    loadMachinesSummary();
+  }
+}
+window.addEventListener('pwt-theme', onThemeChange);
+window.addEventListener('storage', (e) => { if (e.key === 'pwt_theme') onThemeChange(); });
