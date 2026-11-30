@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const part=h=>h<12?'morning':h<17?'afternoon':'evening';
 function nowHM(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
-const HEAT=['#FFF1DE','#FFD68A','#FFB020','#FF8A3D','#FF6B57','#C81E4A'];
+const HEAT=['#EEF3F6','#CDE8EF','#9ED8E4','#F8CF93','#F0995A','#E14B4B'];
 const heatColor=v=>HEAT[Math.max(0,Math.min(5,Math.floor(v*6)))];
 function seeded(s){let x=s;return()=>{x=(x*9301+49297)%233280;return x/233280;};}
 function badge(cls,txt){return `<span class="badge ${cls}">${txt}</span>`;}
@@ -13,7 +13,7 @@ function rrect(ox,x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));ox.beginPath();if
 function oBox(ox,x0,y0,x1,y1,col,dash){ox.strokeStyle=col;ox.lineWidth=3;ox.setLineDash(dash?[9,6]:[]);rrect(ox,x0,y0,x1-x0,y1-y0,10);ox.stroke();ox.setLineDash([]);}
 function oRing(ox,cx,cy,r,col){ox.strokeStyle=col;ox.lineWidth=4;ox.beginPath();ox.arc(cx,cy,r,0,7);ox.stroke();}
 function oCover(ox,x0,y0,x1,y1){ox.fillStyle='#10151f';rrect(ox,x0,y0,x1-x0,y1-y0,10);ox.fill();ox.strokeStyle='#2a3344';ox.lineWidth=1;rrect(ox,x0,y0,x1-x0,y1-y0,10);ox.stroke();ox.fillStyle='#8893a7';ox.font='800 12px Avenir,sans-serif';ox.fillText('SCREEN MASKED',x0+8,y0+18);}
-function oTag(ox,x,y,lines,col){ox.font='800 15px Avenir,sans-serif';let w=0;lines.forEach((l,i)=>{ox.font=(i?'500 13px':'800 15px')+' Avenir,sans-serif';w=Math.max(w,ox.measureText(l).width);});w+=16;const h=lines.length>1?44:26;x=Math.max(0,Math.min(x,960-w));y=Math.max(0,y);ox.fillStyle=col;rrect(ox,x,y,w,h,9);ox.fill();ox.fillStyle='#0A1F44';lines.forEach((l,i)=>{ox.font=(i?'500 13px':'800 15px')+' Avenir,sans-serif';ox.fillText(l,x+8,y+(i?34:17));});return {x,y,w,h};}
+function oTag(ox,x,y,lines,col){ox.font='800 15px Avenir,sans-serif';let w=0;lines.forEach((l,i)=>{ox.font=(i?'500 13px':'800 15px')+' Avenir,sans-serif';w=Math.max(w,ox.measureText(l).width);});w+=16;const h=lines.length>1?44:26;x=Math.max(0,Math.min(x,960-w));y=Math.max(0,y);ox.fillStyle=col;rrect(ox,x,y,w,h,9);ox.fill();ox.fillStyle='#15191E';lines.forEach((l,i)=>{ox.font=(i?'500 13px':'800 15px')+' Avenir,sans-serif';ox.fillText(l,x+8,y+(i?34:17));});return {x,y,w,h};}
 function lerpKF(K,t){const ks=Object.keys(K).map(Number).sort((a,b)=>a-b);if(t<=ks[0])return K[ks[0]];if(t>=ks[ks.length-1])return K[ks[ks.length-1]];for(let i=0;i<ks.length-1;i++){if(t>=ks[i]&&t<=ks[i+1]){const k=(t-ks[i])/(ks[i+1]-ks[i]);return K[ks[i]].map((v,j)=>v+(K[ks[i+1]][j]-v)*k);}}return K[ks[0]];}
 
 /* ===================== MODULE DATA ===================== */
@@ -43,13 +43,13 @@ MODULES.promember={kind:'camera',name:'ProMember AI',user:'Gym owner',
  greet:h=>`Good ${part(h)}. Here is your gym at ${String(h).padStart(2,'0')}:00.`,
  feeds:{big:{src:'media/_placeholder.mp4',label:'CAM-02 · FREE WEIGHTS'},smalls:[{src:'media/_placeholder.mp4',label:'CAM-01 · ENTRY',flag:'1 entry needs a look · two on one swipe',flagAct:{title:'Two people on one swipe · entry 07:58',name:'Entry 07:58',what:'Sent to front desk to check',ch:'Front desk',msg:'One swipe at 07:58 let in two people. Ask the front desk to check the entry clip, confirm the second person, and add a note to the member record.'}},{src:'media/_placeholder.mp4',label:'CAM-03 · CARDIO'}]},
  overlay:(ox,t)=>{
-  const w=obj(lerpKF(WB,t),'DIVYA R','Monthly · Paid','#FFB020');
-  const m=obj(lerpKF(MB,t),'SANJAY P','Quarterly · Due','#FF6B57');
+  const w=obj(lerpKF(WB,t),'DIVYA R','Monthly · Paid','#F8BB5D');
+  const m=obj(lerpKF(MB,t),'SANJAY P','Quarterly · Due','#E14B4B');
   const mid=(w.cx+m.cx)/2;if(w.r>mid-5)w.r=mid-5;if(m.l<mid+5)m.l=mid+5;
   [w,m].forEach(b=>oBox(ox,b.l,b.top,b.r,b.bot,b.col));
-  const wt=oTag(ox,w.l,Math.max(0,w.top-44),['DIVYA R','Monthly · Paid'],'#FFB020');
+  const wt=oTag(ox,w.l,Math.max(0,w.top-44),['DIVYA R','Monthly · Paid'],'#F8BB5D');
   let mx=m.l;if(mx<wt.x+wt.w&&wt.x<mx+140)mx=Math.min(m.r,960-140);
-  oTag(ox,mx,Math.max(0,m.top-44),['SANJAY P','Quarterly · Due'],'#FF6B57');
+  oTag(ox,mx,Math.max(0,m.top-44),['SANJAY P','Quarterly · Due'],'#E14B4B');
   function obj(b,n,s,c){return {l:b[0]-b[2],r:b[0]+b[2],top:b[1],bot:b[3],cx:b[0],col:c};}
  },
  pains:[
@@ -73,7 +73,7 @@ MODULES.promember={kind:'camera',name:'ProMember AI',user:'Gym owner',
   const kv=[['AGE',m.age],['BLOOD',m.bl],['CLASS',m.cls+'weight'],['PRACTICE',m.pr],['PLAN',m.pl],['LAST PAID',m.paid],['NEXT DUE',m.due],['FEES',m.fees]];
   const rnd=seeded(m.six+m.age);let cells='';for(let i=0;i<26;i++){cells+=`<span class="cell" style="background:${heatColor(Math.min(1,(m.week/8)*(0.5+rnd())))}"></span>`;}
   return `<div class="kv">${kv.map(k=>`<div class="k"><div class="cap">${k[0]}</div><b>${k[1]}</b></div>`).join('')}</div>`+
-   (m.fees==='DUE'?`<div class="block" style="background:#FFE4DE;border-color:var(--due)"><div style="font-weight:800">Fees due since ${m.due}. Carry the next action.</div><div class="draft"><div class="row">${actBtns(m)}</div></div></div>`:'')+
+   (m.fees==='DUE'?`<div class="block" style="background:#FBECEC;border-color:var(--danger)"><div style="font-weight:800">Fees due since ${m.due}. Carry the next action.</div><div class="draft"><div class="row">${actBtns(m)}</div></div></div>`:'')+
    `<div><div class="cap" style="margin-bottom:6px">ATTENDANCE · LAST 26 WEEKS</div><div class="heat"><div class="heatrow" style="flex-wrap:wrap;gap:3px">${cells}</div><div class="hx" style="padding-left:0"><span>26 weeks ago</span><span>this week</span></div></div></div>`+
    `<div class="mailv"><div class="mrow"><span>Hours today</span><b>${m.today.toFixed(1)} h</b></div><div class="mrow"><span>This week</span><b>${m.week.toFixed(1)} h</b></div><div class="mrow"><span>This month</span><b>${m.month} h</b></div><div class="mrow"><span>Last six months</span><b>${m.six} h</b></div></div>`;
  },
@@ -82,7 +82,7 @@ MODULES.promember={kind:'camera',name:'ProMember AI',user:'Gym owner',
  conclusion:'Weekday 7 to 8 AM and 6 to 7 PM run full. Saturdays after 10 AM sit empty.',
  reportTitle:'Daily owner note · sent automatically at close',
  report:()=>[['Members on the floor at close','14, peak 31'],['Inside with fees due','2 (Sanjay P, Meera S)'],['Renewals due this week','7'],['Entries needing a look','1 (two on one swipe, 07:58)'],['Busiest hour','07:00 to 08:00']],
- timeline:`<rect x="0" y="4" width="1290" height="24" fill="#FFF6EC" stroke="#E9D2B6"></rect><rect x="210" y="4" width="180" height="24" fill="#19B8C2"></rect><rect x="430" y="4" width="90" height="24" fill="#FFB020"></rect><rect x="820" y="4" width="160" height="24" fill="#19B8C2"></rect><rect x="1010" y="4" width="18" height="24" fill="#FF6B57"></rect>`
+ timeline:`<rect x="0" y="4" width="1290" height="24" fill="#F3F5F7" stroke="#E2E8EE"></rect><rect x="210" y="4" width="180" height="24" fill="#2EBDD6"></rect><rect x="430" y="4" width="90" height="24" fill="#F8BB5D"></rect><rect x="820" y="4" width="160" height="24" fill="#2EBDD6"></rect><rect x="1010" y="4" width="18" height="24" fill="#E14B4B"></rect>`
 };
 
 /* ---- ProInspect AI (line supervisor) ---- */
@@ -101,7 +101,7 @@ const INUN=[
 MODULES.proinspect={kind:'camera',name:'ProInspect AI',user:'Line supervisor',
  greet:h=>`Good ${part(h)}. Two units are held on line 2 at ${String(h).padStart(2,'0')}:00.`,
  feeds:{big:{src:'media/asm.mp4',label:'CAM-04 · STATION ST-4'},smalls:[{src:'media/asm.mp4',label:'CAM-05 · ST-2'},{src:'media/asm.mp4',label:'CAM-06 · ST-7'}]},
- overlay:(ox)=>{oBox(ox,330,120,636,505,'#19B8C2');oTag(ox,330,120-26,['MOTHER PART · UNIT #118'],'#19B8C2');oRing(ox,392,232,30,'#FF6B57');oTag(ox,362,172,['MISSING','Long bolt + washer · pos 4'],'#FF6B57');},
+ overlay:(ox)=>{oBox(ox,330,120,636,505,'#2EBDD6');oTag(ox,330,120-26,['MOTHER PART · UNIT #118'],'#2EBDD6');oRing(ox,392,232,30,'#E14B4B');oTag(ox,362,172,['MISSING','Long bolt + washer · pos 4'],'#E14B4B');},
  pains:[
   {cls:'p-coral',cap:'UNITS HELD NOW',n:()=>INUN.filter(u=>u.status==='HELD').length,t:'held at a station',d:()=>INUN.filter(u=>u.status==='HELD').map(u=>u.u).join(', '),f:u=>u.status==='HELD'},
   {cls:'p-amber',cap:'MOST MISSED PART',n:'Washer',nbig:0,t:'missed most this shift',d:'Position 4, station ST-4',f:u=>/[Ww]asher/.test(u.miss)},
@@ -124,7 +124,7 @@ MODULES.proinspect={kind:'camera',name:'ProInspect AI',user:'Line supervisor',
   const kv=[['UNIT',u.u],['WORK ORDER',u.wo],['STATION',u.st],['PARTS',u.present+' / '+u.total],['HELD SINCE',u.held||'·'],['STATUS',u.status],['CLOSED BY',u.by||'·'],['SHIFT','A']];
   const parts=['Stator','Locating bush x2','Harness clip','Long bolt x4','Washer x4'];
   return `<div class="kv">${kv.map(k=>`<div class="k"><div class="cap">${k[0]}</div><b>${k[1]}</b></div>`).join('')}</div>`+
-   (u.miss?`<div class="block" style="background:#FFE4DE;border-color:var(--due)"><div style="font-weight:800">Missing child part: ${u.miss}. Carry the next action.</div><div class="draft"><div class="row">${actBtns(u)}</div></div></div>`:'')+
+   (u.miss?`<div class="block" style="background:#FBECEC;border-color:var(--danger)"><div style="font-weight:800">Missing child part: ${u.miss}. Carry the next action.</div><div class="draft"><div class="row">${actBtns(u)}</div></div></div>`:'')+
    `<div><div class="cap" style="margin-bottom:6px">BILL OF MATERIALS</div><div class="mailv">${parts.map(p=>`<div class="mrow"><span>${p}</span><b>${(u.miss&&p.toLowerCase().includes(u.miss.toLowerCase().split(' ')[0]))?'MISSING':'present'}</b></div>`).join('')}</div></div>`;
  },
  insightTitle:'MISSES BY PART AND STATION · THIS WEEK',
@@ -132,7 +132,7 @@ MODULES.proinspect={kind:'camera',name:'ProInspect AI',user:'Line supervisor',
  conclusion:'Washers and long bolts at ST-4 account for most holds. Fix the ST-4 feeder on shift A.',
  reportTitle:'Shift summary · line 2',
  report:()=>[['Units checked','412'],['Held for a missing part','7'],['Reworked and released','6'],['Rework still open','1'],['Most missed part','Washer, position 4'],['Repeat station','ST-4']],
- timeline:`<rect x="0" y="4" width="1290" height="24" fill="#FFF6EC" stroke="#E9D2B6"></rect><rect x="300" y="4" width="18" height="24" fill="#FF6B57"></rect><rect x="470" y="4" width="18" height="24" fill="#FF6B57"></rect><rect x="520" y="4" width="18" height="24" fill="#FFB020"></rect><rect x="900" y="4" width="18" height="24" fill="#FF6B57"></rect>`
+ timeline:`<rect x="0" y="4" width="1290" height="24" fill="#F3F5F7" stroke="#E2E8EE"></rect><rect x="300" y="4" width="18" height="24" fill="#E14B4B"></rect><rect x="470" y="4" width="18" height="24" fill="#E14B4B"></rect><rect x="520" y="4" width="18" height="24" fill="#F8BB5D"></rect><rect x="900" y="4" width="18" height="24" fill="#E14B4B"></rect>`
 };
 
 /* ---- ProWMS AI (stores manager) ---- */
@@ -150,7 +150,7 @@ const WTASK=[
 MODULES.prowms={kind:'camera',name:'ProWMS AI',user:'Stores manager',
  greet:h=>`Good ${part(h)}. Three pallets are held in stores at ${String(h).padStart(2,'0')}:00.`,
  feeds:{big:{src:'media/wh.mp4',label:'CAM-12 · AISLE A'},smalls:[{src:'media/wh.mp4',label:'CAM-13 · AISLE B'},{src:'media/wh.mp4',label:'CAM-14 · DISPATCH'}]},
- overlay:(ox)=>{oBox(ox,540,120,672,512,'#19B8C2');oTag(ox,540,120-26,['PICKER · BAY A-03'],'#19B8C2');oRing(ox,648,300,32,'#FF6B57');oTag(ox,560,236,['PICK MISMATCH','Task PK-2291 · 5 of 4'],'#FF6B57');},
+ overlay:(ox)=>{oBox(ox,540,120,672,512,'#2EBDD6');oTag(ox,540,120-26,['PICKER · BAY A-03'],'#2EBDD6');oRing(ox,648,300,32,'#E14B4B');oTag(ox,560,236,['PICK MISMATCH','Task PK-2291 · 5 of 4'],'#E14B4B');},
  pains:[
   {cls:'p-coral',cap:'PICKS NOT MATCHING TASK',n:()=>WTASK.filter(w=>w.cnt!==w.exp).length,t:'differ from the task',d:()=>WTASK.filter(w=>w.cnt!==w.exp).map(w=>w.task).join(', '),f:w=>w.cnt!==w.exp},
   {cls:'p-amber',cap:'PALLETS HELD',n:()=>WTASK.filter(w=>w.status==='HELD').length,t:'held at staging',d:'Dispatch blocked until cleared',f:w=>w.status==='HELD'},
@@ -172,14 +172,14 @@ MODULES.prowms={kind:'camera',name:'ProWMS AI',user:'Stores manager',
  record:w=>{
   const kv=[['TASK',w.task],['BAY',w.bay],['EXPECTED',w.exp],['COUNTED',w.cnt],['STATUS',w.status],['PICKER',w.picker],['HELD SINCE',w.held||'·'],['AISLE',w.bay[0]]];
   return `<div class="kv">${kv.map(k=>`<div class="k"><div class="cap">${k[0]}</div><b>${k[1]}</b></div>`).join('')}</div>`+
-   (w.status==='HELD'?`<div class="block" style="background:#FFE4DE;border-color:var(--due)"><div style="font-weight:800">Count differs from the task. Carry the next action.</div><div class="draft"><div class="row">${actBtns(w)}</div></div></div>`:'');
+   (w.status==='HELD'?`<div class="block" style="background:#FBECEC;border-color:var(--danger)"><div style="font-weight:800">Count differs from the task. Carry the next action.</div><div class="draft"><div class="row">${actBtns(w)}</div></div></div>`:'');
  },
  insightTitle:'BAY OCCUPANCY · AISLE A',
  insight:()=>{const rnd=seeded(21);const bays=['A-01','A-02','A-03','A-04','A-05','A-06','A-07','A-08'];let h='';bays.forEach(b=>{let v=0.3+rnd()*0.4;if(b==='A-03'||b==='A-07')v=0.95;h+=`<div class="heatrow"><span class="hl" style="width:54px">${b}</span><span class="cell" style="flex:1;height:20px;background:${heatColor(v)}"></span><span style="width:46px;text-align:right;font-size:12px" class="num">${Math.round(v*100)}%</span></div>`;});return h;},
  conclusion:'Bays A-03 and A-07 are over 90 percent. Rebalance before the next inbound.',
  reportTitle:'Shift summary · stores',
  report:()=>[['Picks checked','138'],['Exceptions raised','7'],['Closed within the shift','6'],['Pallets held now','3'],['Most frequent','Quantity mismatch'],['Bays over capacity','A-03, A-07']],
- timeline:`<rect x="0" y="4" width="1290" height="24" fill="#FFF6EC" stroke="#E9D2B6"></rect><rect x="520" y="4" width="18" height="24" fill="#FFB020"></rect><rect x="560" y="4" width="18" height="24" fill="#FF6B57"></rect><rect x="760" y="4" width="18" height="24" fill="#FF6B57"></rect><rect x="900" y="4" width="18" height="24" fill="#FF6B57"></rect>`
+ timeline:`<rect x="0" y="4" width="1290" height="24" fill="#F3F5F7" stroke="#E2E8EE"></rect><rect x="520" y="4" width="18" height="24" fill="#F8BB5D"></rect><rect x="560" y="4" width="18" height="24" fill="#E14B4B"></rect><rect x="760" y="4" width="18" height="24" fill="#E14B4B"></rect><rect x="900" y="4" width="18" height="24" fill="#E14B4B"></rect>`
 };
 
 /* ---- ProShield AI (loss prevention) ---- */
@@ -196,7 +196,7 @@ const SCASE=[
 MODULES.proshield={kind:'camera',name:'ProShield AI',user:'Loss prevention',
  greet:h=>`Good ${part(h)}. Two cases are waiting for review at ${String(h).padStart(2,'0')}:00.`,
  feeds:{big:{src:'media/_placeholder.mp4',label:'CAM-03 · SELF-CHECKOUT LANE 3'},smalls:[{src:'media/_placeholder.mp4',label:'CAM-07 · LANE 1'},{src:'media/_placeholder.mp4',label:'CAM-09 · EXIT'}]},
- overlay:(ox)=>{oCover(ox,394,48,650,236);oRing(ox,470,300,30,'#FF6B57');oTag(ox,440,236,['NOT SCANNED','Case C-1043 · for review'],'#FF6B57');oBox(ox,70,70,360,520,'#19B8C2');oTag(ox,70,44,['PERSON · NEUTRAL'],'#19B8C2');},
+ overlay:(ox)=>{oCover(ox,394,48,650,236);oRing(ox,470,300,30,'#E14B4B');oTag(ox,440,236,['NOT SCANNED','Case C-1043 · for review'],'#E14B4B');oBox(ox,70,70,360,520,'#2EBDD6');oTag(ox,70,44,['PERSON · NEUTRAL'],'#2EBDD6');},
  pains:[
   {cls:'p-coral',cap:'ITEMS NOT SCANNED',n:()=>SCASE.length,t:'flags today',d:'All sent for a staff check',f:()=>true},
   {cls:'p-amber',cap:'CASES WAITING REVIEW',n:()=>SCASE.filter(c=>c.status==='REVIEW').length,t:'need a human to check',d:'Lane 3, this hour',f:c=>c.status==='REVIEW'},
@@ -226,7 +226,7 @@ MODULES.proshield={kind:'camera',name:'ProShield AI',user:'Loss prevention',
  conclusion:'Lane 3 draws the most cases late morning. Station a staff member there at the peak.',
  reportTitle:'Shift summary · loss prevention',
  report:()=>[['Baskets checked','214'],['Items flagged for review','8'],['Cleared after a staff check','6'],['Waiting for review','2'],['Confirmed losses','0 (value set with store)'],['Till with most cases','Lane 3']],
- timeline:`<rect x="0" y="4" width="1290" height="24" fill="#FFF6EC" stroke="#E9D2B6"></rect><rect x="420" y="4" width="18" height="24" fill="#FFB020"></rect><rect x="650" y="4" width="18" height="24" fill="#FF6B57"></rect><rect x="700" y="4" width="18" height="24" fill="#FF6B57"></rect>`
+ timeline:`<rect x="0" y="4" width="1290" height="24" fill="#F3F5F7" stroke="#E2E8EE"></rect><rect x="420" y="4" width="18" height="24" fill="#F8BB5D"></rect><rect x="650" y="4" width="18" height="24" fill="#E14B4B"></rect><rect x="700" y="4" width="18" height="24" fill="#E14B4B"></rect>`
 };
 
 /* ---- ProSafe AI (safety officer) ---- */
@@ -240,7 +240,7 @@ const SEV=[
 MODULES.prosafe={kind:'camera',name:'ProSafe AI',user:'Safety officer',
  greet:h=>`One alarm is active in zone D4 at ${String(h).padStart(2,'0')}:00. Evacuation is under way.`,
  feeds:{big:{src:'media/_placeholder.mp4',label:'CAM-21 · ZONE D4 DRY STORE'},smalls:[{src:'media/_placeholder.mp4',label:'CAM-22 · D4 NORTH'},{src:'media/_placeholder.mp4',label:'CAM-23 · D4 EXIT'}]},
- overlay:(ox,t)=>{const z=lerpKF(ZF,t);oBox(ox,z[0],z[1],z[2],z[3],'#FF6B57',true);const f=lerpKF(FF,t);oRing(ox,f[0],f[1],44,'#FF6B57');oTag(ox,f[0]-44,Math.max(0,f[1]-70),['FLAME · ZONE D4'],'#FF6B57');},
+ overlay:(ox,t)=>{const z=lerpKF(ZF,t);oBox(ox,z[0],z[1],z[2],z[3],'#E14B4B',true);const f=lerpKF(FF,t);oRing(ox,f[0],f[1],44,'#E14B4B');oTag(ox,f[0]-44,Math.max(0,f[1]-70),['FLAME · ZONE D4'],'#E14B4B');},
  pains:[
   {cls:'p-coral',cap:'ACTIVE ALARM',n:()=>SEV.filter(e=>e.status==='ACTIVE').length,t:'zone in alarm now',d:'D4 dry store, flame confirmed',f:e=>e.status==='ACTIVE'},
   {cls:'p-amber',cap:'TIME TO DETECT',n:'4 s',nbig:0,t:'smoke to alarm',d:'Camera saw smoke first',f:e=>e.status==='ACTIVE'},
@@ -263,15 +263,15 @@ MODULES.prosafe={kind:'camera',name:'ProSafe AI',user:'Safety officer',
   const kv=[['EVENT',e.e],['ZONE',e.zone],['FIRST SMOKE',e.smoke],['FIRST FLAME',e.flame],['PEOPLE',e.people],['NOTIFIED',e.notified],['ACK',e.ack],['ALL CLEAR',e.clear]];
   const tl=[['Smoke detected',e.smoke],['Flame confirmed',e.flame],['Siren, sprinkler, doors','auto'],['Responders notified',e.notified],['Warden acknowledged',e.ack],['All clear',e.clear]];
   return `<div class="kv">${kv.map(k=>`<div class="k"><div class="cap">${k[0]}</div><b>${k[1]}</b></div>`).join('')}</div>`+
-   (e.status==='ACTIVE'?`<div class="block" style="background:#FFE4DE;border-color:var(--due)"><div style="font-weight:800">Alarm active. Carry the next action.</div><div class="draft"><div class="row">${actBtns(e)}</div></div></div>`:'')+
+   (e.status==='ACTIVE'?`<div class="block" style="background:#FBECEC;border-color:var(--danger)"><div style="font-weight:800">Alarm active. Carry the next action.</div><div class="draft"><div class="row">${actBtns(e)}</div></div></div>`:'')+
    `<div><div class="cap" style="margin-bottom:6px">DETECTION TIMELINE</div><div class="mailv">${tl.map(r=>`<div class="mrow"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div></div>`;
  },
  insightTitle:'SITE ZONE MAP · ALARM ZONE LIT',
- insight:()=>{const zones=[['A1','Press'],['B2','Paint'],['C3','Stores'],['D4','Dry store'],['E5','Utility'],['F6','Office']];let h='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">';zones.forEach(z=>{const act=z[0]==='D4';h+=`<div style="padding:14px 10px;background:${act?'#C81E4A':'#FFF1DE'};color:${act?'#fff':'var(--navy)'};border:1px solid var(--line)"><div style="font-size:18px;font-weight:800">${z[0]}</div><div style="font-size:12px">${z[1]}</div>${act?'<div style="font-size:12px;font-weight:800;margin-top:4px">ALARM</div>':''}</div>`;});h+='</div>';return h;},
+ insight:()=>{const zones=[['A1','Press'],['B2','Paint'],['C3','Stores'],['D4','Dry store'],['E5','Utility'],['F6','Office']];let h='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">';zones.forEach(z=>{const act=z[0]==='D4';h+=`<div style="padding:14px 10px;background:${act?'#E14B4B':'#EEF3F6'};color:${act?'#fff':'var(--ink)'};border:1px solid var(--line)"><div style="font-size:18px;font-weight:800">${z[0]}</div><div style="font-size:12px">${z[1]}</div>${act?'<div style="font-size:12px;font-weight:800;margin-top:4px">ALARM</div>':''}</div>`;});h+='</div>';return h;},
  conclusion:'Zone D4 is in alarm. Smoke seen at 11:02:14, flame at 11:02:41, time to detect 4 seconds.',
  reportTitle:'Day summary · safety',
  report:()=>[['Events today','5'],['Active alarms','1 (D4 dry store)'],['Drills','1'],['Average time to detect','4 s'],['People evacuated from D4','3 of 3'],['Injuries','0']],
- timeline:`<rect x="0" y="4" width="1290" height="24" fill="#FFF6EC" stroke="#E9D2B6"></rect><rect x="160" y="4" width="14" height="24" fill="#FFB020"></rect><rect x="300" y="4" width="14" height="24" fill="#FFB020"></rect><rect x="430" y="4" width="14" height="24" fill="#FFB020"></rect><rect x="760" y="4" width="22" height="24" fill="#C81E4A"></rect>`
+ timeline:`<rect x="0" y="4" width="1290" height="24" fill="#F3F5F7" stroke="#E2E8EE"></rect><rect x="160" y="4" width="14" height="24" fill="#F8BB5D"></rect><rect x="300" y="4" width="14" height="24" fill="#F8BB5D"></rect><rect x="430" y="4" width="14" height="24" fill="#F8BB5D"></rect><rect x="760" y="4" width="22" height="24" fill="#E14B4B"></rect>`
 };
 const ZF={0:[250,118,492,222],15:[248,130,468,222],30:[238,140,442,224],45:[225,140,470,226],60:[198,158,436,250]};
 const FF={0:[432,92],15:[360,92],30:[286,96],45:[282,112],60:[246,122]};
@@ -294,7 +294,7 @@ const CLIENTS=[
  {name:'MIOT International',file:'miot.png'},{name:'MGM Healthcare',file:'mgm.svg'},{name:'HMI Medical',file:'hmi.svg'},{name:"Jack's of Fiji",file:'jacksfiji.png'},{name:'Al-Gihaz',file:'algihaz.svg'},{name:'K-Indev Logistics',file:'kindev.png'},{name:'Webasto',file:'webasto.png',dark:1},{name:'Hermes Capital Advisors',file:'hermes.png',dark:1},
  {name:'Tiger Analytics',file:''},{name:'10Decoders',file:'10decoders.svg'},{name:'Be Square Technologies',file:'besquare.jpg'},{name:'Business Integra',file:'businessintegra.png'},{name:'Droisys',file:'droisys.png'},{name:'Dhali',file:'dhali.png'},{name:'Infologia',file:'infologia.png'},{name:'Indrones',file:'indrones.webp'},{name:'MetaYB',file:'metayb.svg'},{name:'Ladera Technology',file:'ladera.png'},{name:'LeadYaan',file:'leadyaan.svg'},{name:'Outforce',file:'outforce.svg'},{name:'ViAct',file:'viact.webp'},{name:'Superscript',file:'superscript.svg'},{name:'UltraFly Solutions',file:'ultrafly.png'},{name:'Wildnet Edge',file:'wildnetedge.png'},{name:'Zcodia Technologies',file:'zcodia.svg'},{name:'Ajax Engineering',file:'ajaxengineering.svg'},{name:'SEWA',file:'sewa.png'},{name:'GeM',file:'gem.png'}
 ].filter(c=>c.file&&!c.skip);
-function clientsStrip(){if(!CLIENTS.length)return '';return `<div class="block" style="padding:12px 14px"><div class="cap" style="margin-bottom:10px">TRUSTED BY</div><div style="display:flex;gap:20px 24px;align-items:center;flex-wrap:wrap">${CLIENTS.map(c=>c.dark?`<span style="background:var(--navy);padding:7px 12px;display:inline-flex;align-items:center"><img src="logos/${esc(c.file)}" alt="${esc(c.name)}" style="height:22px;display:block" loading="lazy"></span>`:`<img src="logos/${esc(c.file)}" alt="${esc(c.name)}" title="${esc(c.name)}" style="height:26px;display:block" loading="lazy">`).join('')}</div></div>`;}
+function clientsStrip(){if(!CLIENTS.length)return '';return `<div class="block" style="padding:12px 14px"><div class="cap" style="margin-bottom:10px">TRUSTED BY</div><div style="display:flex;gap:20px 24px;align-items:center;flex-wrap:wrap">${CLIENTS.map(c=>c.dark?`<span style="background:var(--ink);padding:7px 12px;display:inline-flex;align-items:center"><img src="logos/${esc(c.file)}" alt="${esc(c.name)}" style="height:22px;display:block" loading="lazy"></span>`:`<img src="logos/${esc(c.file)}" alt="${esc(c.name)}" title="${esc(c.name)}" style="height:26px;display:block" loading="lazy">`).join('')}</div></div>`;}
 const LOG=[];
 let cur='promember',painSel=null,filterFn=null,regFilter='all',chipSel='all',sub='live',activeLabel=null;
 let rafId=null;
@@ -341,7 +341,7 @@ function renderLive(){
   <div class="rail"><div class="rh"><div class="cap">${C.railTitle}</div></div><div id="rail"></div></div>
  </div>
  <div class="tl"><div class="cap">TODAY ON ONE LINE · DRAG TO REPLAY ANY MOMENT ON THE CAMERAS ABOVE</div>
-  <svg id="tl" viewBox="0 0 1290 50" role="img" aria-label="Timeline of the day">${C.timeline}<rect id="tlhead" x="478" y="0" width="3" height="32" fill="#0A1F44"></rect><text x="6" y="46" font-size="12" fill="#4B5670">05:00</text><text x="320" y="46" font-size="12" fill="#4B5670">09:00</text><text x="636" y="46" font-size="12" fill="#4B5670">13:00</text><text x="952" y="46" font-size="12" fill="#4B5670">17:00</text><text x="1240" y="46" font-size="12" fill="#4B5670">21:00</text></svg></div>
+  <svg id="tl" viewBox="0 0 1290 50" role="img" aria-label="Timeline of the day">${C.timeline}<rect id="tlhead" x="478" y="0" width="3" height="32" fill="#15191E"></rect><text x="6" y="46" font-size="12" fill="#4B5670">05:00</text><text x="320" y="46" font-size="12" fill="#4B5670">09:00</text><text x="636" y="46" font-size="12" fill="#4B5670">13:00</text><text x="952" y="46" font-size="12" fill="#4B5670">17:00</text><text x="1240" y="46" font-size="12" fill="#4B5670">21:00</text></svg></div>
  <div class="lower">
   <div class="reg"><div class="reghead"><div class="cap">${C.user.toUpperCase()}'S REGISTER · TAP A ROW FOR THE RECORD</div><div class="filters" id="filters"></div></div><div class="tablewrap"><table id="regtable"></table></div></div>
   <div class="insight"><div class="cap">${C.insightTitle}</div><div class="heat" id="heat">${C.insight()}</div><div class="legend"><span>Low</span><span style="display:flex;gap:2px">${HEAT.map(c=>`<span class="cell" style="background:${c}"></span>`).join('')}</span><span>High</span></div><div class="concl">${C.conclusion}</div></div>

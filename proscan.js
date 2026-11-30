@@ -34,12 +34,12 @@ function renderSam3Body(){
  const body=$('sam3body');if(!body)return;
  if(!SEG.frame){body.innerHTML='<div style="color:var(--sub);font-size:13.5px">No keyframe available. Upload a video first.</div>';return;}
  if(!rfKey()){
-  body.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><input id="sam3key" type="password" placeholder="Roboflow API key" autocomplete="off" style="flex:1;min-width:220px;font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--navy)"><button class="btn pri" id="sam3save">Save key</button></div>
+  body.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><input id="sam3key" type="password" placeholder="Roboflow API key" autocomplete="off" style="flex:1;min-width:220px;font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)"><button class="btn pri" id="sam3save">Save key</button></div>
    <div style="font-size:12.5px;color:var(--sub);margin-top:6px">Add your Roboflow API key to enable SAM 3. Get a free key at roboflow.com &mdash; stored only in this browser, never sent anywhere but Roboflow's API, never committed to the repo. Roboflow bills API usage beyond its free tier; check your own Roboflow dashboard for usage.</div>`;
   $('sam3save').onclick=()=>{const k=$('sam3key').value.trim();if(!k)return;try{localStorage.setItem(RF_KEY,k);}catch(e){}renderSam3Body();};
   return;
  }
- body.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><input id="sam3prompt" value="${esc(SEG.top)}" placeholder="What to segment, e.g. person / pallet / bolt" style="flex:1;min-width:200px;font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--navy)"><button class="btn pri" id="sam3run">Segment keyframe</button><button class="btn" id="sam3forget">Change key</button><span id="sam3badge" class="badge b-ok" style="display:none">SAM 3 &middot; Roboflow API</span></div>
+ body.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><input id="sam3prompt" value="${esc(SEG.top)}" placeholder="What to segment, e.g. person / pallet / bolt" style="flex:1;min-width:200px;font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)"><button class="btn pri" id="sam3run">Segment keyframe</button><button class="btn" id="sam3forget">Change key</button><span id="sam3badge" class="badge b-ok" style="display:none">SAM 3 &middot; Roboflow API</span></div>
   <div style="position:relative;max-width:640px;margin-top:10px;border-radius:14px;overflow:hidden"><canvas id="sam3canvas" style="width:100%;display:block"></canvas><canvas id="sam3ov" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>
   <div id="sam3status" style="font-size:13px;color:var(--sub);margin-top:6px"></div>
   <div style="font-size:12px;color:var(--sub)">Roboflow bills API usage beyond its free tier &mdash; check your own Roboflow dashboard for usage.</div>`;
@@ -48,7 +48,7 @@ function renderSam3Body(){
  $('sam3run').onclick=()=>runSam3();
  $('sam3forget').onclick=()=>{try{localStorage.removeItem(RF_KEY);}catch(e){}renderSam3Body();};
 }
-function samStatus(s,bad){const el=$('sam3status');if(el)el.innerHTML=bad?`<span style="color:var(--due);font-weight:800">${esc(s)}</span>`:esc(s);}
+function samStatus(s,bad){const el=$('sam3status');if(el)el.innerHTML=bad?`<span style="color:var(--danger);font-weight:800">${esc(s)}</span>`:esc(s);}
 async function runSam3(){
  const key=rfKey();if(!key){renderSam3Body();return;}
  if(!SEG.frame){samStatus('No keyframe to segment.',1);return;}
@@ -105,7 +105,7 @@ window.renderProScan=function(){
 };
 function status(s){const el=$('psstatus');if(el)el.innerHTML=s;}
 function result(h){const el=$('psresult');if(el)el.innerHTML=h;}
-function err(m){status(`<span style="color:var(--due);font-weight:800">${esc(m)}</span>`);}
+function err(m){status(`<span style="color:var(--danger);font-weight:800">${esc(m)}</span>`);}
 function tiles(arr){return `<div class="kv" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${arr.map(k=>`<div class="k"><div class="cap">${esc(k[0])}</div><b>${k[1]}</b></div>`).join('')}</div>`;}
 
 function route(file){
@@ -156,7 +156,7 @@ function renderVideoReport(file,dur,vw,vh,n,interval,frameAppear,peak,timeline,a
  const rows=top.map(c=>`<tr><td>${esc(c)}</td><td class="n">${peak[c]}</td><td class="n">${Math.round(frameAppear[c]/n*100)}%</td></tr>`).join('');
  // timeline strip: for the top class, when present
  const lanes=top.slice(0,5).map(c=>{
-  const cells=timeline.map(f=>`<span style="flex:1;height:14px;border-radius:2px;background:${f.classes.includes(c)?'var(--teal)':'var(--line)'}"></span>`).join('');
+  const cells=timeline.map(f=>`<span style="flex:1;height:14px;border-radius:2px;background:${f.classes.includes(c)?'var(--info)':'var(--line)'}"></span>`).join('');
   return `<div style="display:flex;align-items:center;gap:6px;margin:3px 0"><span style="width:90px;flex:none;font-size:12px;color:var(--sub)">${esc(c)}</span><span style="flex:1;display:flex;gap:1px">${cells}</span></div>`;
  }).join('');
  result(`
@@ -260,7 +260,7 @@ function renderDocReport(file,heads,words,tables,paras,terms){
  ${tiles([['File',esc(file.name.slice(0,22))],['Words',words],['Headings',heads.length],['Paragraphs',paras],['Tables',tables],['Read time','~'+Math.max(1,Math.round(words/200))+' min']])}
  <div class="lower">
   <div class="reg"><div class="cap">STRUCTURE &middot; HEADINGS</div><div class="tablewrap"><table><thead><tr><th>LEVEL</th><th>HEADING</th></tr></thead><tbody>${hrows||'<tr><td colspan="2" style="color:var(--sub);padding:14px 7px">No headings found (flat document).</td></tr>'}</tbody></table></div></div>
-  <div class="insight"><div class="cap">KEY TERMS</div><div class="block" style="display:flex;flex-wrap:wrap;gap:6px">${terms.length?terms.map(t=>`<span class="badge" style="border-color:var(--line);color:var(--navy)">${esc(t)}</span>`).join(''):'<span style="color:var(--sub)">Not enough text to extract terms.</span>'}</div>
+  <div class="insight"><div class="cap">KEY TERMS</div><div class="block" style="display:flex;flex-wrap:wrap;gap:6px">${terms.length?terms.map(t=>`<span class="badge" style="border-color:var(--line);color:var(--ink)">${esc(t)}</span>`).join(''):'<span style="color:var(--sub)">Not enough text to extract terms.</span>'}</div>
    <div class="block"><div class="cap">HOW THIS WAS READ</div><div style="font-size:13.5px;color:var(--sub)">Parsed in your browser with mammoth.js. No object detection is run on a document; this is a structural and content summary.</div></div></div>
  </div>`);
 }

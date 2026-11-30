@@ -1,21 +1,24 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    SPC Dashboard · Prowesstics ProSPC AI
-   Sunrise Ops theme (light), to match the Prowesstics portal
+   Charcoal/graphite brand theme (dark), to match the Prowesstics portal
    ═══════════════════════════════════════════════════════════════════════════ */
 
 :root {
-  --bg:        #FFF6EC;
-  --surface:   #FFFFFF;
-  --card:      #FFFFFF;
-  --border:    #E9D2B6;
-  --accent:    #0A1F44;
-  --accent2:   #19B8C2;
-  --green:     #1E7448;
-  --yellow:    #B4820A;
-  --red:       #B4232D;
-  --text:      #0A1F44;
-  --sub:       #4B5670;
-  --dim:       #6B7890;
+  --bg:        #121619;
+  --surface:   #1A1F24;
+  --card:      #1A1F24;
+  --raised:    #222930;
+  --border:    #2C333B;
+  --accent:    #2EBDD6;
+  --accent2:   #F8BB5D;
+  --info:      #1C96AC;
+  --green:     #2FAE6B;
+  --yellow:    #F0B429;
+  --red:       #E14B4B;
+  --text:      #EAEEF2;
+  --sub:       #9AA4AE;
+  --dim:       #6B7682;
+  --ink:       #15191E;
 }
 
 /* ── RESET & BASE ─────────────────────────────────────────────────────────── */
@@ -130,7 +133,7 @@ body {
   position: relative;
 }
 .icon-btn:hover {
-  background: rgba(0,120,212,0.2);
+  background: rgba(46,189,214,0.2);
   border-color: var(--accent);
 }
 
@@ -155,8 +158,8 @@ body {
   padding: 0 3px;
 }
 
-.export-btn { background: rgba(0,120,212,0.15); border-color: rgba(0,120,212,0.4); }
-.export-btn:hover { background: rgba(0,120,212,0.3); }
+.export-btn { background: rgba(46,189,214,0.15); border-color: rgba(46,189,214,0.4); }
+.export-btn:hover { background: rgba(46,189,214,0.3); }
 
 /* ── ALERT OVERLAY ────────────────────────────────────────────────────────── */
 .alert-overlay {
@@ -226,8 +229,8 @@ body {
 }
 .alert-count-label { font-size: 11px; color: var(--sub); }
 .btn-sm {
-  background: rgba(0,120,212,0.2);
-  border: 1px solid rgba(0,120,212,0.4);
+  background: rgba(46,189,214,0.2);
+  border: 1px solid rgba(46,189,214,0.4);
   color: var(--accent2);
   border-radius: 6px;
   padding: 5px 12px;
@@ -236,7 +239,7 @@ body {
   cursor: pointer;
   transition: background 0.2s;
 }
-.btn-sm:hover { background: rgba(0,120,212,0.35); }
+.btn-sm:hover { background: rgba(46,189,214,0.35); }
 
 .alert-list {
   flex: 1;
@@ -384,7 +387,7 @@ body {
   white-space: nowrap;
 }
 .tab-btn:hover { background: rgba(255,255,255,0.06); color: var(--text); }
-.tab-btn.active { background: rgba(0,120,212,0.2); color: #fff; border: 1px solid rgba(0,120,212,0.4); }
+.tab-btn.active { background: rgba(46,189,214,0.2); color: #fff; border: 1px solid rgba(46,189,214,0.4); }
 
 .tab-dot {
   width: 9px;
@@ -426,7 +429,7 @@ body {
 }
 .all-machines-table td {
   padding: 11px 14px;
-  border-bottom: 1px solid rgba(30,48,80,0.5);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
   color: var(--text);
   font-size: 12px;
 }
@@ -545,7 +548,7 @@ body {
 .badge-green  { background: rgba(34,197,94,0.15);  color: var(--green);  border: 1px solid rgba(34,197,94,0.3); }
 .badge-yellow { background: rgba(234,179,8,0.15);  color: var(--yellow); border: 1px solid rgba(234,179,8,0.3); }
 .badge-red    { background: rgba(239,68,68,0.15);  color: var(--red);    border: 1px solid rgba(239,68,68,0.3); }
-.badge-blue   { background: rgba(0,120,212,0.15);  color: var(--accent); border: 1px solid rgba(0,120,212,0.3); }
+.badge-blue   { background: rgba(46,189,214,0.15);  color: var(--accent); border: 1px solid rgba(46,189,214,0.3); }
 
 .meta-item { display: flex; flex-direction: column; }
 .meta-item .m-val { font-size: 12px; font-weight: 600; color: #fff; white-space: nowrap; }
@@ -572,7 +575,7 @@ body {
   transition: background 0.2s, color 0.2s;
 }
 .shift-tab:hover { background: rgba(255,255,255,0.06); color: var(--text); }
-.shift-tab.active { background: var(--accent); color: #fff; }
+.shift-tab.active { background: var(--accent); color: var(--ink); }
 
 /* ── DATE INPUT ───────────────────────────────────────────────────────────── */
 .date-input {
@@ -765,14 +768,14 @@ body {
 
   .header {
     position: static;
-    border-bottom: 2px solid #0078d4;
+    border-bottom: 2px solid #1C96AC;
     background: #fff !important;
     padding: 12px 20px;
     page-break-after: avoid;
   }
   .brand-text h1 { color: #111 !important; font-size: 16px; }
   .brand-text p  { color: #555 !important; }
-  .header-title h2 { color: #0078d4 !important; }
+  .header-title h2 { color: #1C96AC !important; }
   .header-title p  { color: #555 !important; }
 
   .page {
@@ -818,7 +821,7 @@ body {
   .oee-label  { color: #555 !important; }
   .oee-value  { color: #111 !important; }
   .oee-total  { background: #f9f9f9 !important; border: 1px solid #ddd !important; }
-  .oee-total .ot-val { color: #0078d4 !important; }
+  .oee-total .ot-val { color: #1C96AC !important; }
   .oee-total .ot-lbl { color: #555 !important; }
 
   .charts-row, .xbar-row { page-break-inside: avoid; }
@@ -853,13 +856,21 @@ body {
   .badge-red    { background: #fee2e2 !important; color: #b91c1c !important; border: 1px solid #fca5a5 !important; }
 }
 
-/* ===== Part A · glass / glossy restyle to match the Prowesstics portal (surface only) ===== */
+/* ===== Part A · glass / glossy restyle to match the Prowesstics portal (dark, surface only) ===== */
 .card, .mini-card, .status-kpi, .alert-item, .alert-drawer, .spc-item, .toast { border-radius: 16px; }
 .card, .mini-card {
-  background: rgba(255,255,255,.76);
-  -webkit-backdrop-filter: blur(16px) saturate(1.1); backdrop-filter: blur(16px) saturate(1.1);
-  border: 1px solid rgba(255,255,255,.72);
-  box-shadow: 0 1px 0 rgba(255,255,255,.75) inset, 0 10px 26px rgba(10,31,68,.10), 0 2px 6px rgba(10,31,68,.05);
+  background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)), rgba(26,31,36,.72);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2);
+  border: 1px solid rgba(255,255,255,.08);
+  box-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 10px 26px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.25);
 }
 .tab-btn, .shift-tab, .btn-sm, .badge-green, .badge-yellow, .badge-red { border-radius: 999px; }
 .icon-btn, .export-btn, .date-input, .alert-ack-btn { border-radius: 11px; }
+
+/* subtle glossy inner highlight on interactive chips/buttons/tabs */
+.icon-btn, .export-btn, .btn-sm, .tab-btn, .shift-tab, .alert-ack-btn {
+  box-shadow: 0 1px 0 rgba(255,255,255,.08) inset, 0 1px 2px rgba(0,0,0,.25);
+}
+.tab-btn.active, .shift-tab.active {
+  box-shadow: 0 1px 0 rgba(255,255,255,.14) inset, 0 1px 2px rgba(0,0,0,.3);
+}

@@ -58,7 +58,7 @@ async function detect(src,w0,h0,conf){
  return {fused,counts:count(fused),backend};
 }
 function count(boxes){const c={};boxes.forEach(b=>{if(b.agree===2||b.score>0.35){c[COCO[b.cls]]=(c[COCO[b.cls]]||0)+1;}});return c;}
-const PAL=['#C2410C','#19B8C2','#1E7448','#B4232D','#8A5A00','#0A1F44'];
+const PAL=['#2EBDD6','#F8BB5D','#1C96AC','#2FAE6B','#E14B4B','#15191E'];
 function draw(ox,boxes,sx,sy){ox.lineWidth=3;ox.font='800 13px Avenir,sans-serif';boxes.forEach(b=>{
  const x=b.x0*sx,y=b.y0*sy,w=(b.x1-b.x0)*sx,h=(b.y1-b.y0)*sy;const two=b.agree===2;const col=PAL[b.cls%PAL.length];
  ox.strokeStyle=col;ox.lineWidth=two?3:1.5;ox.setLineDash(two?[]:[5,4]);ox.strokeRect(x,y,w,h);ox.setLineDash([]);
@@ -106,7 +106,7 @@ window.renderLiveDemo=function(host){
  host.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const s=b.dataset.s;if(/\.mp4$/.test(s))showVid(s);else showImg(s);});
  host.querySelector('#ldfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);if(/video/.test(f.type))showVid(u);else showImg(u);};
  function renderCounts(counts,backend){const ent=Object.entries(counts).sort((a,b)=>b[1]-a[1]);countsT.innerHTML=ent.length?`<thead><tr><th>CLASS</th><th>COUNT</th></tr></thead><tbody>${ent.map(e=>`<tr><td>${e[0]}</td><td class="n" style="font-weight:800">${e[1]}</td></tr>`).join('')}</tbody>`:`<tbody><tr><td style="color:var(--sub);padding:14px 7px">No objects over the confidence threshold.</td></tr></tbody>`;host.querySelector('#ldbackend').textContent=backend?('Running on '+backend.toUpperCase()+' · offline'):'';}
- function drawFrame(boxes){ox.clearRect(0,0,cv.width,cv.height);if(zone){ox.strokeStyle='#0A1F44';ox.setLineDash([8,5]);ox.lineWidth=2;ox.strokeRect(zone.x,zone.y,zone.w,zone.h);ox.setLineDash([]);ox.fillStyle='rgba(10,31,68,.08)';ox.fillRect(zone.x,zone.y,zone.w,zone.h);}draw(ox,boxes,1,1);}
+ function drawFrame(boxes){ox.clearRect(0,0,cv.width,cv.height);if(zone){ox.strokeStyle='#15191E';ox.setLineDash([8,5]);ox.lineWidth=2;ox.strokeRect(zone.x,zone.y,zone.w,zone.h);ox.setLineDash([]);ox.fillStyle='rgba(21,25,30,.08)';ox.fillRect(zone.x,zone.y,zone.w,zone.h);}draw(ox,boxes,1,1);}
  host.querySelector('#ldrun').onclick=async()=>{
   try{setStatus('Starting models ...');await ensureModels(setStatus);setStatus('Detecting ...');
    if(mode==='img'){const r=await detect(img,img.naturalWidth,img.naturalHeight,0.3);drawFrame(r.fused);renderCounts(r.counts,r.backend);setStatus('Done. '+r.fused.length+' detections.');}

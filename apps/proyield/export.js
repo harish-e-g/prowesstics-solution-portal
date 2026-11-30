@@ -49,7 +49,7 @@ function excel(){
 
 /* ---------- Capture helpers ---------- */
 async function shot(el, scale){
-  return html2canvas(el, {scale:scale||2, backgroundColor:"#F3F5F9", useCORS:true, logging:false, windowWidth:1440,
+  return html2canvas(el, {scale:scale||2, backgroundColor:"#121619", useCORS:true, logging:false, windowWidth:1440,
     ignoreElements: n=> n.id==="toast" || n.id==="dlMenu" || n.classList?.contains("drawer") || n.id==="scrim"});
 }
 function imgData(src){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>{const c=document.createElement("canvas"); c.width=i.naturalWidth; c.height=i.naturalHeight; c.getContext("2d").drawImage(i,0,0); res({url:c.toDataURL("image/png"), w:i.naturalWidth, h:i.naturalHeight});}; i.onerror=rej; i.src=src; }); }
@@ -61,7 +61,7 @@ async function pdf(){
   const doc = new jsPDF({orientation:"landscape", unit:"mm", format:"a4", compress:true});
   const W=297, H=210, M=10, CW=W-2*M, d=data();
   const [pw, sc] = await Promise.all([imgData("assets/prowesstics-logo.png"), imgData("assets/prowesstics-logo.png")]);
-  const navy=[10,31,68], gold=[232,180,82];
+  const navy=[26,31,36], gold=[248,187,93];
   await document.fonts.ready;
   const FONT=getComputedStyle(document.body).fontFamily;
   // text rendered in the dashboard font (Avenir) so the PDF matches the page
@@ -72,10 +72,10 @@ async function pdf(){
     return {url:c.toDataURL("image/png"), w:mmH*c.width/c.height, h:mmH};
   }
   function put(img, x, y, align){ doc.addImage(img.url,"PNG", align==="right"? x-img.w : align==="center"? x-img.w/2 : x, y, img.w, img.h); }
-  const ribbon=T("DEMO DASHBOARD  |  CAUTION: all figures are simulated for illustration only and do not represent actual the customer plant data.",4.6,"#0A1F44",600);
-  const title=T(`Yield & Scrap Management: ${d.title}`,8,"#FFFFFF",600);
-  const sub=T(`${d.period}   |   Generated ${new Date().toLocaleString("en-IN")}`,4.6,"#B9C4D8",400);
-  const foot=T("Prepared by Prowesstics IT Services Pvt. Ltd. for the customer. Demo dashboard for discussion; simulated data.",3.6,"#6B7890",400);
+  const ribbon=T("DEMO DASHBOARD  |  CAUTION: all figures are simulated for illustration only and do not represent actual the customer plant data.",4.6,"#15191E",600);
+  const title=T(`Yield & Scrap Management: ${d.title}`,8,"#EAEEF2",600);
+  const sub=T(`${d.period}   |   Generated ${new Date().toLocaleString("en-IN")}`,4.6,"#9AA4AE",400);
+  const foot=T("Prepared by Prowesstics IT Services Pvt. Ltd. for the customer. Demo dashboard for discussion; simulated data.",3.6,"#6B7682",400);
   function header(first){
     doc.setFillColor(...gold); doc.rect(0,0,W,7,"F"); put(ribbon, W/2, 1.2, "center");
     doc.setFillColor(...navy); doc.rect(0,7,W,first?24:14,"F");
@@ -85,7 +85,7 @@ async function pdf(){
     if(first){ put(title, M, 21.2); put(sub, W-M, 23); return 35; }
     return 25;
   }
-  function footer(p, n){ put(foot, M, H-7.2); put(T(`Page ${p} of ${n}`,3.6,"#6B7890",400), W-M, H-7.2, "right"); }
+  function footer(p, n){ put(foot, M, H-7.2); put(T(`Page ${p} of ${n}`,3.6,"#6B7682",400), W-M, H-7.2, "right"); }
   const v=viewEl();
   const blocks=[...v.querySelectorAll("main > section")].filter(s=>!s.querySelector("#dataTable") || !$("dataTable").hidden);
   let y=header(true), page=1;
@@ -114,7 +114,7 @@ async function png(){
   const canvases=[]; for(const p of parts) if(p) canvases.push(await shot(p, 1.5));
   const width=Math.max(...canvases.map(c=>c.width)), height=canvases.reduce((s,c)=>s+c.height,0);
   const out=document.createElement("canvas"); out.width=width; out.height=height;
-  const g=out.getContext("2d"); g.fillStyle="#F3F5F9"; g.fillRect(0,0,width,height);
+  const g=out.getContext("2d"); g.fillStyle="#121619"; g.fillRect(0,0,width,height);
   let y=0; canvases.forEach(c=>{ g.drawImage(c,0,y); y+=c.height; });
   out.toBlob(b=>{ save(b, fname("png")); say("Dashboard image downloaded.", 3000); }, "image/png");
 }

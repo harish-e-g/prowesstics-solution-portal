@@ -12,17 +12,17 @@ function DOT(c){return '<svg width="9" height="9" viewBox="0 0 9 9" style="verti
 const MACHINES_CFG = {
   'GRD-01': {
     nominal: 50.000, usl: 50.050, lsl: 49.950,
-    sigma: 0.010, color: '#0078d4',
+    sigma: 0.010, color: '#2EBDD6',
     part: 'Bearing Outer Race', partNo: 'PT-BR-001'
   },
   'GRD-02': {
     nominal: 50.010, usl: 50.050, lsl: 49.950,
-    sigma: 0.013, color: '#f97316',
+    sigma: 0.013, color: '#F8BB5D',
     part: 'Valve Housing', partNo: 'PT-VH-002'
   },
   'GRD-03': {
     nominal: 50.015, usl: 50.050, lsl: 49.950,
-    sigma: 0.016, color: '#a855f7',
+    sigma: 0.016, color: '#1C96AC',
     part: 'Camshaft Bearing', partNo: 'PT-CB-003'
   },
 };
@@ -148,23 +148,23 @@ const CHART_DEFAULTS = {
   maintainAspectRatio: false,
   animation: { duration: 400 },
   plugins: {
-    legend: { labels: { color: '#4B5670', font: { size: 11 }, boxWidth: 12 } },
+    legend: { labels: { color: '#9AA4AE', font: { size: 11 }, boxWidth: 12 } },
     tooltip: {
-      backgroundColor: '#FFFFFF',
-      borderColor: '#E9D2B6',
+      backgroundColor: '#222930',
+      borderColor: '#2C333B',
       borderWidth: 1,
-      titleColor: '#0A1F44',
-      bodyColor: '#4B5670',
+      titleColor: '#EAEEF2',
+      bodyColor: '#9AA4AE',
     }
   },
   scales: {
     x: {
-      ticks: { color: '#6B7890', maxTicksLimit: 15, font: { size: 10 } },
-      grid:  { color: 'rgba(233,210,182,0.7)' },
+      ticks: { color: '#9AA4AE', maxTicksLimit: 15, font: { size: 10 } },
+      grid:  { color: 'rgba(255,255,255,0.07)' },
     },
     y: {
-      ticks: { color: '#6B7890', font: { size: 10 } },
-      grid:  { color: 'rgba(233,210,182,0.7)' },
+      ticks: { color: '#9AA4AE', font: { size: 10 } },
+      grid:  { color: 'rgba(255,255,255,0.07)' },
     }
   }
 };
@@ -204,9 +204,9 @@ function buildRunChart(readings, spc, machineId) {
   const nomArr  = Array(n).fill(nt);
 
   const pointColors = readings.map(r =>
-    r.status === 'ng' ? '#ef4444' :
+    r.status === 'ng' ? '#E14B4B' :
     (r.value > cfg.usl - (cfg.usl - cfg.nominal) * 0.5 || r.value < cfg.lsl + (cfg.nominal - cfg.lsl) * 0.5)
-      ? '#eab308' : '#22c55e'
+      ? '#F0B429' : '#2FAE6B'
   );
 
   charts.run = new Chart(canvas, {
@@ -229,7 +229,7 @@ function buildRunChart(readings, spc, machineId) {
         {
           label: `USL (${cfg.usl})`,
           data: uslArr,
-          borderColor: '#ef4444',
+          borderColor: '#E14B4B',
           borderDash: [6, 3],
           borderWidth: 1.5,
           pointRadius: 0,
@@ -239,7 +239,7 @@ function buildRunChart(readings, spc, machineId) {
         {
           label: `LSL (${cfg.lsl})`,
           data: lslArr,
-          borderColor: '#ef4444',
+          borderColor: '#E14B4B',
           borderDash: [6, 3],
           borderWidth: 1.5,
           pointRadius: 0,
@@ -249,7 +249,7 @@ function buildRunChart(readings, spc, machineId) {
         {
           label: `Mean (${meanVal.toFixed(4)})`,
           data: meanArr,
-          borderColor: '#00b4d8',
+          borderColor: '#2EBDD6',
           borderDash: [4, 2],
           borderWidth: 1.5,
           pointRadius: 0,
@@ -259,7 +259,7 @@ function buildRunChart(readings, spc, machineId) {
         {
           label: `Nominal (${nt})`,
           data: nomArr,
-          borderColor: '#94a3b8',
+          borderColor: '#6B7682',
           borderDash: [2, 4],
           borderWidth: 1,
           pointRadius: 0,
@@ -352,7 +352,7 @@ function buildBellChart(readings, spc, machineId) {
         {
           label: 'USL',
           data: xs.map(x => x >= cfg.usl ? normalPDF(cfg.usl, mu, sigma) : null),
-          borderColor: '#ef4444',
+          borderColor: '#E14B4B',
           borderWidth: 1.5,
           pointRadius: 0,
           borderDash: [5, 3],
@@ -361,7 +361,7 @@ function buildBellChart(readings, spc, machineId) {
         {
           label: 'LSL',
           data: xs.map(x => x <= cfg.lsl ? normalPDF(cfg.lsl, mu, sigma) : null),
-          borderColor: '#ef4444',
+          borderColor: '#E14B4B',
           borderWidth: 1.5,
           pointRadius: 0,
           borderDash: [5, 3],
@@ -416,7 +416,7 @@ function buildXbarChart(subgroups, machineId) {
   const lcl = xbarMean - XBAR_A2 * rMean;
 
   const pointColors = xbars.map(v =>
-    (v > ucl || v < lcl) ? '#ef4444' : '#22c55e'
+    (v > ucl || v < lcl) ? '#E14B4B' : '#2FAE6B'
   );
 
   charts.xbar = new Chart(canvas, {
@@ -438,7 +438,7 @@ function buildXbarChart(subgroups, machineId) {
         {
           label: `UCL (${ucl.toFixed(4)})`,
           data: Array(xbars.length).fill(+ucl.toFixed(5)),
-          borderColor: '#ef4444',
+          borderColor: '#E14B4B',
           borderDash: [6, 3],
           borderWidth: 1.5,
           pointRadius: 0,
@@ -446,7 +446,7 @@ function buildXbarChart(subgroups, machineId) {
         {
           label: `CL (${xbarMean.toFixed(4)})`,
           data: Array(xbars.length).fill(+xbarMean.toFixed(5)),
-          borderColor: '#00b4d8',
+          borderColor: '#2EBDD6',
           borderDash: [4, 2],
           borderWidth: 1.5,
           pointRadius: 0,
@@ -454,7 +454,7 @@ function buildXbarChart(subgroups, machineId) {
         {
           label: `LCL (${lcl.toFixed(4)})`,
           data: Array(xbars.length).fill(+lcl.toFixed(5)),
-          borderColor: '#ef4444',
+          borderColor: '#E14B4B',
           borderDash: [6, 3],
           borderWidth: 1.5,
           pointRadius: 0,
@@ -494,7 +494,7 @@ function buildRChart(subgroups, machineId) {
   const rLCL  = XBAR_D3 * rMean;
 
   const pointColors = ranges.map(v =>
-    (v > rUCL || (rLCL > 0 && v < rLCL)) ? '#ef4444' : '#a855f7'
+    (v > rUCL || (rLCL > 0 && v < rLCL)) ? '#E14B4B' : '#1C96AC'
   );
 
   charts.r = new Chart(canvas, {
@@ -505,7 +505,7 @@ function buildRChart(subgroups, machineId) {
         {
           label: 'Range',
           data: ranges,
-          borderColor: '#a855f7',
+          borderColor: '#1C96AC',
           backgroundColor: 'transparent',
           borderWidth: 2,
           pointRadius: 5,
@@ -516,7 +516,7 @@ function buildRChart(subgroups, machineId) {
         {
           label: `UCL (${rUCL.toFixed(4)})`,
           data: Array(ranges.length).fill(+rUCL.toFixed(5)),
-          borderColor: '#ef4444',
+          borderColor: '#E14B4B',
           borderDash: [6, 3],
           borderWidth: 1.5,
           pointRadius: 0,
@@ -524,7 +524,7 @@ function buildRChart(subgroups, machineId) {
         {
           label: `CL (${rMean.toFixed(4)})`,
           data: Array(ranges.length).fill(+rMean.toFixed(5)),
-          borderColor: '#00b4d8',
+          borderColor: '#2EBDD6',
           borderDash: [4, 2],
           borderWidth: 1.5,
           pointRadius: 0,
@@ -585,7 +585,7 @@ function connectSSE(machineId) {
             state.alerts.unshift(payload.alert);
             renderAlerts();
             const a = payload.alert;
-            const icon = a.severity === 'critical' ? DOT('#ef4444') : a.severity === 'warning' ? DOT('#f59e0b') : DOT('#3b82f6');
+            const icon = a.severity === 'critical' ? DOT('#E14B4B') : a.severity === 'warning' ? DOT('#F0B429') : DOT('#2EBDD6');
             showToast(
               a.severity === 'critical' ? 'NG Part Detected!' : 'Process Warning',
               a.message,
@@ -853,9 +853,9 @@ function renderOEE() {
   const oee = OEE_DATA.avail * OEE_DATA.perf * OEE_DATA.qual / 10000;
 
   const items = [
-    { label: 'Availability', value: OEE_DATA.avail, color: '#0078d4' },
-    { label: 'Performance',  value: OEE_DATA.perf,  color: '#f97316' },
-    { label: 'Quality',      value: OEE_DATA.qual,  color: '#22c55e' },
+    { label: 'Availability', value: OEE_DATA.avail, color: '#2EBDD6' },
+    { label: 'Performance',  value: OEE_DATA.perf,  color: '#F8BB5D' },
+    { label: 'Quality',      value: OEE_DATA.qual,  color: '#2FAE6B' },
   ];
 
   grid.innerHTML = items.map(item => `
@@ -959,12 +959,12 @@ function renderAlerts() {
     return;
   }
 
-  const icons = { critical: DOT('#ef4444'), warning: DOT('#f59e0b'), info: DOT('#3b82f6') };
+  const icons = { critical: DOT('#E14B4B'), warning: DOT('#F0B429'), info: DOT('#2EBDD6') };
 
   list.innerHTML = state.alerts.map(a => `
     <div class="alert-item ${a.severity} ${a.acknowledged ? 'acked' : ''}" id="alert-item-${a.id}">
       <div class="alert-item-header">
-        <span class="alert-severity-icon">${icons[a.severity] || DOT('#3b82f6')}</span>
+        <span class="alert-severity-icon">${icons[a.severity] || DOT('#2EBDD6')}</span>
         <span class="alert-machine">${a.machine_id}</span>
         <span class="alert-ts">${a.ts ? a.ts.slice(11, 19) : ''}</span>
       </div>
@@ -1041,12 +1041,12 @@ function showToast(title, message, type = 'info') {
   const container = document.getElementById('toastContainer');
   if (!container) return;
 
-  const icons = { success: DOT('#22c55e'), warning: DOT('#f59e0b'), error: DOT('#ef4444'), info: DOT('#3b82f6') };
+  const icons = { success: DOT('#2FAE6B'), warning: DOT('#F0B429'), error: DOT('#E14B4B'), info: DOT('#2EBDD6') };
 
   const toast = document.createElement('div');
   toast.className = `toast ${type}`;
   toast.innerHTML = `
-    <span class="toast-icon">${icons[type] || DOT('#3b82f6')}</span>
+    <span class="toast-icon">${icons[type] || DOT('#2EBDD6')}</span>
     <div class="toast-body">
       <div class="toast-title">${escHtml(title)}</div>
       <div class="toast-msg">${escHtml(message)}</div>

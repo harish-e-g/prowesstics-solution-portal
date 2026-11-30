@@ -21,7 +21,7 @@ function spark(vals, color, opts){
   const line=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1)).join("");
   const area=line+`L${pts[pts.length-1][0].toFixed(1)},${H}L${pts[0][0].toFixed(1)},${H}Z`;
   const id="sg"+(++uid);
-  const ref = opts.ref!=null? `<line x1="0" x2="${W}" y1="${y(opts.ref).toFixed(1)}" y2="${y(opts.ref).toFixed(1)}" stroke="#7B8494" stroke-width="1" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>` : "";
+  const ref = opts.ref!=null? `<line x1="0" x2="${W}" y1="${y(opts.ref).toFixed(1)}" y2="${y(opts.ref).toFixed(1)}" stroke="#6B7682" stroke-width="1" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>` : "";
   const hi = opts.hi? pts.filter(p=>opts.hi.has(p[2])).map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.4" fill="${color}"/>`).join("") : "";
   const tips = pts.map(p=>`<rect x="${(p[0]-step/2).toFixed(1)}" y="0" width="${step.toFixed(1)}" height="${H}" fill="transparent"><title>${esc((opts.tips&&opts.tips[p[2]])||"")}${opts.tips?": ":""}${esc(fmt(p[3]))}</title></rect>`).join("");
   const last=pts[pts.length-1], hiV=Math.max(...nums), loV=Math.min(...nums);
@@ -40,7 +40,7 @@ function spark(vals, color, opts){
 
 /* Zoned half gauge.
    o: min, max, value, target, zones [[from,to,"bad"|"warn"|"good"]...], label, valueText, sub, fmt */
-const ZONE={bad:"#F6D3D1",warn:"#F7E6C2",good:"#D3EEDF"}, SOLID={bad:"#C93A3A",warn:"#B7791F",good:"#1E8E5A"};
+const ZONE={bad:"rgba(225,75,75,.22)",warn:"rgba(240,180,41,.22)",good:"rgba(47,174,107,.22)"}, SOLID={bad:"#E14B4B",warn:"#F0B429",good:"#2FAE6B"};
 function gauge(o){
   const R=78, cx=100, cy=92, SW=14;
   const clamp=x=>Math.max(o.min,Math.min(o.max,x));

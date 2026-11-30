@@ -11,7 +11,7 @@ const LINES = [
 ];
 const TARGET = LINES.reduce((s,l)=>s+l.target,0);
 const RMS = AVS.RMS.map(m=>({id:m.id, name:m.name, rate:m.rate, group:m.group, loss:(m.loss[0]+m.loss[1])/2,
-  color:(AVS.GROUPS.find(g=>g.id===m.group)||{color:"#8C97AB"}).color}));
+  color:(AVS.GROUPS.find(g=>g.id===m.group)||{color:"#6B7682"}).color}));
 const REASONS = [
   ["Flash / excess rubber", 30, "check mould parting line, vents and clamp pressure"],
   ["Rubber-to-metal bond failure", 20, "check sleeve shot blasting, phosphating and bonding agent film thickness"],
@@ -21,7 +21,7 @@ const REASONS = [
   ["Dimensional (OD / ID / height)", 10, "check post-cure shrinkage and sizing operation"]
 ];
 const STOPS = ["mould cleaning","compound batch change","insert feeder jam","die change"];
-const C = {go:"#2F5BA8", ng:"#C93A3A", good:"#1E8E5A", warn:"#B7791F", neutral:"#8C97AB"};
+const C = {go:"#2EBDD6", ng:"#E14B4B", good:"#2FAE6B", warn:"#F0B429", neutral:"#6B7682"};
 
 /* ---------- Helpers ---------- */
 const $ = id=>document.getElementById(id);
@@ -129,7 +129,7 @@ function upsert(id,cfg){
     ch.options = cfg.options; ch.update(); return; }
   charts[id]=new Chart($(id),cfg);
 }
-const GRID={color:"#EEF1F6"}, NOGRID={display:false};
+const GRID={color:"rgba(255,255,255,.07)"}, NOGRID={display:false};
 
 function renderHeader(){
   $("lvShift").textContent = S.name;
@@ -168,12 +168,12 @@ function renderKpis(){
   const tl=[]; for(let m=s2;m<=e2;m++) tl.push(hhmm(S.start+m*60000));
   const x0=tl[0], x1="Now", n0=v=>nf.format(Math.round(v)), p2=v=>v.toFixed(2)+"%";
   const planMin=TG/480;
-  const sp=[ VIZ.spark(cumOut,"#2F5BA8",{caption:"Cumulative output, last 30 min",x0,x1,fmt:n0,tips:tl}),
-    VIZ.spark(M.map(x=>x.go),"#2F5BA8",{caption:"GO parts per minute",x0,x1,fmt:n0,tips:tl,ref:planMin*(1-USL/100),refLabel:"Plan"}),
+  const sp=[ VIZ.spark(cumOut,"#2EBDD6",{caption:"Cumulative output, last 30 min",x0,x1,fmt:n0,tips:tl}),
+    VIZ.spark(M.map(x=>x.go),"#2EBDD6",{caption:"GO parts per minute",x0,x1,fmt:n0,tips:tl,ref:planMin*(1-USL/100),refLabel:"Plan"}),
     VIZ.spark(M.map(x=>x.ng),C.ng,{caption:"NG parts per minute",x0,x1,fmt:n0,tips:tl,ref:planMin*USL/100,refLabel:"Limit"}),
-    VIZ.spark(M.map(x=>x.go+x.ng? x.ng/(x.go+x.ng)*100:null), ngPct>USL?C.ng:"#1F9AA6",{caption:"NG % per minute",x0,x1,fmt:p2,tips:tl,ref:USL,refLabel:"USL"}),
-    VIZ.spark(M.map(x=>x.go+x.ng),"#1F9AA6",{caption:"Parts per minute",x0,x1,fmt:n0,tips:tl,ref:planMin,refLabel:"Plan"}),
-    VIZ.spark(cumCost,"#C98A16",{caption:"Cumulative scrap cost",x0,x1,fmt:inr,tips:tl}) ];
+    VIZ.spark(M.map(x=>x.go+x.ng? x.ng/(x.go+x.ng)*100:null), ngPct>USL?C.ng:"#1C96AC",{caption:"NG % per minute",x0,x1,fmt:p2,tips:tl,ref:USL,refLabel:"USL"}),
+    VIZ.spark(M.map(x=>x.go+x.ng),"#1C96AC",{caption:"Parts per minute",x0,x1,fmt:n0,tips:tl,ref:planMin,refLabel:"Plan"}),
+    VIZ.spark(cumCost,"#F8BB5D",{caption:"Cumulative scrap cost",x0,x1,fmt:inr,tips:tl}) ];
   $("lvKpis").innerHTML = tiles.map(([l,v,s,hl,cls],k)=>`<div class="kpi${hl?" hl":""}"><div class="lbl">${l}</div><div class="val ${cls}">${v}</div><div class="sub">${s}</div>${sp[k]}</div>`).join("");
   // gauges
   const att = expected? n/expected*100 : 100, fpy = n? t.go/n*100 : 100;
@@ -216,7 +216,7 @@ function renderRateChart(){
   const e=curIdx(), s=Math.max(0,e-59), labels=[], go=[], ng=[];
   const ix=IDX(); for(let m=s;m<=e;m++){ labels.push(hhmm(S.start+m*60000)); go.push(ix.reduce((a,i)=>a+S.lines[i].minGo[m],0)); ng.push(ix.reduce((a,i)=>a+S.lines[i].minNg[m],0)); }
   upsert("lvChRate",{type:"bar",data:{labels,datasets:[
-    {label:"GO",data:go,backgroundColor:C.go,borderRadius:2,borderSkipped:false,borderColor:"#fff",borderWidth:{top:1},categoryPercentage:.9,barPercentage:.95},
+    {label:"GO",data:go,backgroundColor:C.go,borderRadius:2,borderSkipped:false,borderColor:"#1A1F24",borderWidth:{top:1},categoryPercentage:.9,barPercentage:.95},
     {label:"NG",data:ng,backgroundColor:C.ng,borderRadius:2,borderSkipped:false,categoryPercentage:.9,barPercentage:.95}]},
     options:{animation:false,maintainAspectRatio:false,plugins:{legend:{position:"bottom"},tooltip:{mode:"index",intersect:false,callbacks:{label:c=>`${c.dataset.label}: ${nf.format(c.parsed.y)} parts`,footer:it=>{const g=it[0]?.parsed.y||0,n=it[1]?.parsed.y||0;return g+n?`NG ${(n/(g+n)*100).toFixed(1)}%`:"";}}}},
       scales:{x:{stacked:true,grid:NOGRID,ticks:{maxTicksLimit:8,maxRotation:0}},y:{stacked:true,grid:GRID}}}});
@@ -226,7 +226,7 @@ function renderStream(){
   const b=Math.min(5759, Math.floor((simMs - S.start)/5000)), s=Math.max(0,b-35), labels=[], go=[], ng=[], ix=IDX();
   for(let k=s;k<=b;k++){ const t=S.start+k*5000; labels.push(hhmmss(t)); go.push(ix.reduce((a,i)=>a+S.lines[i].sGo[k],0)); ng.push(ix.reduce((a,i)=>a+S.lines[i].sNg[k],0)); }
   upsert("lvChStream",{type:"bar",data:{labels,datasets:[
-    {label:"GO",data:go,backgroundColor:C.go,borderRadius:2,borderSkipped:false,borderColor:"#fff",borderWidth:{top:1},categoryPercentage:.85,barPercentage:.95},
+    {label:"GO",data:go,backgroundColor:C.go,borderRadius:2,borderSkipped:false,borderColor:"#1A1F24",borderWidth:{top:1},categoryPercentage:.85,barPercentage:.95},
     {label:"NG",data:ng,backgroundColor:C.ng,borderRadius:2,borderSkipped:false,categoryPercentage:.85,barPercentage:.95}]},
     options:{maintainAspectRatio:false,plugins:{legend:{position:"bottom"},tooltip:{mode:"index",intersect:false,callbacks:{label:c=>`${c.dataset.label}: ${nf.format(c.parsed.y)} parts`}}},
       scales:{x:{stacked:true,grid:NOGRID,ticks:{maxTicksLimit:6,maxRotation:0}},y:{stacked:true,grid:GRID,suggestedMax:ix.reduce((a,i)=>a+LINES[i].target,0)/SHIFT_SEC*5*1.4}}}});
@@ -238,7 +238,7 @@ function renderNgChart(){
   for(let b=0;b<nb;b++){ let g=0,n=0; for(let m=b*5;m<Math.min(b*5+5,e+1);m++){ IDX().forEach(i=>{g+=S.lines[i].minGo[m];n+=S.lines[i].minNg[m];}); } labels.push(hhmm(S.start+b*300000)); vals.push(g+n? n/(g+n)*100 : null); }
   const out=vals.map(v=>v!==null&&v>USL);
   upsert("lvChNg",{type:"line",data:{labels,datasets:[
-    {label:"NG %",data:vals,borderColor:C.go,borderWidth:2,fill:"origin",backgroundColor:VIZ.fill(C.go),pointRadius:vals.map((v,i)=>out[i]?4:0),pointBackgroundColor:C.ng,pointBorderColor:"#fff",pointBorderWidth:1.5,pointHoverRadius:5,tension:0,pointStyle:"circle"},
+    {label:"NG %",data:vals,borderColor:C.go,borderWidth:2,fill:"origin",backgroundColor:VIZ.fill(C.go),pointRadius:vals.map((v,i)=>out[i]?4:0),pointBackgroundColor:C.ng,pointBorderColor:"#1A1F24",pointBorderWidth:1.5,pointHoverRadius:5,tension:0,pointStyle:"circle"},
     {label:"USL",data:labels.map(()=>USL),borderColor:C.ng,borderWidth:1.5,borderDash:[6,4],pointRadius:0,pointHoverRadius:0,pointStyle:"line"}]},
     options:{animation:false,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{position:"bottom",labels:{usePointStyle:true}},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.y==null?"-":c.parsed.y.toFixed(2)+"%"}`}}},
       scales:{x:{grid:NOGRID,ticks:{maxTicksLimit:8,maxRotation:0}},y:{grid:GRID,suggestedMin:0,suggestedMax:USL*1.6,ticks:{callback:v=>v+"%"}}}}});
@@ -308,7 +308,7 @@ function renderEvents(){
 }
 
 /* ---------- Line vs line comparison ---------- */
-const LC = ["#2F5BA8","#1F9AA6"];
+const LC = ["#2EBDD6","#F8BB5D"];
 function lineStats(i){
   const L=LINES[i], st=S.lines[i], n=st.go+st.ng, el=(simMs-S.start)/1000, frac=el/SHIFT_SEC;
   const exp=L.target*frac, r5=rollNg(i,5), r30=rollNg(i,30), minsLeft=(S.end-simMs)/60000;

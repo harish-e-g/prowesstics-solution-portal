@@ -5,11 +5,11 @@
 (function(){
 "use strict";
 const GROUPS = [
-  {id:"POL", name:"Polymers",               color:"#2F5BA8", note:"Elastomers mixed into the rubber compound"},
-  {id:"FIL", name:"Fillers & chemicals",    color:"#1F9AA6", note:"Carbon black, oil, activators, cure system, antidegradants"},
-  {id:"MET", name:"Metal inserts",          color:"#C98A16", note:"Inner and outer sleeves, brackets, castings"},
-  {id:"PLA", name:"Plastic housings",       color:"#8E5BB5", note:"PA66-GF hydro-mount housings and brackets"},
-  {id:"BND", name:"Bonding & fluids",       color:"#5E8C31", note:"Primer + cover coat bonding agent, hydro-mount fluid"}
+  {id:"POL", name:"Polymers",               color:"#2EBDD6", note:"Elastomers mixed into the rubber compound"},
+  {id:"FIL", name:"Fillers & chemicals",    color:"#F8BB5D", note:"Carbon black, oil, activators, cure system, antidegradants"},
+  {id:"MET", name:"Metal inserts",          color:"#1C96AC", note:"Inner and outer sleeves, brackets, castings"},
+  {id:"PLA", name:"Plastic housings",       color:"#8E7BE6", note:"PA66-GF hydro-mount housings and brackets"},
+  {id:"BND", name:"Bonding & fluids",       color:"#4FB477", note:"Primer + cover coat bonding agent, hydro-mount fluid"}
 ];
 // rate = indicative INR/kg; loss = [low, high] fraction over standard; src = S (sourced) or E (estimated)
 const RMS = [
