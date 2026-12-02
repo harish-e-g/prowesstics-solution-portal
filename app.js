@@ -130,9 +130,13 @@ const INUN=[
 ];
 MODULES.proinspect={kind:'camera',name:'ProInspect AI',user:'Line supervisor',
  greet:h=>`Good ${part(h)}. Two units are held on line 2 at <span class="num" data-hm>${nowHM()}</span>.`,
- feeds:{big:{src:'media/insp_st4.mp4',label:'CAM-04 · STATION ST-4'},smalls:[{src:'media/insp_st2.mp4',label:'CAM-05 · ST-2',det:'Torque check, pass'},{src:'media/insp_st7.mp4',label:'CAM-06 · ST-7',det:'Parts present, 9 of 9'}]},
- overlay:(ox)=>{
-  // Hand-on-part repair clip: bolt holes aren't cleanly visible, so no false-precision bolt grid - honest finding chip.
+ feeds:{big:{src:'media/asm.mp4',label:'CAM-04 · STATION ST-4'},smalls:[{src:'media/insp_line.mp4',label:'CAM-05 · ST-2 BOARD FIT',det:'Boards placed, pass'},{src:'media/insp_st7.mp4',label:'CAM-06 · ST-7',det:'Parts present, 9 of 9'}]},
+ overlay:(ox,t)=>{
+  // CAM-04: engine-housing assembly (Pexels 30288954, handheld). One box keyframed to the housing (the mother part)
+  // as the camera drifts; bolt holes aren't individually visible, so the finding stays in an honest chip.
+  const K={0:[300,150,730,536],3:[320,160,740,536],6:[320,170,700,536],9:[340,160,700,536],12:[330,180,680,536],13.5:[380,210,700,536],15:[420,250,700,536],16.5:[400,280,670,536],18.6:[380,260,660,536]};
+  const b=lerpKF(K,t);oBox(ox,b[0],b[1],b[2],b[3],OVL.fault());
+  oTag(ox,b[0],Math.max(0,b[1]-26),['MOTHER PART · UNIT #118 · '+(0.95+0.02*Math.sin(t)).toFixed(2)],OVL.fault());
   oChip(ox,['ProInspect AI · UNIT #118','Held · 7 of 9 parts present','Missing: long bolt + washer (pos 4)'],{col:OVL.fault()});
  },
  pains:[
