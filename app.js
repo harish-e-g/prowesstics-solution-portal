@@ -53,7 +53,7 @@ const GMEM=[
 const WB={0:[330,262,96,486],4:[330,266,96,482],14:[445,150,58,490],20:[452,250,55,486],24:[456,276,52,484],29.6:[452,270,56,486]};
 const MB={0:[602,282,96,486],4:[602,286,96,482],14:[570,150,62,490],20:[516,256,58,486],24:[520,278,55,484],29.6:[516,270,58,486]};
 MODULES.promember={kind:'camera',name:'ProMember AI',user:'Gym owner',
- greet:h=>`Good ${part(h)}. Here is your gym at ${String(h).padStart(2,'0')}:00.`,
+ greet:h=>`Good ${part(h)}. Here is your gym at <span class="num" data-hm>${nowHM()}</span>.`,
  feeds:{big:{src:'media/gym_weights.mp4',label:'CAM-02 · FREE WEIGHTS'},smalls:[{src:'media/gym_entry.mp4',label:'CAM-01 · ENTRY',flag:'1 entry needs a look · two on one swipe',flagAct:{title:'Two people on one swipe · entry 07:58',name:'Entry 07:58',what:'Sent to front desk to check',ch:'Front desk',msg:'One swipe at 07:58 let in two people. Ask the front desk to check the entry clip, confirm the second person, and add a note to the member record.'}},{src:'media/gym_cardio.mp4',label:'CAM-03 · CARDIO',det:'Cardio zone, 9 active'}]},
  overlay:(ox,t)=>{
   // Shirtless male member doing a slow deadlift: one box, keyframed to track the stand/bend cycle (clip ~28.5s).
@@ -109,7 +109,7 @@ const INUN=[
  {u:'#122',wo:'WO-2291',st:'ST-4',present:8,total:9,miss:'Washer, pos 4',held:'07:52',by:'',status:'REWORK OPEN'}
 ];
 MODULES.proinspect={kind:'camera',name:'ProInspect AI',user:'Line supervisor',
- greet:h=>`Good ${part(h)}. Two units are held on line 2 at ${String(h).padStart(2,'0')}:00.`,
+ greet:h=>`Good ${part(h)}. Two units are held on line 2 at <span class="num" data-hm>${nowHM()}</span>.`,
  feeds:{big:{src:'media/insp_st4.mp4',label:'CAM-04 · STATION ST-4'},smalls:[{src:'media/insp_st2.mp4',label:'CAM-05 · ST-2',det:'Torque check, pass'},{src:'media/insp_st7.mp4',label:'CAM-06 · ST-7',det:'Parts present, 9 of 9'}]},
  overlay:(ox)=>{
   // Hand-on-part repair clip: bolt holes aren't cleanly visible, so no false-precision bolt grid - honest finding chip.
@@ -161,7 +161,7 @@ const WTASK=[
  {task:'PK-2295',bay:'A-07',exp:6,cnt:7,status:'HELD',picker:'Suresh',held:'10:02'}
 ];
 MODULES.prowms={kind:'camera',name:'ProWMS AI',user:'Stores manager',
- greet:h=>`Good ${part(h)}. Three pallets are held in stores at ${String(h).padStart(2,'0')}:00.`,
+ greet:h=>`Good ${part(h)}. Three pallets are held in stores at <span class="num" data-hm>${nowHM()}</span>.`,
  feeds:{big:{src:'media/wms_aisleA.mp4',label:'CAM-12 · AISLE A'},smalls:[{src:'media/wms_aisleB.mp4',label:'CAM-13 · AISLE B',det:'Racking, stable'},{src:'media/wms_dispatch.mp4',label:'CAM-14 · DISPATCH',det:'Loading, 3 pallets'}]},
  overlay:(ox)=>{
   // Wide aisle shot with no single localisable pick face - corner chip, not a phantom slot column.
@@ -210,7 +210,7 @@ const SCASE=[
  {c:'C-1030',till:'Lane 4',time:'09:48',item:'Canned goods',clip:'Yes',status:'FALSE ALARM',by:'S. Kumar'}
 ];
 MODULES.proshield={kind:'camera',name:'ProShield AI',user:'Loss prevention',
- greet:h=>`Good ${part(h)}. Two cases are waiting for review at ${String(h).padStart(2,'0')}:00.`,
+ greet:h=>`Good ${part(h)}. Two cases are waiting for review at <span class="num" data-hm>${nowHM()}</span>.`,
  feeds:{big:{src:'media/shield_checkout.mp4',label:'CAM-03 · SELF-CHECKOUT LANE 3'},smalls:[{src:'media/shield_lane.mp4',label:'CAM-07 · LANE 1',det:'Scans normal'},{src:'media/shield_exit.mp4',label:'CAM-09 · EXIT',det:'Exit clear'}]},
  overlay:(ox,t)=>{
   // Shopper at the self-checkout, centre of frame: one box, keyframed to follow the lean left/right (clip 40s).
@@ -260,7 +260,7 @@ const SEV=[
  {e:'E-03',zone:'D4 Dry store',smoke:'06:30:40',flame:'·',people:0,notified:'06:30:44',ack:'06:31:00',clear:'06:34:00',status:'DRILL'}
 ];
 MODULES.prosafe={kind:'camera',name:'ProSafe AI',user:'Safety officer',
- greet:h=>`One alarm is active in zone D4 at ${String(h).padStart(2,'0')}:00. Evacuation is under way.`,
+ greet:h=>`One alarm is active in zone D4 at <span class="num" data-hm>${nowHM()}</span>. Evacuation is under way.`,
  feeds:{big:{src:'media/safe_zone.mp4',label:'CAM-21 · ZONE D4 DRY STORE'},smalls:[{src:'media/safe_north.mp4',label:'CAM-22 · D4 NORTH',det:'Smoke detected'},{src:'media/safe_exit.mp4',label:'CAM-23 · D4 EXIT',det:'Evacuating'}]},
  overlay:(ox)=>{
   // Clip is an empty racking aisle with no visible flame - never draw a phantom flame box; status chip only.
@@ -349,33 +349,36 @@ function showSub(s){sub=s;document.querySelectorAll('#subnav button').forEach(b=
  else if(s==='reports'){renderReports();showScreen('reports');}
  else if(s==='actions'){renderActions();showScreen('actions');}
 }
-function showScreen(s){document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));$('s-'+s).classList.add('on');}
+function showScreen(s){if(s!=='live'&&window.LiveViz)LiveViz.stop();document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));$('s-'+s).classList.add('on');}
 
 /* ---- Live screen ---- */
 function renderLive(){
  const C=MODULES[cur];
  const smalls=C.feeds.smalls.map(f=>`<div class="feedsm"><video src="${f.src}" muted loop autoplay playsinline></video><div class="scan" aria-hidden="true"></div>${f.flag?`<div class="evflag" data-flag="1">${f.flag}</div>`:(f.det?`<div class="det"><span class="dd"></span>${f.det}</div>`:'')}<div class="camlbl">${f.label}</div></div>`).join('');
+ /* Task 5 layout: cameras first (top), stat tiles beside them, then timeline, live analytics, ask + register below */
  $('s-live').innerHTML=`
- <div class="greet"><h1 id="greet">${C.greet(new Date().getHours())}</h1>
-  <div class="ask"><div class="cap">ASK · PICK A QUESTION</div><div class="askq" id="askq"></div></div></div>
- <div id="askresult" class="askresult" hidden></div>
- <div class="pains" id="pains"></div>
+ <div class="top">
  <div class="cams">
   <div class="feedbig"><video id="vid" src="${C.feeds.big.src}" muted loop autoplay playsinline></video><canvas id="ov" width="960" height="540"></canvas><div class="live" style="position:absolute;right:8px;top:8px;z-index:3;background:rgba(0,0,0,.55);padding:3px 9px;border-radius:999px;color:#fff"><span class="pd"></span>LIVE</div><div class="camlbl">${C.feeds.big.label}</div></div>
   <div class="smallcol">${smalls}</div>
-  <div class="rail"><div class="rh"><div class="cap">${C.railTitle}</div></div><div id="rail"></div></div>
+ </div>
+ <div class="side"><h1 id="greet" class="greet2">${C.greet(new Date().getHours())}</h1><div class="pains" id="pains"></div></div>
  </div>
  <div class="tl"><div class="cap">TODAY ON ONE LINE · DRAG TO REPLAY ANY MOMENT ON THE CAMERAS ABOVE</div>
   <svg id="tl" viewBox="0 0 1290 50" role="img" aria-label="Timeline of the day">${C.timeline}<rect id="tlhead" x="478" y="0" width="3" height="32" style="fill:var(--a1)"></rect><text x="6" y="46" font-size="12" style="fill:var(--ink2)">05:00</text><text x="320" y="46" font-size="12" style="fill:var(--ink2)">09:00</text><text x="636" y="46" font-size="12" style="fill:var(--ink2)">13:00</text><text x="952" y="46" font-size="12" style="fill:var(--ink2)">17:00</text><text x="1240" y="46" font-size="12" style="fill:var(--ink2)">21:00</text></svg></div>
+ ${window.LiveViz?LiveViz.panel(cur):''}
+ <div class="askbar"><div class="cap">ASK · PICK A QUESTION</div><div class="askq" id="askq"></div></div>
+ <div id="askresult" class="askresult" hidden></div>
  <div class="lower">
   <div class="reg"><div class="reghead"><div class="cap">${C.user.toUpperCase()}'S REGISTER · TAP A ROW FOR THE RECORD</div><div class="filters" id="filters"></div></div><div class="tablewrap"><table id="regtable"></table></div></div>
-  <div class="insight"><div class="cap">${C.insightTitle}</div><div class="heat" id="heat">${C.insight()}</div><div class="legend"><span>Low</span><span style="display:flex;gap:2px">${[0.08,0.3,0.5,0.72,0.95].map(v=>`<span class="cell" style="background:${heatColor(v)}"></span>`).join('')}</span><span>High</span></div><div class="concl">${C.conclusion}</div></div>
+  <div class="insight"><div class="rail"><div class="rh"><div class="cap">${C.railTitle}</div></div><div id="rail"></div></div><div class="cap">${C.insightTitle}</div><div class="heat" id="heat">${C.insight()}</div><div class="legend"><span>Low</span><span style="display:flex;gap:2px">${[0.08,0.3,0.5,0.72,0.95].map(v=>`<span class="cell" style="background:${heatColor(v)}"></span>`).join('')}</span><span>High</span></div><div class="concl">${C.conclusion}</div></div>
  </div>
  ${clientsStrip()}
  <div class="foot">Sample data and illustrative figures. No message is actually sent; action buttons open a ready draft.</div>`;
  renderAsk();renderPains();renderReg();renderRail();
  const ev=$('s-live').querySelector('.evflag[data-flag]');if(ev){const sm=C.feeds.smalls.find(f=>f.flag);ev.style.cursor='pointer';ev.onclick=()=>openDraft(sm.flagAct);}
  startOverlay();initTimeline();
+ if(window.LiveViz)LiveViz.start(cur);
 }
 function renderAsk(){const C=MODULES[cur];$('askq').innerHTML=C.asks.map((a,i)=>`<button data-i="${i}">${a[0]}</button>`).join('');
  $('askq').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('askq').querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');painSel=null;document.querySelectorAll('.pain').forEach(p=>p.classList.remove('sel'));applyFilter(C.asks[+b.dataset.i][1],C.asks[+b.dataset.i][0]);});}

@@ -237,12 +237,73 @@ td .nm{font-weight:800}
 .actbtn{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:800;color:var(--ink);background:linear-gradient(150deg,var(--card1),var(--card2) 55%);border:1.5px solid var(--line);border-radius:999px;padding:6px 13px;line-height:1;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 2px 6px rgba(0,0,0,.35);cursor:pointer;text-decoration:none;white-space:nowrap}
 .actbtn:hover{border-color:var(--a1);color:var(--a1)}
 .actbtn svg{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* ===== Task 5: live clock, camera-first layout, live analytics ===== */
+.tclock{flex:none;font-size:13px;font-weight:800;color:var(--ink);letter-spacing:.02em;white-space:nowrap;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--card2)}
+.top{display:flex;gap:14px;align-items:stretch}
+.top .cams{flex:none}
+.side{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+.greet2{font-size:19px;font-weight:800;line-height:1.3}
+.side .pains{grid-template-columns:1fr 1fr;flex:1}
+.side .pain{justify-content:center}
+.side .pain .pn{font-size:38px}
+.side .pain .pr{flex-wrap:wrap;row-gap:4px}
+.askbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;border-radius:var(--r-card);background:linear-gradient(150deg,var(--card1),var(--card2) 55%);border:1px solid var(--line)}
+.askbar .askq{margin-top:0}
+.insight .rail{margin-bottom:8px}
+.lv{align-items:start}
+.heatrow .cell{flex:1 1 0;width:auto;min-width:8px;max-width:22px}
+.askresult[hidden]{display:none}
+.lv .card{padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.lv-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.lv-chart{width:100%}
+.lv-svg{width:100%;height:auto;display:block;overflow:visible}
+.lv-grid{stroke:var(--line);stroke-width:1}
+.lv-ax{font-size:11px;fill:var(--ink3);font-variant-numeric:tabular-nums}
+.lv-line{fill:none;stroke:var(--a1);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.lv-area{fill:var(--a1);opacity:.1}
+.lv-cmp{fill:none;stroke:var(--ink3);stroke-width:2;stroke-dasharray:5 5;stroke-linecap:round}
+.lv-now{fill:var(--a1);stroke:var(--bg1);stroke-width:2}
+.lv-dl{font-size:12px;fill:var(--ink2);font-weight:700}
+.lv-dlv{fill:var(--ink);font-weight:800}
+.lv-dlc{fill:var(--ink3)}
+.lv-xh{stroke:var(--ink3);stroke-width:1}
+.lv-col{fill:var(--a2)}
+.lv-col.lv-live{opacity:.6}
+.lv-avg{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.lv-hb:hover .lv-col{opacity:.85}
+.lv-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.lv-k{display:flex;flex-direction:column;gap:2px}
+.lv-kv{font-size:20px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.lv-kl{font-size:11.5px;color:var(--ink3);font-weight:700}
+.lv-key{display:inline-block;width:16px;height:0;border-top:2px solid var(--a1);vertical-align:middle}
+.lv-key-d{border-top:2px dashed var(--ink3)}
+.lv-key-c{width:10px;height:10px;border:0;border-radius:3px;background:var(--a2)}
+.lv-key-a{width:14px;border-top:2px solid var(--ink)}
+.lv-mix{display:flex;flex-direction:column;gap:9px}
+.lv-mr{display:grid;grid-template-columns:minmax(64px,auto) 1fr 32px;align-items:center;gap:10px;font-size:13px;cursor:default}
+.lv-ml{color:var(--ink2);font-weight:700;white-space:nowrap}
+.lv-mt{height:12px;background:var(--track);border-radius:4px;overflow:hidden}
+.lv-mt i{display:block;height:100%;background:var(--a2);border-radius:0 4px 4px 0;transition:width .6s ease}
+.lv-mt i.bump{animation:lvbump 1.2s ease-out}
+@keyframes lvbump{0%{filter:brightness(1.6)}100%{filter:none}}
+.lv-mv{text-align:right;font-weight:800;color:var(--ink)}
+.lv-mtot{font-size:12.5px;color:var(--ink3);text-align:right}
+.lv-mtot b{color:var(--ink)}
+.lvtip{position:fixed;z-index:80;pointer-events:none;background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:3px;font-variant-numeric:tabular-nums}
+.lvtip .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.lvtip .sw-l{background:var(--a1)}.lvtip .sw-d{background:none;border-top:2px dashed var(--ink3);height:0;border-radius:0}
+.lvtip .sw-c{background:var(--a2)}.lvtip .sw-a{background:none;border-top:2px solid var(--ink);height:0;border-radius:0}
+@media (max-width:1300px){.top{flex-direction:column}.top .cams{flex:auto}}
+@media (max-width:1100px){.tclock{order:5}}
+@media (max-width:700px){.lv-kpis{grid-template-columns:1fr 1fr}.side .pains{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.lv-mt i{transition:none}.lv-mt i.bump{animation:none}}
 </style>
 </head>
 <body>
 <div class="topbar">
  <div class="logo"><img src="img/pwt.png" alt="Prowesstics"></div>
  <div class="tabs" id="tabs"></div>
+ <time class="tclock num" id="tclock" aria-live="off"></time>
  <div class="swatches" id="swatches" title="Theme" aria-label="Theme switcher"></div>
  <button class="livedemo" id="livedemo"><span class="rec" aria-hidden="true"></span><span class="reticle" aria-hidden="true"></span>Live demo</button>
 </div>
@@ -262,6 +323,7 @@ td .nm{font-weight:800}
 <script src="lib/xlsx.full.min.js"></script>
 <script src="lib/mammoth.browser.min.js"></script>
 <script src="proscan.js"></script>
+<script src="liveviz.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
