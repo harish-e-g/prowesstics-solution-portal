@@ -34,32 +34,52 @@ const MODULES={};
 
 /* ---- ProMember AI (gym owner) ---- */
 const GMEM=[
- {n:'Arjun K',age:29,bl:'B+',cls:'Heavy',pr:'Bodybuilding',pl:'Quarterly',paid:'02 Oct',due:'02 Jan',fees:'PAID',in:1,t:'06:42',today:1.2,week:6.0,month:22,six:131,ph:'+919000000001'},
- {n:'Divya R',age:26,bl:'AB+',cls:'Light',pr:'Shaping',pl:'Monthly',paid:'05 Nov',due:'05 Dec',fees:'PAID',in:1,t:'07:55',today:1.0,week:5.5,month:19,six:64,ph:'+919000000002'},
- {n:'Sanjay P',age:37,bl:'O-',cls:'Heavy',pr:'Bodybuilding',pl:'Quarterly',paid:'19 Aug',due:'19 Nov',fees:'DUE',in:1,t:'07:58',today:1.5,week:7.5,month:26,six:142,ph:'+919000000003'},
- {n:'Meera S',age:34,bl:'O+',cls:'Light',pr:'Shaping',pl:'Monthly',paid:'28 Oct',due:'28 Nov',fees:'DUE',in:1,t:'07:41',today:0.8,week:3.5,month:14,six:76,ph:'+919000000004'},
- {n:'Ravi T',age:41,bl:'A+',cls:'Middle',pr:'Fitness',pl:'Yearly',paid:'10 Mar',due:'10 Mar',fees:'PAID',in:1,t:'06:20',today:0.5,week:4.0,month:17,six:98,ph:'+919000000005'},
- {n:'Karthik M',age:33,bl:'B+',cls:'Heavy',pr:'Bodybuilding',pl:'Monthly',paid:'27 Oct',due:'27 Nov',fees:'DUE',in:1,t:'07:10',today:0.9,week:5.0,month:20,six:110,chase:1,ph:'+919000000006'},
- {n:'Priya N',age:28,bl:'A+',cls:'Light',pr:'Fitness',pl:'Monthly',paid:'29 Oct',due:'29 Nov',fees:'DUE',in:1,t:'07:48',today:0.7,week:3.0,month:12,six:55,chase:1,ph:'+919000000007'},
- {n:'Vikram S',age:39,bl:'O+',cls:'Middle',pr:'Fitness',pl:'Quarterly',paid:'30 Aug',due:'30 Nov',fees:'DUE',in:1,t:'06:55',today:0.6,week:4.5,month:18,six:102,chase:1,ph:'+919000000008'},
- {n:'Deepa R',age:30,bl:'AB-',cls:'Light',pr:'Shaping',pl:'Monthly',paid:'26 Oct',due:'26 Nov',fees:'DUE',in:0,t:'',today:0,week:2.0,month:9,six:48,chase:1,ph:'+919000000009'},
- {n:'Lakshmi V',age:31,bl:'B-',cls:'Middle',pr:'Fitness',pl:'Monthly',paid:'21 Nov',due:'21 Dec',fees:'PAID',in:1,t:'07:02',today:0.7,week:2.5,month:9,six:41,ph:'+919000000010'},
- {n:'Imran H',age:24,bl:'A-',cls:'Light',pr:'Shaping',pl:'Yearly',paid:'02 Jun',due:'02 Jun',fees:'PAID',in:1,t:'06:35',today:1.1,week:6.5,month:24,six:120,ph:'+919000000011'},
- {n:'Nisha G',age:45,bl:'O+',cls:'Middle',pr:'Fitness',pl:'Quarterly',paid:'30 Sep',due:'30 Dec',fees:'PAID',in:1,t:'07:25',today:0.6,week:3.0,month:12,six:70,ph:'+919000000012'},
- {n:'Suresh B',age:47,bl:'B+',cls:'Heavy',pr:'Bodybuilding',pl:'Yearly',paid:'15 Jan',due:'15 Jan',fees:'PAID',in:1,t:'06:48',today:0.8,week:4.0,month:16,six:95,ph:'+919000000013'},
- {n:'Anita K',age:35,bl:'O+',cls:'Middle',pr:'Fitness',pl:'Quarterly',paid:'01 Sep',due:'01 Dec',fees:'PAID',in:1,t:'07:33',today:0.5,week:2.5,month:11,six:60,chase:1,ph:'+919000000014'},
- {n:'Fatima Z',age:27,bl:'B-',cls:'Light',pr:'Shaping',pl:'Monthly',paid:'18 Nov',due:'18 Dec',fees:'PAID',in:1,t:'07:19',today:0.9,week:4.5,month:17,six:72,ph:'+919000000015'}
+ {n:'Arjun K',g:'M',age:29,bl:'B+',cls:'Heavy',pr:'Bodybuilding',pl:'Quarterly',paid:'02 Oct',due:'02 Jan',fees:'PAID',in:1,t:'06:42',today:1.2,week:6.0,month:22,six:131,ph:'+919000000001'},
+ {n:'Divya R',g:'F',age:26,bl:'AB+',cls:'Light',pr:'Shaping',pl:'Monthly',paid:'05 Nov',due:'05 Dec',fees:'PAID',in:1,t:'07:55',today:1.0,week:5.5,month:19,six:64,ph:'+919000000002'},
+ {n:'Sanjay P',g:'M',age:37,bl:'O-',cls:'Heavy',pr:'Bodybuilding',pl:'Quarterly',paid:'19 Aug',due:'19 Nov',fees:'DUE',in:1,t:'07:58',today:1.5,week:7.5,month:26,six:142,ph:'+919000000003'},
+ {n:'Meera S',g:'F',age:34,bl:'O+',cls:'Light',pr:'Shaping',pl:'Monthly',paid:'28 Oct',due:'28 Nov',fees:'DUE',in:1,t:'07:41',today:0.8,week:3.5,month:14,six:76,ph:'+919000000004'},
+ {n:'Ravi T',g:'M',age:41,bl:'A+',cls:'Middle',pr:'Fitness',pl:'Yearly',paid:'10 Mar',due:'10 Mar',fees:'PAID',in:1,t:'06:20',today:0.5,week:4.0,month:17,six:98,ph:'+919000000005'},
+ {n:'Karthik M',g:'M',age:33,bl:'B+',cls:'Heavy',pr:'Bodybuilding',pl:'Monthly',paid:'27 Oct',due:'27 Nov',fees:'DUE',in:1,t:'07:10',today:0.9,week:5.0,month:20,six:110,chase:1,ph:'+919000000006'},
+ {n:'Priya N',g:'F',age:28,bl:'A+',cls:'Light',pr:'Fitness',pl:'Monthly',paid:'29 Oct',due:'29 Nov',fees:'DUE',in:1,t:'07:48',today:0.7,week:3.0,month:12,six:55,chase:1,ph:'+919000000007'},
+ {n:'Vikram S',g:'M',age:39,bl:'O+',cls:'Middle',pr:'Fitness',pl:'Quarterly',paid:'30 Aug',due:'30 Nov',fees:'DUE',in:1,t:'06:55',today:0.6,week:4.5,month:18,six:102,chase:1,ph:'+919000000008'},
+ {n:'Deepa R',g:'F',age:30,bl:'AB-',cls:'Light',pr:'Shaping',pl:'Monthly',paid:'26 Oct',due:'26 Nov',fees:'DUE',in:0,t:'',today:0,week:2.0,month:9,six:48,chase:1,ph:'+919000000009'},
+ {n:'Lakshmi V',g:'F',age:31,bl:'B-',cls:'Middle',pr:'Fitness',pl:'Monthly',paid:'21 Nov',due:'21 Dec',fees:'PAID',in:1,t:'07:02',today:0.7,week:2.5,month:9,six:41,ph:'+919000000010'},
+ {n:'Imran H',g:'M',age:24,bl:'A-',cls:'Light',pr:'Shaping',pl:'Yearly',paid:'02 Jun',due:'02 Jun',fees:'PAID',in:1,t:'06:35',today:1.1,week:6.5,month:24,six:120,ph:'+919000000011'},
+ {n:'Nisha G',g:'F',age:45,bl:'O+',cls:'Middle',pr:'Fitness',pl:'Quarterly',paid:'30 Sep',due:'30 Dec',fees:'PAID',in:1,t:'07:25',today:0.6,week:3.0,month:12,six:70,ph:'+919000000012'},
+ {n:'Suresh B',g:'M',age:47,bl:'B+',cls:'Heavy',pr:'Bodybuilding',pl:'Yearly',paid:'15 Jan',due:'15 Jan',fees:'PAID',in:1,t:'06:48',today:0.8,week:4.0,month:16,six:95,ph:'+919000000013'},
+ {n:'Anita K',g:'F',age:35,bl:'O+',cls:'Middle',pr:'Fitness',pl:'Quarterly',paid:'01 Sep',due:'01 Dec',fees:'PAID',in:1,t:'07:33',today:0.5,week:2.5,month:11,six:60,chase:1,ph:'+919000000014'},
+ {n:'Fatima Z',g:'F',age:27,bl:'B-',cls:'Light',pr:'Shaping',pl:'Monthly',paid:'18 Nov',due:'18 Dec',fees:'PAID',in:1,t:'07:19',today:0.9,week:4.5,month:17,six:72,ph:'+919000000015'}
 ];
+/* Task 4: a detection box may only claim what a person detector + tracker can: class, track id, confidence. */
+function detLabel(track,t){const c=0.935+0.025*Math.sin(t*0.9+track.length);return 'PERSON · TRACK #'+track+' · '+c.toFixed(2);}
+/* Track on CAM-02 and the check-in that links it to a member record. subject.g is what the camera shows
+   (the clip's person is male); the panel refuses any record whose sex disagrees, so a wrong-person match
+   can never be displayed. */
+const GTRACK={id:'07',cam:'CAM-02 · FREE WEIGHTS',subject:{g:'M'},checkin:{member:'Arjun K',at:'06:42',via:'CAM-01 entry · card swipe'}};
+const MPROF={
+ 'Arjun K':{guardian:'K. Ramesh (father)',emerg:'K. Ramesh · +91 90000 10101',interests:'Powerlifting, weekend cycling',wt:76,ht:1.76,diet:'High-protein plan · 2,800 kcal a day · 160 g protein · 5 meals'}
+};
+function bmiOf(p){if(!p||!p.wt||!p.ht)return null;const v=p.wt/(p.ht*p.ht);return {v:v.toFixed(1),band:v<18.5?'below healthy range':v<25?'healthy range':v<30?'above healthy range':'well above healthy range'};}
+function memberPanel(){
+ const r=GMEM.find(m=>m.n===GTRACK.checkin.member),p=r&&MPROF[r.n];
+ const head=`<div class="mrec-h"><div class="cap">MEMBER RECORD · MATCHED VIA CHECK-IN</div><span class="badge b-ok">TRACK #${GTRACK.id}</span></div>`;
+ if(!r||!p||r.g!==GTRACK.subject.g){return `<div class="mrec block">${head}<div class="mrec-no">Track #${GTRACK.id} is not matched. The check-in record does not agree with the person on ${esc(GTRACK.cam)}, so no member details are shown.</div></div>`;}
+ const b=bmiOf(p);
+ const kv=[['Name',r.n],['Age',r.age+' yrs'],['Sex',r.g==='M'?'Male':'Female'],['Blood group',r.bl],['Parent / guardian',p.guardian],['Emergency contact',p.emerg],['Interests',p.interests],['Weight',p.wt+' kg · '+Math.round(p.ht*100)+' cm'],['BMI',b?b.v+' · '+b.band:'Not on file'],['Diet chart followed',p.diet]];
+ return `<div class="mrec block">${head}<div class="mrec-src">Track #${GTRACK.id} on ${esc(GTRACK.cam)} linked to the ${esc(GTRACK.checkin.via)} at ${GTRACK.checkin.at}. The name comes from the check-in, never from the camera. Demo record.</div><dl class="mrec-kv">${kv.map(k=>`<div class="${/Diet|Emergency|Interests|guardian/.test(k[0])?'w2':''}"><dt>${esc(k[0])}</dt><dd>${esc(k[1])}</dd></div>`).join('')}</dl></div>`;
+}
 const WB={0:[330,262,96,486],4:[330,266,96,482],14:[445,150,58,490],20:[452,250,55,486],24:[456,276,52,484],29.6:[452,270,56,486]};
 const MB={0:[602,282,96,486],4:[602,286,96,482],14:[570,150,62,490],20:[516,256,58,486],24:[520,278,55,484],29.6:[516,270,58,486]};
 MODULES.promember={kind:'camera',name:'ProMember AI',user:'Gym owner',
+ sidePanel:()=>memberPanel(),
  greet:h=>`Good ${part(h)}. Here is your gym at <span class="num" data-hm>${nowHM()}</span>.`,
  feeds:{big:{src:'media/gym_weights.mp4',label:'CAM-02 · FREE WEIGHTS'},smalls:[{src:'media/gym_entry.mp4',label:'CAM-01 · ENTRY',flag:'1 entry needs a look · two on one swipe',flagAct:{title:'Two people on one swipe · entry 07:58',name:'Entry 07:58',what:'Sent to front desk to check',ch:'Front desk',msg:'One swipe at 07:58 let in two people. Ask the front desk to check the entry clip, confirm the second person, and add a note to the member record.'}},{src:'media/gym_cardio.mp4',label:'CAM-03 · CARDIO',det:'Cardio zone, 9 active'}]},
  overlay:(ox,t)=>{
   // Shirtless male member doing a slow deadlift: one box, keyframed to track the stand/bend cycle (clip ~28.5s).
   const K={0:[410,86,574,492],8:[440,100,610,494],12:[384,200,614,500],15:[384,238,612,502],19:[420,96,588,490],28:[410,86,574,492]};
   const b=lerpKF(K,t);oBox(ox,b[0],b[1],b[2],b[3],OVL.ctx());
-  oTag(ox,b[0],Math.max(0,b[1]-26),['MEMBER · ARJUN K'],OVL.ctx());
+  // Box shows only what a detector + tracker can claim. Identity lives in the member panel, linked via check-in.
+  oTag(ox,b[0],Math.max(0,b[1]-26),[detLabel(GTRACK.id,t)],OVL.ctx());
   oChip(ox,['ProMember AI · on the floor','2 members inside with fees due'],{col:OVL.warn()});
  },
  pains:[
@@ -216,7 +236,7 @@ MODULES.proshield={kind:'camera',name:'ProShield AI',user:'Loss prevention',
   // Shopper at the self-checkout, centre of frame: one box, keyframed to follow the lean left/right (clip 40s).
   const K={0:[380,36,660,540],10:[430,28,700,540],20:[360,44,640,540],30:[450,26,720,540],40:[380,36,660,540]};
   const b=lerpKF(K,t);oBox(ox,b[0],b[1],b[2],b[3],OVL.ctx());
-  oTag(ox,b[0],Math.max(0,b[1]-26),['PERSON · LANE 3'],OVL.ctx());
+  oTag(ox,b[0],Math.max(0,b[1]-26),[detLabel('14',t)],OVL.ctx());
   oChip(ox,['ProShield AI · self-checkout','Item not scanned · case C-1043','Sent for review'],{col:OVL.fault(),corner:'br'});
  },
  pains:[
@@ -358,14 +378,17 @@ function renderLive(){
  /* Task 5 layout: cameras first (top), stat tiles beside them, then timeline, live analytics, ask + register below */
  $('s-live').innerHTML=`
  <div class="top">
+ <div class="topl">
  <div class="cams">
   <div class="feedbig"><video id="vid" src="${C.feeds.big.src}" muted loop autoplay playsinline></video><canvas id="ov" width="960" height="540"></canvas><div class="live" style="position:absolute;right:8px;top:8px;z-index:3;background:rgba(0,0,0,.55);padding:3px 9px;border-radius:999px;color:#fff"><span class="pd"></span>LIVE</div><div class="camlbl">${C.feeds.big.label}</div></div>
   <div class="smallcol">${smalls}</div>
  </div>
- <div class="side"><h1 id="greet" class="greet2">${C.greet(new Date().getHours())}</h1><div class="pains" id="pains"></div></div>
- </div>
  <div class="tl"><div class="cap">TODAY ON ONE LINE · DRAG TO REPLAY ANY MOMENT ON THE CAMERAS ABOVE</div>
   <svg id="tl" viewBox="0 0 1290 50" role="img" aria-label="Timeline of the day">${C.timeline}<rect id="tlhead" x="478" y="0" width="3" height="32" style="fill:var(--a1)"></rect><text x="6" y="46" font-size="12" style="fill:var(--ink2)">05:00</text><text x="320" y="46" font-size="12" style="fill:var(--ink2)">09:00</text><text x="636" y="46" font-size="12" style="fill:var(--ink2)">13:00</text><text x="952" y="46" font-size="12" style="fill:var(--ink2)">17:00</text><text x="1240" y="46" font-size="12" style="fill:var(--ink2)">21:00</text></svg></div>
+ ${C.sidePanel?'<div class="pains pains4" id="pains"></div>':''}
+ </div>
+ <div class="side"><h1 id="greet" class="greet2">${C.greet(new Date().getHours())}</h1>${C.sidePanel?C.sidePanel():'<div class="pains" id="pains"></div>'}</div>
+ </div>
  ${window.LiveViz?LiveViz.panel(cur):''}
  <div class="askbar"><div class="cap">ASK · PICK A QUESTION</div><div class="askq" id="askq"></div></div>
  <div id="askresult" class="askresult" hidden></div>
