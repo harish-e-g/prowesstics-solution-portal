@@ -58,9 +58,8 @@ main{padding:20px 28px 32px;display:flex;flex-direction:column;gap:18px;max-widt
 
 /* KPI tiles */
 .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
-.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;position:relative;overflow:hidden}
-.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent)}
-.kpi.hl::before{background:var(--accent2)}
+/* .kpi = shared .stile tile (../../stat-tile.css): chrome + accent bar come from there */
+.kpi{display:block;padding:14px 16px 14px 20px}
 .kpi .lbl{font-size:11.5px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
 .kpi .val{font-size:26px;font-weight:600;margin-top:4px;color:var(--ink);font-variant-numeric:tabular-nums}
 .kpi .sub{font-size:12px;color:var(--ink-3);margin-top:2px}
@@ -236,7 +235,7 @@ dialog h2{font-size:17px;color:var(--ink);margin-bottom:10px}
 .prog{height:6px;background:var(--surface-2);border-radius:3px;margin-top:8px;overflow:hidden;position:relative}
 .prog i{display:block;height:100%;background:var(--s1);border-radius:3px;transition:width .4s}
 .prog b{position:absolute;top:-3px;width:2px;height:12px;background:var(--ink-3)}
-.kpi .val.ng{color:var(--crit)}
+.kpi .val.ng{color:var(--ink)} /* shared tile: number stays in ink; NG state shown on the accent bar */
 .tick{transition:color .3s}
 
 .grid-live{display:grid;grid-template-columns:1fr 1.25fr;gap:18px}
@@ -424,14 +423,13 @@ b,strong,th,h1,h2,h3{font-weight:600}
 [hidden]{display:none !important}
 
 /* ===== Part A · glossy dark-glass restyle on the REV8 token system (surface only) ===== */
-.panel, .kpi, .chart-box, .gauge, .card, .drawer, .dlg { border-radius: 16px; }
-.panel, .chart-box, .kpi {
+.panel, .chart-box, .gauge, .card, .drawer, .dlg { border-radius: 16px; }
+.panel, .chart-box {
   background: linear-gradient(150deg, var(--card1), var(--card2) 55%), var(--bg1);
   -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2);
   border: 1px solid var(--line);
   box-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 10px 26px var(--shadow), 0 2px 6px rgba(0,0,0,.25);
 }
-.kpi { box-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 8px 20px rgba(0,0,0,.3); }
 /* Glossy chrome: translucent dark glass for drawer / dialog / download menu */
 .drawer, dialog, .dl-menu {
   background: linear-gradient(150deg, var(--card1), var(--card2) 55%), var(--bg1);

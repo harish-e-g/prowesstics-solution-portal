@@ -239,7 +239,7 @@ function renderKpis(){
   const sp=[ mk(all.map(x=>x.yield*100),SERIES[0],"Material yield by month",P1), mk(all.map(x=>x.scrap*100),SERIES[1],"Scrap % by month",P2),
     mk(all.map(x=>x.waste),SERIES[2],"Wastage kg by month",KG), mk(all.map(x=>x.cost),SERIES[1],"Scrap cost by month",inr),
     mk(all.map(x=>x.good),SERIES[0],"Good parts by month",N0), mk(all.map(x=>x.rejRate*100),STATUS.crit,"Rejection rate by month",P2) ];
-  $("kpis").innerHTML = tiles.map(([l,v,s,hl],k)=>`<div class="kpi${hl?" hl":""}"><div class="lbl">${l}</div><div class="val">${v}</div><div class="sub">${s}</div>${sp[k]}</div>`).join("");
+  $("kpis").innerHTML = tiles.map(([l,v,s,hl],k)=>`<div class="kpi stile ${hl?"hl acc-amber":"acc-lime"}"><div class="lbl">${l}</div><div class="val">${v}</div><div class="sub">${s}</div>${sp[k]}</div>`).join("");
 }
 
 /* ---------- Production details (line cards) ---------- */

@@ -183,7 +183,7 @@ function renderKpis(){
     VIZ.spark(M.map(x=>x.go+x.ng? x.ng/(x.go+x.ng)*100:null), ngPct>USL?C.ng:C.sub,{caption:"NG % per minute",x0,x1,fmt:p2,tips:tl,ref:USL,refLabel:"USL"}),
     VIZ.spark(M.map(x=>x.go+x.ng),C.sub,{caption:"Parts per minute",x0,x1,fmt:n0,tips:tl,ref:planMin,refLabel:"Plan"}),
     VIZ.spark(cumCost,C.warn,{caption:"Cumulative scrap cost",x0,x1,fmt:inr,tips:tl}) ];
-  $("lvKpis").innerHTML = tiles.map(([l,v,s,hl,cls],k)=>`<div class="kpi${hl?" hl":""}"><div class="lbl">${l}</div><div class="val ${cls}">${v}</div><div class="sub">${s}</div>${sp[k]}</div>`).join("");
+  $("lvKpis").innerHTML = tiles.map(([l,v,s,hl,cls],k)=>`<div class="kpi stile ${/\bng\b/.test(cls||"")?"acc-coral":hl?"hl acc-amber":"acc-lime"}"><div class="lbl">${l}</div><div class="val ${cls}">${v}</div><div class="sub">${s}</div>${sp[k]}</div>`).join("");
   // gauges
   const att = expected? n/expected*100 : 100, fpy = n? t.go/n*100 : 100;
   let ts=0,ta=0; RMS.forEach(r=>{const m=rmOf(r.id); ts+=m.set; ta+=m.actual;}); const my = ta? ts/ta*100 : 100;
