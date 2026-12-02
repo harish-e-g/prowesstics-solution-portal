@@ -459,26 +459,12 @@ body {
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
 }
-.mini-card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 16px;
-  cursor: pointer;
-  transition: border-color 0.2s, transform 0.2s;
-  position: relative;
-  overflow: hidden;
-}
-.mini-card:hover { border-color: var(--accent); transform: translateY(-2px); }
-.mini-card::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 3px;
-}
-.mini-card.green-card::before  { background: var(--green); }
-.mini-card.yellow-card::before { background: var(--yellow); }
-.mini-card.red-card::before    { background: var(--red); }
+/* .mini-card = shared .stile tile (../../stat-tile.css): chrome + left accent bar come from there */
+.mini-card { display: block; padding: 16px 16px 16px 20px; cursor: pointer; transition: border-color 0.2s, transform 0.2s; --tile-accent: var(--a2, #8EE3EF); }
+.mini-card:hover { transform: translateY(-2px); }
+.mini-card.green-card  { --tile-accent: var(--green); }
+.mini-card.yellow-card { --tile-accent: var(--yellow); }
+.mini-card.red-card    { --tile-accent: var(--red); }
 
 .mini-card-header {
   display: flex;
@@ -660,11 +646,10 @@ body {
 
 /* ── SPC INDICES ──────────────────────────────────────────────────────────── */
 .spc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+/* .spc-item = shared .stile tile (../../stat-tile.css) */
 .spc-item {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 12px;
+  display: block;
+  padding: 12px 12px 12px 16px;
   text-align: center;
 }
 .spc-item .spc-name { font-size: 10px; color: var(--sub); text-transform: uppercase; letter-spacing: 0.5px; }
@@ -673,7 +658,7 @@ body {
   font-weight: 800;
   margin: 4px 0 4px;
   line-height: 1;
-  color: #fff;
+  color: var(--ink, #fff);
 }
 .spc-item .spc-status {
   font-size: 10px;
@@ -856,8 +841,8 @@ body {
 }
 
 /* ===== Part A · glass / glossy restyle to match the Prowesstics portal (dark, surface only) ===== */
-.card, .mini-card, .status-kpi, .alert-item, .alert-drawer, .spc-item, .toast { border-radius: 16px; }
-.card, .mini-card {
+.card, .status-kpi, .alert-item, .alert-drawer, .toast { border-radius: 16px; }
+.card {
   background: linear-gradient(150deg, var(--card1), var(--card2) 55%);
   -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2);
   border: 1px solid var(--line);

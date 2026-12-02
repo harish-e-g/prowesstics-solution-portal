@@ -826,9 +826,12 @@ function renderSPC(spc) {
     if (!el) return;
     el.textContent = val !== undefined && val !== null ? val.toFixed(3) : '·';
     const st = capabilityStatus(val);
-    el.style.color = st.cls === 'badge-green' ? 'var(--green)' :
+    // shared tile: number stays in ink, the status colour goes on the left accent bar only
+    const tile = el.closest('.stile');
+    if (tile) tile.style.setProperty('--tile-accent',
+                     st.cls === 'badge-green' ? 'var(--green)' :
                      st.cls === 'badge-yellow' ? 'var(--yellow)' :
-                     st.cls === 'badge-red'    ? 'var(--red)' : '#fff';
+                     st.cls === 'badge-red'    ? 'var(--red)' : 'var(--a2, #8EE3EF)');
     if (sel) {
       sel.textContent = st.label;
       sel.className   = 'spc-status ' + st.cls;
@@ -934,7 +937,7 @@ function renderAllMachines(summaries) {
     miniCards.innerHTML = summaries.map(s => {
       const cardCls = s.cpk === null ? '' : s.cpk >= 1.33 ? 'green-card' : s.cpk >= 1.0 ? 'yellow-card' : 'red-card';
       return `
-        <div class="mini-card ${cardCls} fade-in" onclick="switchMachine('${s.machine_id}')">
+        <div class="mini-card stile ${cardCls} fade-in" onclick="switchMachine('${s.machine_id}')">
           <div class="mini-card-header">
             <div>
               <div class="mini-card-id">${s.machine_id}</div>
@@ -943,9 +946,9 @@ function renderAllMachines(summaries) {
             <span class="status-badge ${cpkClass(s.cpk).cls}" style="font-size:10px">${cpkClass(s.cpk).label}</span>
           </div>
           <div class="mini-card-stats">
-            <div class="mini-stat"><div class="sv" style="color:#fff">${s.total}</div><div class="sl">Total</div></div>
-            <div class="mini-stat"><div class="sv" style="color:var(--green)">${s.pass}</div><div class="sl">Pass</div></div>
-            <div class="mini-stat"><div class="sv" style="color:var(--red)">${s.ng}</div><div class="sl">NG</div></div>
+            <div class="mini-stat"><div class="sv" style="color:var(--ink,#fff)">${s.total}</div><div class="sl">Total</div></div>
+            <div class="mini-stat"><div class="sv" style="color:var(--ink,#fff)">${s.pass}</div><div class="sl">Pass</div></div>
+            <div class="mini-stat"><div class="sv" style="color:var(--ink,#fff)">${s.ng}</div><div class="sl">NG</div></div>
           </div>
         </div>
       `;
