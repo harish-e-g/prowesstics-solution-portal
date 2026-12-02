@@ -1,0 +1,39 @@
+/* ===== Shared stat tile (Task 1) =====================================
+   ONE component for every stat/KPI card in the portal and its embedded apps.
+   Quiet dark-glass card + 4px coloured accent bar on the left edge only.
+   Number and label stay in ink colours; only the bar carries the accent.
+   Used by: portal camera modules (ProMember, ProInspect, ProWMS, ProShield,
+   ProSafe), portal dashboard widgets, ProScan, ProYield, ProTrace, ProSPC.
+   Apps may override --tile-bg / --tile-line (e.g. a light theme) and
+   --tile-accent; nothing else should restyle the tile chrome.
+   ==================================================================== */
+.stile{
+  --tile-accent:var(--a1,#C8F560);
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;gap:6px;text-align:left;
+  background:var(--tile-bg,rgba(255,255,255,.05));
+  border:1px solid var(--tile-line,rgba(255,255,255,.1));
+  border-radius:var(--tile-r,14px);
+  padding:14px 16px 14px 20px;
+  color:var(--ink,#F1F3EC);
+  background-image:none;box-shadow:none;
+}
+.stile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;right:auto;height:auto;background:var(--tile-accent)}
+
+/* accent variants (portal palette tokens, with fallbacks for apps that do not load theme.js) */
+.stile.acc-lime  {--tile-accent:var(--a1,#C8F560)}
+.stile.acc-teal  {--tile-accent:var(--a2,#8EE3EF)}
+.stile.acc-violet{--tile-accent:var(--a3,#D9C2FF)}
+.stile.acc-amber {--tile-accent:var(--a4,#FFB36B)}
+.stile.acc-coral {--tile-accent:var(--a5,#FF8A8A)}
+
+/* shared typography slots (optional; apps with their own child classes keep them) */
+.stile .st-cap{font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2,#AEB4A6)}
+.stile .st-val{font-size:30px;font-weight:800;line-height:1.05;color:var(--ink,#F1F3EC);font-variant-numeric:tabular-nums}
+.stile .st-sub{font-size:12.5px;color:var(--ink3,#7F8576)}
+
+/* interactive tiles (buttons that filter a register) */
+button.stile,.stile[onclick]{cursor:pointer;font:inherit;transition:border-color .15s,background-color .15s}
+button.stile:hover,.stile[onclick]:hover{background-color:var(--tile-bg-hover,rgba(255,255,255,.08))}
+.stile.sel{border-color:var(--tile-accent);box-shadow:0 0 0 1px var(--tile-accent) inset}
+button.stile:focus-visible{outline:2px solid var(--tile-accent);outline-offset:2px}

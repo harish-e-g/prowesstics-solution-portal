@@ -140,7 +140,7 @@ window.renderProScan=function(){
 function status(s){const el=$('psstatus');if(el)el.innerHTML=s;}
 function result(h){const el=$('psresult');if(el)el.innerHTML=h;}
 function err(m){status(`<span style="color:var(--danger);font-weight:800">${esc(m)}</span>`);}
-function tiles(arr){return `<div class="kv" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${arr.map(k=>`<div class="k"><div class="cap">${esc(k[0])}</div><b>${k[1]}</b></div>`).join('')}</div>`;}
+function tiles(arr){return `<div class="kv" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${arr.map(k=>`<div class="k stile"><div class="cap">${esc(k[0])}</div><b>${k[1]}</b></div>`).join('')}</div>`;}
 
 function route(file){
  result('');

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prowesstics Solution Portal</title>
 <link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="stat-tile.css">
 <script src="theme.js"></script>
 <style>
 :root{
@@ -55,14 +56,12 @@ a{color:inherit}
 .askq button{font-size:12.5px;font-weight:700;border:1px solid var(--line);padding:4px 8px;color:var(--ink);background:var(--card1)}
 .askq button:hover,.askq button.on{background:var(--a1);color:var(--onAccent);border-color:var(--a1)}
 .pains{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.pain{padding:14px 16px;display:flex;flex-direction:column;gap:6px;cursor:pointer;color:var(--onAccent);text-align:left;border:3px solid transparent}
-.pain.sel{border-color:rgba(0,0,0,.55)}
-.pain .pc{font-size:12px;font-weight:800;letter-spacing:.1em}
+/* .pain = shared .stile tile (stat-tile.css); only layout/typography here */
+.pain .pc{font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--ink2)}
 .pain .pr{display:flex;align-items:center;gap:12px}
-.pain .pn{font-size:48px;font-weight:800;line-height:1}
-.pain .pt{font-size:16.5px;font-weight:800;line-height:1.2}
-.pain .pd{font-size:13px;font-weight:500}
-.p-coral{background:var(--a5)}.p-amber{background:var(--a4)}.p-teal{background:var(--a2)}.p-green{background:var(--a1)}
+.pain .pn{font-size:44px;font-weight:800;line-height:1;color:var(--ink)}
+.pain .pt{font-size:16px;font-weight:800;line-height:1.2;color:var(--ink)}
+.pain .pd{font-size:13px;font-weight:500;color:var(--ink3)}
 .cams{display:flex;gap:12px;align-items:stretch}
 .feedbig{position:relative;width:600px;flex:none;background:#000;overflow:hidden;aspect-ratio:16/9}
 .feedbig video,.feedbig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -138,7 +137,7 @@ td .nm{font-weight:800}
 .sheet .sb{padding:16px 18px;display:flex;flex-direction:column;gap:14px}
 .x{font-size:22px;font-weight:800;color:var(--ink);line-height:1;padding:2px 8px}
 .kv{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.kv .k{padding:10px 12px}
+.kv .k{padding:10px 12px 10px 16px;gap:2px}
 .kv .k .cap{margin-bottom:3px}
 .kv .k b{font-size:18px;font-weight:800}
 .draft{max-width:560px}
@@ -156,7 +155,7 @@ td .nm{font-weight:800}
 @media (max-width:520px){.pains{grid-template-columns:1fr}.smallcol{flex-direction:column}.kv{grid-template-columns:1fr 1fr}.topbar{padding:8px 10px}.wrap{padding:12px 10px 32px}.subnav{padding:0 10px}}
 
 /* ===== Glossy dark-glass surface system (REV8 tokens) ===== */
-.ask,.rail,.block,.tl,.heat,.tablewrap,.askresult,.kv .k{
+.ask,.rail,.block,.tl,.heat,.tablewrap,.askresult{
  border-radius:var(--r-card);
  background:linear-gradient(150deg,var(--card1),var(--card2) 55%);
  -webkit-backdrop-filter:blur(22px) saturate(150%); backdrop-filter:blur(22px) saturate(150%);
@@ -165,8 +164,6 @@ td .nm{font-weight:800}
 }
 .tablewrap{overflow:hidden; overflow-x:auto}
 .feedbig,.feedsm{border-radius:var(--r-card); overflow:hidden; box-shadow:0 12px 30px var(--shadow), 0 2px 6px rgba(0,0,0,.4)}
-.pain{border-radius:var(--r-card); background-image:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%); box-shadow:0 1px 0 rgba(255,255,255,.28) inset, 0 10px 26px var(--shadow)}
-.pain.sel{box-shadow:0 0 0 3px rgba(0,0,0,.55), 0 10px 26px var(--shadow)}
 .sheet{border-radius:22px; overflow:hidden; background:linear-gradient(150deg,rgba(255,255,255,.06),rgba(255,255,255,.02) 55%),var(--bg1); -webkit-backdrop-filter:blur(24px) saturate(1.3); backdrop-filter:blur(24px) saturate(1.3); border:1px solid var(--line); box-shadow:0 1px 0 rgba(255,255,255,.08) inset, 0 30px 70px rgba(0,0,0,.7)}
 .btn,.filters button,.ansclear,.newtab{border-radius:var(--r-btn)}
 .askq button,.tabs button,.badge,.chip,.askresult .ansx,.filters button{border-radius:var(--r-pill)}
@@ -208,7 +205,7 @@ td .nm{font-weight:800}
 .ring .rv{font-size:30px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 .ring .rl{font-size:11px;color:var(--sub);font-weight:700;text-align:center;max-width:120px}
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
-.kpi .ki{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.kpi .ki{padding:10px 12px 10px 16px;gap:3px}
 .kpi .kv{font-size:21px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 .kpi .kl{font-size:11px;color:var(--sub);font-weight:700}
 .legend2{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--sub);margin-top:2px}

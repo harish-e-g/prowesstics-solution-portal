@@ -63,10 +63,10 @@ MODULES.promember={kind:'camera',name:'ProMember AI',user:'Gym owner',
   oChip(ox,['ProMember AI · on the floor','2 members inside with fees due'],{col:OVL.warn()});
  },
  pains:[
-  {cls:'p-coral',cap:'MONEY NOT COLLECTED',n:()=>GMEM.filter(m=>m.in&&m.fees==='DUE').length,t:'inside with fees due',d:()=>GMEM.filter(m=>m.in&&m.fees==='DUE').map(m=>m.n).join(', '),f:m=>m.in&&m.fees==='DUE'},
-  {cls:'p-amber',cap:'RENEWALS TO CHASE',n:()=>GMEM.filter(m=>m.chase||m.fees==='DUE').length,t:'fall due this week',d:'Chase before the month closes',f:m=>m.chase||m.fees==='DUE'},
-  {cls:'p-teal',cap:'FLOOR AND STAFFING',n:()=>GMEM.filter(m=>m.in).length,t:'on the floor now',d:'Peak today 31 at 07:00',f:m=>m.in},
-  {cls:'p-green',cap:'MISUSE',n:1,t:'entry needs a look',d:'Two people on one swipe',f:m=>m.n==='Sanjay P'||m.n==='Meera S'}
+  {cls:'acc-coral',cap:'MONEY NOT COLLECTED',n:()=>GMEM.filter(m=>m.in&&m.fees==='DUE').length,t:'inside with fees due',d:()=>GMEM.filter(m=>m.in&&m.fees==='DUE').map(m=>m.n).join(', '),f:m=>m.in&&m.fees==='DUE'},
+  {cls:'acc-amber',cap:'RENEWALS TO CHASE',n:()=>GMEM.filter(m=>m.chase||m.fees==='DUE').length,t:'fall due this week',d:'Chase before the month closes',f:m=>m.chase||m.fees==='DUE'},
+  {cls:'acc-teal',cap:'FLOOR AND STAFFING',n:()=>GMEM.filter(m=>m.in).length,t:'on the floor now',d:'Peak today 31 at 07:00',f:m=>m.in},
+  {cls:'acc-lime',cap:'MISUSE',n:1,t:'entry needs a look',d:'Two people on one swipe',f:m=>m.n==='Sanjay P'||m.n==='Meera S'}
  ],
  asks:[['Who has not paid and is inside now?',m=>m.in&&m.fees==='DUE'],['Whose renewal falls due this week?',m=>m.chase||m.fees==='DUE'],['Who is inside right now?',m=>m.in],['Who are the bodybuilding members?',m=>m.pr==='Bodybuilding'],['Who trained over 20 hours this month?',m=>m.month>20],['Who is on a yearly plan?',m=>m.pl==='Yearly'],['Who has not come this week?',m=>m.week<3],['Show every member',()=>true]],
  cols:[{h:'MEMBER',g:m=>`<span class="nm">${m.n}</span>`},{h:'AGE',g:m=>m.age},{h:'BLOOD',g:m=>m.bl},{h:'CLASS',g:m=>m.cls},{h:'PRACTICE',g:m=>m.pr},{h:'PLAN',g:m=>m.pl},{h:'LAST PAID',g:m=>m.paid},{h:'NEXT DUE',g:m=>m.due},{h:'FEES',g:m=>badge(m.fees==='PAID'?'b-ok':'b-bad',m.fees)},{h:'TODAY',g:m=>m.today.toFixed(1)+' h',n:1},{h:'WEEK',g:m=>m.week.toFixed(1)+' h',n:1},{h:'MONTH',g:m=>m.month+' h',n:1},{h:'6 MO',g:m=>`<b>${m.six} h</b>`,n:1}],
@@ -82,7 +82,7 @@ MODULES.promember={kind:'camera',name:'ProMember AI',user:'Gym owner',
  record:m=>{
   const kv=[['AGE',m.age],['BLOOD',m.bl],['CLASS',m.cls+'weight'],['PRACTICE',m.pr],['PLAN',m.pl],['LAST PAID',m.paid],['NEXT DUE',m.due],['FEES',m.fees]];
   const rnd=seeded(m.six+m.age);let cells='';for(let i=0;i<26;i++){cells+=`<span class="cell" style="background:${heatColor(Math.min(1,(m.week/8)*(0.5+rnd())))}"></span>`;}
-  return `<div class="kv">${kv.map(k=>`<div class="k"><div class="cap">${k[0]}</div><b>${k[1]}</b></div>`).join('')}</div>`+
+  return `<div class="kv">${kv.map(k=>`<div class="k stile"><div class="cap">${k[0]}</div><b>${k[1]}</b></div>`).join('')}</div>`+
    (m.fees==='DUE'?`<div class="block" style="background:rgba(225,75,75,.14);border-color:var(--a5)"><div style="font-weight:800">Fees due since ${m.due}. Carry the next action.</div><div class="draft"><div class="row">${actBtns(m)}</div></div></div>`:'')+
    `<div><div class="cap" style="margin-bottom:6px">ATTENDANCE · LAST 26 WEEKS</div><div class="heat"><div class="heatrow" style="flex-wrap:wrap;gap:3px">${cells}</div><div class="hx" style="padding-left:0"><span>26 weeks ago</span><span>this week</span></div></div></div>`+
    `<div class="mailv"><div class="mrow"><span>Hours today</span><b>${m.today.toFixed(1)} h</b></div><div class="mrow"><span>This week</span><b>${m.week.toFixed(1)} h</b></div><div class="mrow"><span>This month</span><b>${m.month} h</b></div><div class="mrow"><span>Last six months</span><b>${m.six} h</b></div></div>`;
@@ -116,10 +116,10 @@ MODULES.proinspect={kind:'camera',name:'ProInspect AI',user:'Line supervisor',
   oChip(ox,['ProInspect AI · UNIT #118','Held · 7 of 9 parts present','Missing: long bolt + washer (pos 4)'],{col:OVL.fault()});
  },
  pains:[
-  {cls:'p-coral',cap:'UNITS HELD NOW',n:()=>INUN.filter(u=>u.status==='HELD').length,t:'held at a station',d:()=>INUN.filter(u=>u.status==='HELD').map(u=>u.u).join(', '),f:u=>u.status==='HELD'},
-  {cls:'p-amber',cap:'MOST MISSED PART',n:'Washer',nbig:0,t:'missed most this shift',d:'Position 4, station ST-4',f:u=>/[Ww]asher/.test(u.miss)},
-  {cls:'p-teal',cap:'REPEAT STATION',n:'ST-4',nbig:0,t:'holds cluster here',d:'Shift A, line 2',f:u=>u.st==='ST-4'},
-  {cls:'p-green',cap:'REWORK NOT CLOSED',n:()=>INUN.filter(u=>u.status==='REWORK OPEN').length,t:'awaiting re-check',d:'Older than 15 minutes escalates',f:u=>u.status==='REWORK OPEN'}
+  {cls:'acc-coral',cap:'UNITS HELD NOW',n:()=>INUN.filter(u=>u.status==='HELD').length,t:'held at a station',d:()=>INUN.filter(u=>u.status==='HELD').map(u=>u.u).join(', '),f:u=>u.status==='HELD'},
+  {cls:'acc-amber',cap:'MOST MISSED PART',n:'Washer',nbig:0,t:'missed most this shift',d:'Position 4, station ST-4',f:u=>/[Ww]asher/.test(u.miss)},
+  {cls:'acc-teal',cap:'REPEAT STATION',n:'ST-4',nbig:0,t:'holds cluster here',d:'Shift A, line 2',f:u=>u.st==='ST-4'},
+  {cls:'acc-lime',cap:'REWORK NOT CLOSED',n:()=>INUN.filter(u=>u.status==='REWORK OPEN').length,t:'awaiting re-check',d:'Older than 15 minutes escalates',f:u=>u.status==='REWORK OPEN'}
  ],
  asks:[['Which units are held now?',u=>u.status==='HELD'],['Which part is missed most?',u=>/[Ww]asher/.test(u.miss)],['Which station repeats?',u=>u.st==='ST-4'],['What rework is still open?',u=>u.status==='REWORK OPEN'],['Which units passed first time?',u=>u.status==='PASS'],['Show every unit',()=>true]],
  cols:[{h:'UNIT',g:u=>`<span class="nm">${u.u}</span>`},{h:'WORK ORDER',g:u=>u.wo},{h:'STATION',g:u=>u.st},{h:'PARTS',g:u=>`${u.present} / ${u.total}`,n:1},{h:'MISSING PART',g:u=>u.miss||'·'},{h:'HELD SINCE',g:u=>u.held||'·'},{h:'STATUS',g:u=>statusBadge(u.status)},{h:'CLOSED BY',g:u=>u.by||'·'}],
@@ -136,7 +136,7 @@ MODULES.proinspect={kind:'camera',name:'ProInspect AI',user:'Line supervisor',
  record:u=>{
   const kv=[['UNIT',u.u],['WORK ORDER',u.wo],['STATION',u.st],['PARTS',u.present+' / '+u.total],['HELD SINCE',u.held||'·'],['STATUS',u.status],['CLOSED BY',u.by||'·'],['SHIFT','A']];
   const parts=['Stator','Locating bush x2','Harness clip','Long bolt x4','Washer x4'];
-  return `<div class="kv">${kv.map(k=>`<div class="k"><div class="cap">${k[0]}</div><b>${k[1]}</b></div>`).join('')}</div>`+
+  return `<div class="kv">${kv.map(k=>`<div class="k stile"><div class="cap">${k[0]}</div><b>${k[1]}</b></div>`).join('')}</div>`+
    (u.miss?`<div class="block" style="background:rgba(225,75,75,.14);border-color:var(--a5)"><div style="font-weight:800">Missing child part: ${u.miss}. Carry the next action.</div><div class="draft"><div class="row">${actBtns(u)}</div></div></div>`:'')+
    `<div><div class="cap" style="margin-bottom:6px">BILL OF MATERIALS</div><div class="mailv">${parts.map(p=>`<div class="mrow"><span>${p}</span><b>${(u.miss&&p.toLowerCase().includes(u.miss.toLowerCase().split(' ')[0]))?'MISSING':'present'}</b></div>`).join('')}</div></div>`;
  },
@@ -168,10 +168,10 @@ MODULES.prowms={kind:'camera',name:'ProWMS AI',user:'Stores manager',
   oChip(ox,['ProWMS AI · BAY A-03','Pick mismatch · task PK-2291','Counted 5 of 4 expected'],{col:OVL.fault()});
  },
  pains:[
-  {cls:'p-coral',cap:'PICKS NOT MATCHING TASK',n:()=>WTASK.filter(w=>w.cnt!==w.exp).length,t:'differ from the task',d:()=>WTASK.filter(w=>w.cnt!==w.exp).map(w=>w.task).join(', '),f:w=>w.cnt!==w.exp},
-  {cls:'p-amber',cap:'PALLETS HELD',n:()=>WTASK.filter(w=>w.status==='HELD').length,t:'held at staging',d:'Dispatch blocked until cleared',f:w=>w.status==='HELD'},
-  {cls:'p-teal',cap:'BAYS OVER CAPACITY',n:2,t:'bays over 90 percent',d:'A-03 and A-07',f:w=>w.bay==='A-03'||w.bay==='A-07'},
-  {cls:'p-green',cap:'PEOPLE IN AISLES',n:3,t:'in working aisles now',d:'One pedestrian in aisle A',f:w=>w.bay[0]==='A'}
+  {cls:'acc-coral',cap:'PICKS NOT MATCHING TASK',n:()=>WTASK.filter(w=>w.cnt!==w.exp).length,t:'differ from the task',d:()=>WTASK.filter(w=>w.cnt!==w.exp).map(w=>w.task).join(', '),f:w=>w.cnt!==w.exp},
+  {cls:'acc-amber',cap:'PALLETS HELD',n:()=>WTASK.filter(w=>w.status==='HELD').length,t:'held at staging',d:'Dispatch blocked until cleared',f:w=>w.status==='HELD'},
+  {cls:'acc-teal',cap:'BAYS OVER CAPACITY',n:2,t:'bays over 90 percent',d:'A-03 and A-07',f:w=>w.bay==='A-03'||w.bay==='A-07'},
+  {cls:'acc-lime',cap:'PEOPLE IN AISLES',n:3,t:'in working aisles now',d:'One pedestrian in aisle A',f:w=>w.bay[0]==='A'}
  ],
  asks:[['Which picks do not match the task?',w=>w.cnt!==w.exp],['Which pallets are held?',w=>w.status==='HELD'],['What is in aisle A?',w=>w.bay[0]==='A'],['Which picks matched first time?',w=>w.status==='OK'],['Show every task',()=>true]],
  cols:[{h:'TASK',g:w=>`<span class="nm">${w.task}</span>`},{h:'BAY',g:w=>w.bay},{h:'EXPECTED',g:w=>w.exp,n:1},{h:'COUNTED',g:w=>w.cnt,n:1},{h:'STATUS',g:w=>statusBadge(w.status)},{h:'PICKER',g:w=>w.picker},{h:'HELD SINCE',g:w=>w.held||'·'}],
@@ -187,7 +187,7 @@ MODULES.prowms={kind:'camera',name:'ProWMS AI',user:'Stores manager',
  rail:()=>WTASK.filter(w=>w.status==='HELD'||w.cnt!==w.exp).map(w=>({row:w,name:w.task,time:w.held,badge:statusBadge(w.status),line:`Bay ${w.bay} · ${w.picker}`,right:`Expected ${w.exp}, counted ${w.cnt}`,rightb:w.cnt>w.exp?'over by '+(w.cnt-w.exp):'short by '+(w.exp-w.cnt),alert:1})),
  record:w=>{
   const kv=[['TASK',w.task],['BAY',w.bay],['EXPECTED',w.exp],['COUNTED',w.cnt],['STATUS',w.status],['PICKER',w.picker],['HELD SINCE',w.held||'·'],['AISLE',w.bay[0]]];
-  return `<div class="kv">${kv.map(k=>`<div class="k"><div class="cap">${k[0]}</div><b>${k[1]}</b></div>`).join('')}</div>`+
+  return `<div class="kv">${kv.map(k=>`<div class="k stile"><div class="cap">${k[0]}</div><b>${k[1]}</b></div>`).join('')}</div>`+
    (w.status==='HELD'?`<div class="block" style="background:rgba(225,75,75,.14);border-color:var(--a5)"><div style="font-weight:800">Count differs from the task. Carry the next action.</div><div class="draft"><div class="row">${actBtns(w)}</div></div></div>`:'');
  },
  insightTitle:'BAY OCCUPANCY · AISLE A',
@@ -220,10 +220,10 @@ MODULES.proshield={kind:'camera',name:'ProShield AI',user:'Loss prevention',
   oChip(ox,['ProShield AI · self-checkout','Item not scanned · case C-1043','Sent for review'],{col:OVL.fault(),corner:'br'});
  },
  pains:[
-  {cls:'p-coral',cap:'ITEMS NOT SCANNED',n:()=>SCASE.length,t:'flags today',d:'All sent for a staff check',f:()=>true},
-  {cls:'p-amber',cap:'CASES WAITING REVIEW',n:()=>SCASE.filter(c=>c.status==='REVIEW').length,t:'need a human to check',d:'Lane 3, this hour',f:c=>c.status==='REVIEW'},
-  {cls:'p-teal',cap:'TILL WITH MOST CASES',n:'Lane 3',nbig:0,t:'most flags today',d:'5 of 8 cases',f:c=>c.till==='Lane 3'},
-  {cls:'p-green',cap:'CONFIRMED LOSSES',n:0,t:'confirmed, no amount shown',d:'Count only, value set with you',f:c=>c.status==='GENUINE'}
+  {cls:'acc-coral',cap:'ITEMS NOT SCANNED',n:()=>SCASE.length,t:'flags today',d:'All sent for a staff check',f:()=>true},
+  {cls:'acc-amber',cap:'CASES WAITING REVIEW',n:()=>SCASE.filter(c=>c.status==='REVIEW').length,t:'need a human to check',d:'Lane 3, this hour',f:c=>c.status==='REVIEW'},
+  {cls:'acc-teal',cap:'TILL WITH MOST CASES',n:'Lane 3',nbig:0,t:'most flags today',d:'5 of 8 cases',f:c=>c.till==='Lane 3'},
+  {cls:'acc-lime',cap:'CONFIRMED LOSSES',n:0,t:'confirmed, no amount shown',d:'Count only, value set with you',f:c=>c.status==='GENUINE'}
  ],
  asks:[['Which cases wait for review?',c=>c.status==='REVIEW'],['Which till has most cases?',c=>c.till==='Lane 3'],['What was a false alarm?',c=>c.status==='FALSE ALARM'],['What was genuine?',c=>c.status==='GENUINE'],['Show every case',()=>true]],
  cols:[{h:'CASE',g:c=>`<span class="nm">${c.c}</span>`},{h:'TILL',g:c=>c.till},{h:'TIME',g:c=>c.time},{h:'ITEM',g:c=>c.item},{h:'CLIP',g:c=>c.clip},{h:'STATUS',g:c=>statusBadge(c.status)},{h:'REVIEWED BY',g:c=>c.by||'·'}],
@@ -239,7 +239,7 @@ MODULES.proshield={kind:'camera',name:'ProShield AI',user:'Loss prevention',
  rail:()=>SCASE.filter(c=>c.status==='REVIEW').map(c=>({row:c,name:c.c,time:c.time,badge:statusBadge(c.status),line:`${c.till} · ${c.item}`,right:'Clip ready',rightb:'for staff review',alert:1})),
  record:c=>{
   const kv=[['CASE',c.c],['TILL',c.till],['TIME',c.time],['ITEM',c.item],['CLIP',c.clip],['STATUS',c.status],['REVIEWED BY',c.by||'·'],['VALUE','set with store'] ];
-  return `<div class="kv">${kv.map(k=>`<div class="k"><div class="cap">${k[0]}</div><b>${k[1]}</b></div>`).join('')}</div>`+
+  return `<div class="kv">${kv.map(k=>`<div class="k stile"><div class="cap">${k[0]}</div><b>${k[1]}</b></div>`).join('')}</div>`+
    `<div class="block"><div style="font-weight:800">The system flags the item and the event, never the person. A named manager decides genuine or false alarm.</div>`+
    (c.status==='REVIEW'?`<div class="draft"><div class="row">${actBtns(c)}</div></div>`:'')+`</div>`;
  },
@@ -267,10 +267,10 @@ MODULES.prosafe={kind:'camera',name:'ProSafe AI',user:'Safety officer',
   oChip(ox,['ProSafe AI · ZONE D4','Thermal alarm active','Aisle clear · evacuation confirmed'],{col:OVL.fault()});
  },
  pains:[
-  {cls:'p-coral',cap:'ACTIVE ALARM',n:()=>SEV.filter(e=>e.status==='ACTIVE').length,t:'zone in alarm now',d:'D4 dry store, flame confirmed',f:e=>e.status==='ACTIVE'},
-  {cls:'p-amber',cap:'TIME TO DETECT',n:'4 s',nbig:0,t:'smoke to alarm',d:'Camera saw smoke first',f:e=>e.status==='ACTIVE'},
-  {cls:'p-teal',cap:'PEOPLE IN ZONE',n:()=>SEV.filter(e=>e.status==='ACTIVE').reduce((a,e)=>a+e.people,0),t:'still in the zone',d:'Headcount against the roster',f:e=>e.people>0},
-  {cls:'p-green',cap:'RESPONDERS PENDING',n:0,t:'not yet acknowledged',d:'Warden acknowledged 11:03:02',f:e=>e.status==='ACTIVE'}
+  {cls:'acc-coral',cap:'ACTIVE ALARM',n:()=>SEV.filter(e=>e.status==='ACTIVE').length,t:'zone in alarm now',d:'D4 dry store, flame confirmed',f:e=>e.status==='ACTIVE'},
+  {cls:'acc-amber',cap:'TIME TO DETECT',n:'4 s',nbig:0,t:'smoke to alarm',d:'Camera saw smoke first',f:e=>e.status==='ACTIVE'},
+  {cls:'acc-teal',cap:'PEOPLE IN ZONE',n:()=>SEV.filter(e=>e.status==='ACTIVE').reduce((a,e)=>a+e.people,0),t:'still in the zone',d:'Headcount against the roster',f:e=>e.people>0},
+  {cls:'acc-lime',cap:'RESPONDERS PENDING',n:0,t:'not yet acknowledged',d:'Warden acknowledged 11:03:02',f:e=>e.status==='ACTIVE'}
  ],
  asks:[['Which zone is in alarm?',e=>e.status==='ACTIVE'],['Where are people still in a zone?',e=>e.people>0],['What cleared today?',e=>e.status==='CLEAR'],['Which were drills?',e=>e.status==='DRILL'],['Show every event',()=>true]],
  cols:[{h:'EVENT',g:e=>`<span class="nm">${e.e}</span>`},{h:'ZONE',g:e=>e.zone},{h:'FIRST SMOKE',g:e=>e.smoke},{h:'FIRST FLAME',g:e=>e.flame},{h:'PEOPLE',g:e=>e.people,n:1},{h:'NOTIFIED',g:e=>e.notified},{h:'ACK',g:e=>e.ack},{h:'ALL CLEAR',g:e=>e.clear}],
@@ -287,7 +287,7 @@ MODULES.prosafe={kind:'camera',name:'ProSafe AI',user:'Safety officer',
  record:e=>{
   const kv=[['EVENT',e.e],['ZONE',e.zone],['FIRST SMOKE',e.smoke],['FIRST FLAME',e.flame],['PEOPLE',e.people],['NOTIFIED',e.notified],['ACK',e.ack],['ALL CLEAR',e.clear]];
   const tl=[['Smoke detected',e.smoke],['Flame confirmed',e.flame],['Siren, sprinkler, doors','auto'],['Responders notified',e.notified],['Warden acknowledged',e.ack],['All clear',e.clear]];
-  return `<div class="kv">${kv.map(k=>`<div class="k"><div class="cap">${k[0]}</div><b>${k[1]}</b></div>`).join('')}</div>`+
+  return `<div class="kv">${kv.map(k=>`<div class="k stile"><div class="cap">${k[0]}</div><b>${k[1]}</b></div>`).join('')}</div>`+
    (e.status==='ACTIVE'?`<div class="block" style="background:rgba(225,75,75,.14);border-color:var(--a5)"><div style="font-weight:800">Alarm active. Carry the next action.</div><div class="draft"><div class="row">${actBtns(e)}</div></div></div>`:'')+
    `<div><div class="cap" style="margin-bottom:6px">DETECTION TIMELINE</div><div class="mailv">${tl.map(r=>`<div class="mrow"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div></div>`;
  },
@@ -379,7 +379,7 @@ function renderLive(){
 }
 function renderAsk(){const C=MODULES[cur];$('askq').innerHTML=C.asks.map((a,i)=>`<button data-i="${i}">${a[0]}</button>`).join('');
  $('askq').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('askq').querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');painSel=null;document.querySelectorAll('.pain').forEach(p=>p.classList.remove('sel'));applyFilter(C.asks[+b.dataset.i][1],C.asks[+b.dataset.i][0]);});}
-function renderPains(){const C=MODULES[cur];$('pains').innerHTML=C.pains.map((p,i)=>{const n=val(p.n);return `<button class="pain ${p.cls}" data-i="${i}"><div class="pc">${p.cap}</div><div class="pr"><span class="pn num">${n}</span><span style="display:flex;flex-direction:column;gap:2px"><span class="pt">${p.t}</span><span class="pd">${val(p.d)}</span></span></div></button>`;}).join('');
+function renderPains(){const C=MODULES[cur];$('pains').innerHTML=C.pains.map((p,i)=>{const n=val(p.n);return `<button class="pain stile ${p.cls}" data-i="${i}"><div class="pc">${p.cap}</div><div class="pr"><span class="pn num">${n}</span><span style="display:flex;flex-direction:column;gap:2px"><span class="pt">${p.t}</span><span class="pd">${val(p.d)}</span></span></div></button>`;}).join('');
  document.querySelectorAll('.pain').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if($('askq'))$('askq').querySelectorAll('button').forEach(x=>x.classList.remove('on'));if(painSel===i){clearFilter();}else{painSel=i;document.querySelectorAll('.pain').forEach((p,j)=>p.classList.toggle('sel',j===i));applyFilter(C.pains[i].f,C.pains[i].cap);}});}
 function curRows(){const C=MODULES[cur];let list=C.rows.slice();if(regFilter==='flt'&&filterFn)list=list.filter(filterFn);else if(chipSel!=='all'){const ch=C.chips.find(c=>c[0]===chipSel);if(ch)list=list.filter(ch[2]);}return list;}
 /* every Ask/pain click lands a visible answer: inline strip under ASK, chip-row state, scroll + pulse */
@@ -431,7 +431,7 @@ const ANALYTICS={
  prosafe:{ring:{pct:100,val:'100%',label:'D4 evacuated'},bars:{title:'Events by zone',labels:['A1','B2','C3','D4','E5','F6'],vals:[1,0,1,2,1,0]}}
 };
 function wRing(pct,val,label){const r=62,c=2*Math.PI*r,off=c*(1-Math.max(0,Math.min(100,pct))/100);return `<div class="ring"><svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="${r}" fill="none" style="stroke:var(--track)" stroke-width="12"></circle><circle cx="75" cy="75" r="${r}" fill="none" style="stroke:var(--a1)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"></circle></svg><div class="rc"><div class="rv">${esc(val)}</div><div class="rl">${esc(label)}</div></div></div>`;}
-function wKpi(pairs){return `<div class="kpi">${pairs.map(p=>`<div class="ki"><div class="kv">${esc(String(p[1]))}</div><div class="kl">${esc(p[0])}</div></div>`).join('')}</div>`;}
+function wKpi(pairs){return `<div class="kpi">${pairs.map(p=>`<div class="ki stile"><div class="kv">${esc(String(p[1]))}</div><div class="kl">${esc(p[0])}</div></div>`).join('')}</div>`;}
 function wBars(b){const mx=Math.max(1,...b.vals);return `<div class="bars">${b.vals.map((v,i)=>`<div class="bar" style="height:${Math.max(5,Math.round(v/mx*100))}%"><span>${esc(b.labels[i])}</span></div>`).join('')}</div>`;}
 function crewPeople(){return (typeof GMEM!=='undefined'?GMEM:[]).slice(0,8).map(m=>({name:m.n,sub:m.fees==='DUE'?'Fees due':(m.in?'On the floor':'Member'),active:Math.max(1,Math.min(7,Math.round(m.week||0)))}));}
 function wCrew(people){return `<div class="crew">${people.map(p=>`<div class="crewBox"><div class="cn">${esc(p.name)}</div><div class="cs">${esc(p.sub)}</div><div class="crewDots">${Array.from({length:7},(_,i)=>`<i class="${i<p.active?'':'off'}"></i>`).join('')}</div></div>`).join('')}</div>`;}
