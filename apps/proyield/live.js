@@ -144,6 +144,7 @@ function renderHeader(){
   $("lvShift").textContent = S.name;
   $("lvShiftWin").textContent = `${hhmm(S.start)} to ${hhmm(S.end)} IST`;
   $("lvClock").textContent = hhmmss(simMs);
+  { const d=new Date(simMs); $("lvDate").textContent = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getUTCDay()]+", "+d.getUTCDate()+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getUTCMonth()]+" "+d.getUTCFullYear()+" ·"; }
   const el = (simMs-S.start)/1000; const h=Math.floor(el/3600), m=Math.floor(el%3600/60);
   $("lvElapsed").textContent = `${h}h ${String(m).padStart(2,"0")}m into shift`;
   document.body.classList.toggle("paused", paused);

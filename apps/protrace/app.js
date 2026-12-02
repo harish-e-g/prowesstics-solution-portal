@@ -11,7 +11,7 @@
   var engine = new window.Engine(viewer);
 
   /* viewer bar */
-  $('vbName').textContent = viewer; setInterval(function () { var d = new Date(); $('vbTime').textContent = d.toISOString().slice(0, 19).replace('T', ' ') + ' UTC'; }, 1000);
+  $('vbName').textContent = viewer; (function vbTick() { var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); }; $('vbTime').textContent = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()] + ', ' + d.getDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()] + ' ' + d.getFullYear() + ' · ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); setTimeout(vbTick, 1000); })();
   /* anti-inspection blockers removed: the demo gate is gone and there is no data to protect. */
 
   /* ---------- transport ---------- */
