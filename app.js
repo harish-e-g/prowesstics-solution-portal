@@ -285,7 +285,7 @@ const SEV=[
 ];
 MODULES.prosafe={kind:'camera',name:'ProSafe AI',user:'Safety officer',
  greet:h=>`One alarm is active in zone D4 at <span class="num" data-hm>${nowHM()}</span>. Evacuation is under way.`,
- feeds:{big:{src:'media/safe_zone.mp4',label:'CAM-21 · ZONE D4 DRY STORE'},smalls:[{src:'media/safe_north.mp4',label:'CAM-22 · D4 NORTH',det:'Smoke detected'},{src:'media/safe_exit.mp4',label:'CAM-23 · D4 EXIT',det:'Evacuating'}]},
+ feeds:{big:{src:'media/safe_zone.mp4',label:'CAM-21 · ZONE D4 DRY STORE'},smalls:[{src:'media/safe_exterior.mp4',label:'CAM-22 · D4 EXTERIOR',det:'Smoke plume, brigade on site'},{src:'media/safe_stacks.mp4',label:'CAM-23 · PLANT STACKS',det:'Stack plume, within limits'}]},
  overlay:(ox)=>{
   // Clip is an empty racking aisle with no visible flame - never draw a phantom flame box; status chip only.
   oChip(ox,['ProSafe AI · ZONE D4','Thermal alarm active','Aisle clear · evacuation confirmed'],{col:OVL.fault()});
