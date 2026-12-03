@@ -130,7 +130,7 @@ const INUN=[
 ];
 MODULES.proinspect={kind:'camera',name:'ProInspect AI',user:'Line supervisor',
  greet:h=>`Good ${part(h)}. Two units are held on line 2 at <span class="num" data-hm>${nowHM()}</span>.`,
- feeds:{big:{src:'media/asm.mp4',label:'CAM-04 · STATION ST-4'},smalls:[{src:'media/insp_line.mp4',label:'CAM-05 · ST-2 BOARD FIT',det:'Boards placed, pass'},{src:'media/insp_st7.mp4',label:'CAM-06 · ST-7',det:'Parts present, 9 of 9'}]},
+ feeds:{big:{src:'media/asm.mp4',label:'CAM-04 · STATION ST-4'},smalls:[{src:'media/insp_line.mp4',label:'CAM-05 · ST-2 BOARD FIT',det:'Boards placed, pass'},{src:'media/insp_robot.mp4',label:'CAM-06 · ST-7 ROBOT CELL',det:'Robot cycle normal'}]},
  overlay:(ox,t)=>{
   // CAM-04: engine-housing assembly (Pexels 30288954, handheld). One box keyframed to the housing (the mother part)
   // as the camera drifts; bolt holes aren't individually visible, so the finding stays in an honest chip.
