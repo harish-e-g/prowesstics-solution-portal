@@ -235,7 +235,7 @@ const SCASE=[
 ];
 MODULES.proshield={kind:'camera',name:'ProShield AI',user:'Loss prevention',
  greet:h=>`Good ${part(h)}. Two cases are waiting for review at <span class="num" data-hm>${nowHM()}</span>.`,
- feeds:{big:{src:'media/shield_checkout.mp4',label:'CAM-03 · SELF-CHECKOUT LANE 3'},smalls:[{src:'media/shield_lane.mp4',label:'CAM-07 · LANE 1',det:'Scans normal'},{src:'media/shield_exit.mp4',label:'CAM-09 · EXIT',det:'Exit clear'}]},
+ feeds:{big:{src:'media/shield_checkout.mp4',label:'CAM-03 · SELF-CHECKOUT LANE 3'},smalls:[{src:'media/shield_till.mp4',label:'CAM-07 · TILL 1',det:'Payment at till, normal'},{src:'media/shield_exit.mp4',label:'CAM-09 · EXIT',det:'Exit clear'}]},
  overlay:(ox,t)=>{
   // Shopper at the self-checkout, centre of frame: one box, keyframed to follow the lean left/right (clip 40s).
   const K={0:[380,36,660,540],10:[430,28,700,540],20:[360,44,640,540],30:[450,26,720,540],40:[380,36,660,540]};
