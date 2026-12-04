@@ -194,8 +194,9 @@ const WTASK=[
  {task:'PK-2295',bay:'A-07',exp:6,cnt:7,status:'HELD',picker:'Suresh',held:'10:02'}
 ];
 MODULES.prowms={kind:'camera',name:'ProWMS AI',user:'Stores manager',
+ credit:'Aisle B camera footage: Forklift Fan, YouTube, CC BY (reuse with attribution).',
  greet:h=>`Good ${part(h)}. Three pallets are held in stores at <span class="num" data-hm>${nowHM()}</span>.`,
- feeds:{big:{src:'media/wms_aisleA.mp4',label:'CAM-12 · AISLE A'},smalls:[{src:'media/wms_aisleB.mp4',label:'CAM-13 · AISLE B',det:'Racking, stable'},{src:'media/wms_dispatch.mp4',label:'CAM-14 · DISPATCH',det:'Loading, 3 pallets'}]},
+ feeds:{big:{src:'media/wms_aisleA.mp4',label:'CAM-12 · AISLE A'},smalls:[{yt:'3QQKcnKRdfk',start:1,end:47,src:'media/wms_aisleB.mp4',label:'CAM-13 · AISLE B',det:'Forklift in aisle · 1 operator',fbLabel:'CAM-13 · AISLE B',fbDet:'Racking, stable'},{src:'media/wms_dispatch.mp4',label:'CAM-14 · DISPATCH',det:'Loading, 3 pallets'}]},
  overlay:(ox)=>{
   // Wide aisle shot with no single localisable pick face - corner chip, not a phantom slot column.
   oChip(ox,['ProWMS AI · BAY A-03','Pick mismatch · task PK-2291','Counted 5 of 4 expected'],{col:OVL.fault()});
