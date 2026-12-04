@@ -40,11 +40,15 @@
     rec.player = new window.YT.Player(o.id, {
       host: 'https://www.youtube-nocookie.com',
       videoId: o.yt,
-      playerVars: { autoplay: 1, mute: 1, controls: 0, disablekb: 1, playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, fs: 0, start: Math.floor(o.start || 0), end: Math.floor(o.end || 0) || undefined },
+      playerVars: { autoplay: 1, mute: 1, controls: 0, cc_load_policy: 0, disablekb: 1, playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, fs: 0, start: Math.floor(o.start || 0), end: Math.floor(o.end || 0) || undefined },
       events: {
-        onReady: function (e) { try { e.target.mute(); e.target.playVideo(); } catch (x) {} },
+        onReady: function (e) {
+          try { var f = e.target.getIframe(); if (o.zoom && o.zoom !== 1) { f.style.transform = 'scale(' + o.zoom + ')'; f.style.transformOrigin = o.focus; } } catch (x) {}
+          try { e.target.unloadModule('captions'); } catch (x) {} // no auto-captions ("[Music]") over the camera
+          try { e.target.mute(); e.target.playVideo(); } catch (x) {}
+        },
         onStateChange: function (e) {
-          if (e.data === 1) { rec.playing = true; }
+          if (e.data === 1) { rec.playing = true; try { e.target.unloadModule('captions'); } catch (x) {} }
           if (e.data === 0) { try { e.target.seekTo(rec.start, true); e.target.playVideo(); } catch (x) {} } // loop the chosen stretch
         },
         onError: function () { fail(o.id); }
@@ -56,7 +60,8 @@
   /* markup for one feed: an absolutely-positioned host div layered over the local fallback video */
   function html(id, f) {
     if (!f || !f.yt) return '';
-    return '<div class="ytfeed" id="' + id + '" data-yt="' + f.yt + '" data-start="' + (f.start || 0) + '" data-end="' + (f.end || 0) + '"></div>';
+    var z = f.zoom || 1, fo = f.focus || [0.5, 0.5];
+    return '<div class="ytfeed" id="' + id + '" data-yt="' + f.yt + '" data-start="' + (f.start || 0) + '" data-end="' + (f.end || 0) + '" data-zoom="' + z + '" data-focus="' + (fo[0] * 100) + '% ' + (fo[1] * 100) + '%"></div>';
   }
 
   /* call after the markup is in the DOM */
@@ -66,7 +71,7 @@
     Object.keys(players).forEach(function (k) { if (!document.getElementById(k)) { try { players[k].player && players[k].player.destroy(); } catch (e) {} delete players[k]; } });
     document.body.classList.remove('yt-off');
     nodes.forEach(function (n) {
-      var o = { id: n.id, yt: n.getAttribute('data-yt'), start: +n.getAttribute('data-start') || 0, end: +n.getAttribute('data-end') || 0 };
+      var o = { id: n.id, yt: n.getAttribute('data-yt'), start: +n.getAttribute('data-start') || 0, end: +n.getAttribute('data-end') || 0, zoom: +n.getAttribute('data-zoom') || 1, focus: n.getAttribute('data-focus') || '50% 50%' };
       if (apiReady && window.YT && window.YT.Player) make(o); else { pending.push(o); loadApi(); }
     });
     // if the API script itself never arrives, fall back to the local clips

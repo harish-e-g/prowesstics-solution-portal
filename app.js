@@ -75,13 +75,12 @@ MODULES.promember={kind:'camera',name:'ProMember AI',user:'Gym owner',
  greet:h=>`Good ${part(h)}. Here is your gym at <span class="num" data-hm>${nowHM()}</span>.`,
  // Live footage: Creative Commons (CC BY) YouTube videos played in place, fixed-camera stretches only.
  // Local clips stay as fallbacks if YouTube can't load (offline demo laptop).
- feeds:{big:{yt:'HDFU1LT8vTY',start:8,end:62,src:'media/gym_weights.mp4',label:'CAM-02 · GYM FLOOR',fbLabel:'CAM-02 · FREE WEIGHTS'},smalls:[{yt:'d0hG1T6CQkA',start:6,end:58,src:'media/gym_entry.mp4',label:'CAM-03 · CLASS STUDIO',det:'Zumba class · 40+ people in view',fbLabel:'CAM-01 · ENTRY',fbDet:'Entry, 1 person'},{yt:'MxLNBtzMRLY',start:20,end:220,src:'media/gym_cardio.mp4',label:'CAM-04 · CARDIO STUDIO',det:'Step class · 15 people in view',fbLabel:'CAM-03 · CARDIO',fbDet:'Cardio zone, 2 in view'}]},
- credit:'Camera footage: Studio Jear Group Fitness and Wurli, YouTube, CC BY (reuse with attribution).',
+ feeds:{big:{aiYt:{zones:[{label:'ROW B',note:'6 members',pts:[[0,40],[480,30],[480,230],[0,250]],lab:[8,44]},{label:'ROW A',note:'6 members',pts:[[0,300],[960,250],[960,540],[0,540]],lab:[700,258]}],scene:'12 people · 0 incidents'},yt:'HDFU1LT8vTY',start:8,end:62,src:'media/gym_weights.mp4',label:'CAM-02 · GYM FLOOR',fbLabel:'CAM-02 · FREE WEIGHTS'},smalls:[{zoom:1.06,aiYt:{zones:[{label:'CLASS FLOOR',note:'40+ people',pts:[[0,120],[960,80],[960,540],[0,540]],lab:[10,126]},{ai:{det:'gym_entry',keep:['person'],zones:[{label:'ENTRY GATE',kind:'count',pts:[[300,150],[700,150],[700,540],[300,540]]}]},label:'INSTRUCTOR',pts:[[400,80],[560,80],[560,200],[400,200]]}],scene:'capacity 85%'},yt:'d0hG1T6CQkA',start:6,end:58,src:'media/gym_entry.mp4',label:'CAM-03 · CLASS STUDIO',det:'Zumba class · 40+ people in view',fbLabel:'CAM-01 · ENTRY',fbDet:'Entry, 1 person'},{ai:{det:'gym_cardio',keep:['person'],zones:[{aiYt:{zones:[{label:'CLASS FLOOR',note:'15 people',pts:[[40,200],[920,200],[960,540],[0,540]],lab:[300,206]},{label:'FIRE EXIT · KEEP CLEAR',kind:'hazard',pts:[[0,100],[60,100],[60,300],[0,300]]}],scene:'capacity 60%'},label:'CARDIO ZONE',kind:'count',pts:[[0,150],[960,150],[960,540],[0,540]]}]},yt:'8VtyTMu4jhY',start:2,end:42,src:'media/gym_cardio.mp4',label:'CAM-04 · STUDIO 2',det:'Aerobics class · 15 people in view',fbLabel:'CAM-03 · CARDIO',fbDet:'Cardio zone, 2 in view'}]},
+ credit:'Camera footage: Studio Jear Group Fitness and Zumba zin, YouTube, CC BY (reuse with attribution).',
  overlay:(ox,t,m)=>{
   if(m&&m.yt){
    // Crowd footage from YouTube: no frame-accurate box positions here, so report detections as honest chips, not guessed boxes.
-   oChip(ox,['ProMember AI · gym floor','12 people tracked · track #'+GTRACK.id+' matched'],{col:OVL.ctx(),corner:'tl'});
-   oChip(ox,['2 members inside with fees due'],{col:OVL.warn()});
+   oChip(ox,['ProMember AI · gym floor','Track #'+GTRACK.id+' matched via check-in','2 members inside with fees due'],{col:OVL.warn()});
    return;
   }
   // Fallback local clip: shirtless male member doing a slow deadlift: one box, keyframed to track the stand/bend cycle (clip ~28.5s).
@@ -139,7 +138,7 @@ const INUN=[
 ];
 MODULES.proinspect={kind:'camera',name:'ProInspect AI',user:'Line supervisor',
  greet:h=>`Good ${part(h)}. Two units are held on line 2 at <span class="num" data-hm>${nowHM()}</span>.`,
- feeds:{big:{src:'media/asm.mp4',label:'CAM-04 · STATION ST-4'},smalls:[{src:'media/insp_line.mp4',label:'CAM-05 · ST-2 BOARD FIT',det:'Boards placed, pass'},{src:'media/insp_robot.mp4',label:'CAM-06 · ST-7 ROBOT CELL',det:'Robot cycle normal'}]},
+ feeds:{big:{ai:{det:'asm',keep:['person'],rename:{person:'operator'},zones:[{label:'ST-4 WORK ZONE',kind:'count',pts:[[240,110],[790,110],[790,540],[240,540]],lab:[600,112]}],scene:'BOM check 7 of 9'},src:'media/asm.mp4',label:'CAM-04 · STATION ST-4'},smalls:[{ai:{det:'insp_line',keep:['person'],rename:{person:'operator'},zones:[{label:'CONVEYOR',pts:[[240,170],[470,170],[580,540],[180,540]]},{label:'OPERATORS',kind:'count',pts:[[600,0],[960,0],[960,430],[600,430]]}],scene:'boards 3/min'},src:'media/insp_line.mp4',label:'CAM-05 · ST-2 BOARD FIT',det:'Boards placed, pass'},{ai:{det:'insp_robot',zones:[{label:'ROBOT ENVELOPE',kind:'alert',alertText:'Person in robot zone',pts:[[470,0],[960,0],[960,460],[560,460]],lab:[700,8]},{label:'KEEP-OUT LINE',pts:[[560,458],[960,458],[960,476],[560,476]],fill:0.45,small:false}],scene:'cell clear · cycle normal'},src:'media/insp_robot.mp4',label:'CAM-06 · ST-7 ROBOT CELL',det:'Robot cycle normal'}]},
  overlay:(ox,t)=>{
   // CAM-04: engine-housing assembly (Pexels 30288954, handheld). One box keyframed to the housing (the mother part)
   // as the camera drifts; bolt holes aren't individually visible, so the finding stays in an honest chip.
@@ -196,7 +195,7 @@ const WTASK=[
 MODULES.prowms={kind:'camera',name:'ProWMS AI',user:'Stores manager',
  credit:'Aisle B camera footage: Forklift Fan, YouTube, CC BY (reuse with attribution).',
  greet:h=>`Good ${part(h)}. Three pallets are held in stores at <span class="num" data-hm>${nowHM()}</span>.`,
- feeds:{big:{src:'media/wms_aisleA.mp4',label:'CAM-12 · AISLE A'},smalls:[{yt:'3QQKcnKRdfk',start:1,end:47,src:'media/wms_aisleB.mp4',label:'CAM-13 · AISLE B',det:'Forklift in aisle · 1 operator',fbLabel:'CAM-13 · AISLE B',fbDet:'Racking, stable'},{src:'media/wms_dispatch.mp4',label:'CAM-14 · DISPATCH',det:'Loading, 3 pallets'}]},
+ feeds:{big:{ai:{det:'wms_aisleA',keep:['person','truck'],rename:{truck:'vehicle'},zones:[{label:'BAY A-03 RACKING',note:'91% full',pts:[[60,30],[770,30],[770,290],[60,290]],lab:[300,40]},{label:'PICK AISLE',kind:'count',pts:[[0,330],[960,330],[960,540],[0,540]],lab:[12,336]}]},src:'media/wms_aisleA.mp4',label:'CAM-12 · AISLE A'},smalls:[{ai:{det:'wms_aisleB',keep:['person','truck'],rename:{truck:'forklift'},zones:[{aiYt:{zones:[{label:'PICK AISLE 7',pts:[[250,300],[620,300],[730,540],[190,540]],lab:[200,470]},{label:'FORKLIFT ACTIVE · KEEP 2 m',kind:'hazard',pts:[[350,190],[570,190],[580,530],[340,530]],lab:[350,190]}],scene:'1 forklift · 1 operator'},label:'FORKLIFT LANE',kind:'count',pts:[[0,170],[440,150],[440,240],[0,270]]}]},yt:'3QQKcnKRdfk',start:1,end:47,src:'media/wms_aisleB.mp4',label:'CAM-13 · AISLE B',det:'Forklift in aisle · 1 operator',fbLabel:'CAM-13 · AISLE B',fbDet:'Racking, stable'},{ai:{det:'wms_dispatch',keep:['person','truck'],rename:{truck:'forklift'},zones:[{label:'LOADING BAY',kind:'count',cls:['truck'],pts:[[170,110],[720,110],[760,430],[130,430]]},{label:'WALKWAY',kind:'alert',alertText:'Pedestrian near forklift',cls:['person'],pts:[[600,160],[960,160],[960,340],[620,340]],lab:[700,164]}]},src:'media/wms_dispatch.mp4',label:'CAM-14 · DISPATCH',det:'Loading, 3 pallets'}]},
  overlay:(ox)=>{
   // Wide aisle shot with no single localisable pick face - corner chip, not a phantom slot column.
   oChip(ox,['ProWMS AI · BAY A-03','Pick mismatch · task PK-2291','Counted 5 of 4 expected'],{col:OVL.fault()});
@@ -246,12 +245,9 @@ const SCASE=[
 MODULES.proshield={kind:'camera',name:'ProShield AI',user:'Loss prevention',
  credit:'Entrance camera footage: Exito Automation, YouTube, CC BY (reuse with attribution).',
  greet:h=>`Good ${part(h)}. Two cases are waiting for review at <span class="num" data-hm>${nowHM()}</span>.`,
- feeds:{big:{src:'media/shield_checkout.mp4',label:'CAM-03 · SELF-CHECKOUT LANE 3'},smalls:[{src:'media/shield_till.mp4',label:'CAM-07 · TILL 1',det:'Payment at till, normal'},{yt:'ZhJCI85ZHSg',start:1,end:47,src:'media/shield_exit.mp4',label:'CAM-09 · ENTRANCE / EXIT',det:'Doors · people in and out',fbLabel:'CAM-09 · EXIT',fbDet:'Exit clear'}]},
+ feeds:{big:{ai:{det:'shield_checkout',keep:['person','banana','apple','orange','bottle','handbag'],rename:{person:'shopper'},zones:[{label:'BASKET',kind:'count',cls:['banana','apple','orange','bottle'],pts:[[0,250],[290,250],[290,540],[0,540]],lab:[8,256]},{label:'SCAN ZONE',kind:'count',cls:['banana','apple','orange','bottle'],pts:[[390,390],[670,390],[670,540],[390,540]],lab:[396,396]},{label:'BAGGING AREA',pts:[[690,380],[960,380],[960,540],[690,540]],lab:[700,386]}],scene:'1 item not scanned'},src:'media/shield_checkout.mp4',label:'CAM-03 · SELF-CHECKOUT LANE 3'},smalls:[{ai:{det:'shield_till',keep:['person','handbag','bottle'],zones:[{label:'TILL 1',pts:[[0,380],[700,370],[960,420],[960,540],[0,540]],lab:[10,384]},{label:'QUEUE',kind:'count',cls:['person'],pts:[[470,110],[960,110],[960,390],[470,390]],lab:[600,114]}]},src:'media/shield_till.mp4',label:'CAM-07 · TILL 1',det:'Payment at till, normal'},{zoom:2.5,focus:[0.5,0.66],aiYt:{zones:[{label:'DOORS',pts:[[357,255],[564,255],[564,388],[357,388]],lab:[360,258]},{ai:{det:'shield_exit',keep:['person','handbag'],zones:[{label:'EXIT LANE',kind:'count',cls:['person'],pts:[[0,200],[960,200],[960,540],[0,540]]}]},label:'TRIPWIRE · IN 14 · OUT 11',kind:'hazard',pts:[[350,386],[570,386],[570,398],[350,398]],lab:[352,400]}],scene:'footfall counting'},yt:'ZhJCI85ZHSg',start:1,end:47,src:'media/shield_exit.mp4',label:'CAM-09 · ENTRANCE / EXIT',det:'Doors · people in and out',fbLabel:'CAM-09 · EXIT',fbDet:'Exit clear'}]},
  overlay:(ox,t)=>{
-  // Shopper at the self-checkout, centre of frame: one box, keyframed to follow the lean left/right (clip 40s).
-  const K={0:[380,36,660,540],10:[430,28,700,540],20:[360,44,640,540],30:[450,26,720,540],40:[380,36,660,540]};
-  const b=lerpKF(K,t);oBox(ox,b[0],b[1],b[2],b[3],OVL.ctx());
-  oTag(ox,b[0],Math.max(0,b[1]-26),[detLabel('14',t)],OVL.ctx());
+  // Shopper and items are boxed by the real detector (aiov.js); this adds the case finding.
   oChip(ox,['ProShield AI · self-checkout','Item not scanned · case C-1043','Sent for review'],{col:OVL.fault(),corner:'br'});
  },
  pains:[
@@ -296,7 +292,7 @@ const SEV=[
 ];
 MODULES.prosafe={kind:'camera',name:'ProSafe AI',user:'Safety officer',
  greet:h=>`One alarm is active in zone D4 at <span class="num" data-hm>${nowHM()}</span>. Evacuation is under way.`,
- feeds:{big:{src:'media/safe_zone.mp4',label:'CAM-21 · ZONE D4 DRY STORE'},smalls:[{src:'media/safe_exterior.mp4',label:'CAM-22 · D4 EXTERIOR',det:'Smoke plume, brigade on site'},{src:'media/safe_stacks.mp4',label:'CAM-23 · PLANT STACKS',det:'Stack plume, within limits'}]},
+ feeds:{big:{ai:{det:'safe_zone',keep:['person'],zones:[{label:'THERMAL HOTSPOT · RACK D4-L',kind:'hazard',pts:[[60,70],[320,70],[320,430],[60,430]]},{label:'D4 AISLE · PEOPLE',kind:'count',cls:['person'],pts:[[430,250],[530,250],[640,540],[320,540]],lab:[560,470]}],scene:'aisle clear · evacuated'},src:'media/safe_zone.mp4',label:'CAM-21 · ZONE D4 DRY STORE'},smalls:[{ai:{det:'safe_exterior',keep:['person','car','truck','bus'],rename:{truck:'vehicle',bus:'vehicle',car:'vehicle'},zones:[{label:'SMOKE PLUME',kind:'hazard',pts:[[240,0],[960,0],[960,280],[240,280]],lab:[600,8]},{label:'FIRE SEAT',kind:'hazard',pts:[[165,220],[275,220],[275,290],[165,290]]},{label:'CORDON',kind:'count',pts:[[200,420],[720,420],[720,540],[200,540]],lab:[210,424]}],scene:'brigade on site'},src:'media/safe_exterior.mp4',label:'CAM-22 · D4 EXTERIOR',det:'Smoke plume, brigade on site'},{ai:{det:'safe_stacks',zones:[{label:'PLUME · OPACITY 32%',pts:[[600,0],[960,0],[960,460],[600,460]],lab:[640,8]},{label:'STACK S1',pts:[[28,40],[92,40],[92,540],[28,540]]},{label:'STACK S2',pts:[[276,180],[334,180],[334,470],[276,470]]}],scene:'emissions within limits'},src:'media/safe_stacks.mp4',label:'CAM-23 · PLANT STACKS',det:'Stack plume, within limits'}]},
  overlay:(ox)=>{
   // Clip is an empty racking aisle with no visible flame - never draw a phantom flame box; status chip only.
   oChip(ox,['ProSafe AI · ZONE D4','Thermal alarm active','Aisle clear · evacuation confirmed'],{col:OVL.fault()});
@@ -390,7 +386,7 @@ function showScreen(s){if(s!=='live'&&window.LiveViz)LiveViz.stop();document.que
 function capFor(f,key,fbKey){const a=f[key]||'',b=f[fbKey]||a;return f.yt?`<span class="yt-only">${a}</span><span class="fb-only">${b}</span>`:a;}
 function renderLive(){
  const C=MODULES[cur];
- const smalls=C.feeds.smalls.map((f,i)=>`<div class="feedsm"><video src="${f.src}" muted loop autoplay playsinline></video>${window.YTF?YTF.html('ytsm'+i,f):''}<div class="scan" aria-hidden="true"></div>${f.flag?`<div class="evflag" data-flag="1">${f.flag}</div>`:(f.det?`<div class="det"><span class="dd"></span>${capFor(f,'det','fbDet')}</div>`:'')}<div class="camlbl">${capFor(f,'label','fbLabel')}</div></div>`).join('');
+ const smalls=C.feeds.smalls.map((f,i)=>`<div class="feedsm"><video src="${f.src}" muted loop autoplay playsinline></video>${window.YTF?YTF.html('ytsm'+i,f):''}<canvas class="ovsm" data-i="${i}" aria-hidden="true"></canvas><div class="scan" aria-hidden="true"></div>${f.flag?`<div class="evflag" data-flag="1">${f.flag}</div>`:(f.det?`<div class="det"><span class="dd"></span>${capFor(f,'det','fbDet')}</div>`:'')}<div class="camlbl">${capFor(f,'label','fbLabel')}</div></div>`).join('');
  /* Task 5 layout: cameras first (top), stat tiles beside them, then timeline, live analytics, ask + register below */
  $('s-live').innerHTML=`
  <div class="top">
@@ -536,7 +532,15 @@ function startOverlay(){
  if(rafId)cancelAnimationFrame(rafId);
  const vid=$('vid'),ov=$('ov');if(!vid||!ov)return;const ox=ov.getContext('2d');const C=MODULES[cur];
  vid.play&&vid.play().catch(()=>{});
- function loop(){const c=MODULES[cur];if(!document.body.contains(ov)||cur!==C.name&&!MODULES[cur]){} ox.clearRect(0,0,960,540);const yt=!!(window.YTF&&YTF.active('ytbig'));const t=yt?(YTF.time('ytbig')||0):(vid.currentTime||0);try{C.overlay(ox,t,{yt});}catch(e){}rafId=requestAnimationFrame(loop);}
+ function loop(){ox.clearRect(0,0,960,540);const B=C.feeds.big,yt=!!(window.YTF&&YTF.active('ytbig'));const t=yt?(YTF.time('ytbig')||0):(vid.currentTime||0);
+  // real detections + zones (aiov.js), then the module's finding chips
+  if(window.AIOV){try{if(yt&&B.aiYt)AIOV.draw(ox,B.aiYt,t,{mode:'contain',zoom:B.zoom,focus:B.focus,yt:true});else if(!yt&&B.ai)AIOV.draw(ox,B.ai,t,{mode:'contain'});}catch(e){}}
+  try{C.overlay(ox,t,{yt});}catch(e){}
+  drawSmalls();rafId=requestAnimationFrame(loop);}
+ function drawSmalls(){if(!window.AIOV)return;document.querySelectorAll('#s-live .feedsm').forEach((tile,i)=>{const cv=tile.querySelector('canvas.ovsm'),f=C.feeds.smalls[i];if(!cv||!f)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(tile.clientWidth*dpr),h=Math.round(tile.clientHeight*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
+  const c2=cv.getContext('2d');c2.clearRect(0,0,w,h);const id='ytsm'+i,yt=!!(window.YTF&&YTF.active(id));const v=tile.querySelector('video');const t=yt?(YTF.time(id)||0):(v?v.currentTime:0);
+  try{if(yt&&f.aiYt)AIOV.draw(c2,f.aiYt,t,{mode:'contain',zoom:f.zoom,focus:f.focus,yt:true,small:true});else if(!yt&&f.ai)AIOV.draw(c2,f.ai,t,{mode:'cover',small:true});}catch(e){}});}
  rafId=requestAnimationFrame(loop);
 }
 
