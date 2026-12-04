@@ -62,6 +62,7 @@
   function hourVal(mod, cfg, day, h, salt) { var prof = h < 5 ? 0.35 : h < 7 ? 0.7 : h <= 10 ? 1.35 : h <= 19 ? 1 : 0.6; return Math.max(0, prof * (cfg.base + cfg.noise * (hash(mod + day + ':' + h + ':' + salt) - 0.35) * 2)); }
 
   function mixItems(mod, cfg) {
+    if (window.LIVEVIZ_MIX && window.LIVEVIZ_MIX[mod]) return window.LIVEVIZ_MIX[mod](); // same register the tiles and reports use
     if (cfg.mix.items) return cfg.mix.items.map(function (x) { return [x[0], x[1]]; });
     var by = {}; (typeof GMEM !== 'undefined' ? GMEM : []).forEach(function (m) { by[m.pr] = (by[m.pr] || 0) + Math.round(m.week || 0); });
     return Object.keys(by).map(function (k) { return [k, by[k]]; });
@@ -83,6 +84,7 @@
     var T = [], Y = [], X = [];
     for (var i = NPTS - 1; i >= 0; i--) { var t = end - i * STEP; X.push(t); T.push(trendVal(st.mod, c, t, 0)); Y.push(trendVal(st.mod, c, t, 1)); }
     T[T.length - 1] = Math.max(0, T[T.length - 1] + st.jit * c.noise * 0.6); X[X.length - 1] = now;   // live "now" end
+    var A = window.LIVEVIZ_ANCHOR && window.LIVEVIZ_ANCHOR[st.mod]; if (A) { var shift = A() - T[T.length - 1]; T = T.map(function (x) { return Math.max(0, x + shift); }); Y = Y.map(function (x) { return Math.max(0, x + shift); }); }
     st.trend = { X: X, T: T, Y: Y };
     var W = chartW('lvTrend'), H = 210, L = 40, R = 74, TOP = 12, B = 26, pw = W - L - R, ph = H - TOP - B;
     var ymax = niceMax(Math.max.apply(null, T.concat(Y)) * 1.1);
@@ -154,7 +156,7 @@
     if (!st || !$('lvTrend')) { stop(); return; }
     st.jit = (Math.random() - 0.5) * 2;
     st.bump = -1;
-    if (Math.random() < 0.18) { var w = st.mix.map(function (x) { return x[1] + 0.5; }), s = w.reduce(function (a, b) { return a + b; }, 0), r = Math.random() * s; for (var i = 0; i < w.length; i++) { r -= w[i]; if (r <= 0) { st.mix[i][1]++; st.bump = i; st.extra += Math.random() < 0.6 ? 1 : 0; break; } } }
+    if (false) { var w = st.mix.map(function (x) { return x[1] + 0.5; }), s = w.reduce(function (a, b) { return a + b; }, 0), r = Math.random() * s; for (var i = 0; i < w.length; i++) { r -= w[i]; if (r <= 0) { st.mix[i][1]++; st.bump = i; st.extra += Math.random() < 0.6 ? 1 : 0; break; } } }
     drawTrend(); drawHourly(); drawMix();
     var u = $('lvUpd'); if (u) { var d = new Date(); u.textContent = 'Updated ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()); }
   }
@@ -167,7 +169,7 @@
       '<div class="card c8"><div class="lv-h"><div class="ct">' + esc(c.trend.title) + ' · last 30 min</div><span class="live"><span class="pd"></span><span id="lvUpd">LIVE</span></span></div>' +
       '<div class="lv-kpis" id="lvTrendNow"></div><div id="lvTrend" class="lv-chart"></div>' +
       '<div class="legend2"><span class="lg"><span class="lv-key lv-key-l"></span>Today</span><span class="lg"><span class="lv-key lv-key-d"></span>Same time yesterday</span></div></div>' +
-      '<div class="card c4"><div class="ct">' + esc(c.mix.title) + '</div><div id="lvMix" class="lv-mix"></div><div class="foot">Grows as events are confirmed. Source: ' + esc(c.src) + '.</div></div>' +
+      '<div class="card c4"><div class="ct">' + esc(c.mix.title) + '</div><div id="lvMix" class="lv-mix"></div><div class="foot">Same records as the register below. Source: ' + esc(c.src) + '.</div></div>' +
       '<div class="card c12"><div class="lv-h"><div class="ct">' + esc(c.hourly.title) + '</div><div class="legend2"><span class="lg"><span class="lv-key lv-key-c"></span>Today</span><span class="lg"><span class="lv-key lv-key-a"></span>7-day average</span></div></div><div id="lvHourly" class="lv-chart"></div></div>' +
       '</div>';
   }

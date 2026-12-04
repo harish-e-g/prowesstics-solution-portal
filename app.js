@@ -80,7 +80,7 @@ MODULES.promember={kind:'camera',name:'ProMember AI',user:'Gym owner',
  overlay:(ox,t,m)=>{
   if(m&&m.yt){
    // Crowd footage from YouTube: no frame-accurate box positions here, so report detections as honest chips, not guessed boxes.
-   oChip(ox,['ProMember AI · gym floor','Track #'+GTRACK.id+' matched via check-in','2 members inside with fees due'],{col:OVL.warn()});
+   oChip(ox,['ProMember AI · gym floor','Track #'+GTRACK.id+' matched via check-in',GMEM.filter(m=>m.in&&m.fees==='DUE').length+' members inside with fees due'],{col:OVL.warn()});
    return;
   }
   // Fallback local clip: shirtless male member doing a slow deadlift: one box, keyframed to track the stand/bend cycle (clip ~28.5s).
@@ -88,7 +88,7 @@ MODULES.promember={kind:'camera',name:'ProMember AI',user:'Gym owner',
   const b=lerpKF(K,t);oBox(ox,b[0],b[1],b[2],b[3],OVL.ctx());
   // Box shows only what a detector + tracker can claim. Identity lives in the member panel, linked via check-in.
   oTag(ox,b[0],Math.max(0,b[1]-26),[detLabel(GTRACK.id,t)],OVL.ctx());
-  oChip(ox,['ProMember AI · on the floor','2 members inside with fees due'],{col:OVL.warn()});
+  oChip(ox,['ProMember AI · on the floor',GMEM.filter(m=>m.in&&m.fees==='DUE').length+' members inside with fees due'],{col:OVL.warn()});
  },
  pains:[
   {cls:'acc-coral',cap:'MONEY NOT COLLECTED',n:()=>GMEM.filter(m=>m.in&&m.fees==='DUE').length,t:'inside with fees due',d:()=>GMEM.filter(m=>m.in&&m.fees==='DUE').map(m=>m.n).join(', '),f:m=>m.in&&m.fees==='DUE'},
@@ -119,7 +119,7 @@ MODULES.promember={kind:'camera',name:'ProMember AI',user:'Gym owner',
  insight:()=>{const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];const rnd=seeded(7);let h='';days.forEach((d,di)=>{let row=`<div class="heatrow"><span class="hl">${d}</span>`;for(let hh=0;hh<17;hh++){let b=0.15+rnd()*0.4;const wd=di<5;if(wd&&(hh===2||hh===3))b=0.9+rnd()*0.1;if(wd&&(hh===13||hh===14))b=0.85+rnd()*0.15;if(di===5&&hh>5)b=0.1+rnd()*0.2;if(di===6)b=0.1+rnd()*0.35;row+=`<span class="cell" style="background:${heatColor(Math.min(1,b))}"></span>`;}h+=row+'</div>';});return h+`<div class="hx"><span>05:00</span><span>13:00</span><span>21:00</span></div>`;},
  conclusion:'Weekday 7 to 8 AM and 6 to 7 PM run full. Saturdays after 10 AM sit empty.',
  reportTitle:'Daily owner note · sent automatically at close',
- report:()=>[['Members on the floor at close','14, peak 31'],['Inside with fees due','2 (Sanjay P, Meera S)'],['Renewals due this week','7'],['Entries needing a look','1 (two on one swipe, 07:58)'],['Busiest hour','07:00 to 08:00']],
+ report:()=>{const due=GMEM.filter(m=>m.in&&m.fees==='DUE');return [['Members on the floor now',GMEM.filter(m=>m.in).length+', peak 31'],['Inside with fees due',due.length+' ('+due.map(m=>m.n).join(', ')+')'],['Renewals due this week','7'],['Entries needing a look','1 (two on one swipe, 07:58)'],['Busiest hour','07:00 to 08:00']];},
  timeline:`<rect x="0" y="4" width="1290" height="24" style="fill:var(--track);stroke:var(--line)"></rect><rect x="210" y="4" width="180" height="24" style="fill:var(--a2)"></rect><rect x="430" y="4" width="90" height="24" style="fill:var(--a4)"></rect><rect x="820" y="4" width="160" height="24" style="fill:var(--a2)"></rect><rect x="1010" y="4" width="18" height="24" style="fill:var(--a5)"></rect>`
 };
 
@@ -176,7 +176,7 @@ MODULES.proinspect={kind:'camera',name:'ProInspect AI',user:'Line supervisor',
  insight:()=>{const parts=['Washer','Long bolt','Harness clip','Locating bush','Stator'];const sts=['ST-2','ST-4','ST-7'];const rnd=seeded(13);let h='<div class="heatrow"><span class="hl" style="width:84px"></span>'+sts.map(s=>`<span style="width:56px;font-size:12px;color:var(--sub);text-align:center">${s}</span>`).join('')+'</div>';parts.forEach(p=>{h+=`<div class="heatrow"><span class="hl" style="width:84px">${p}</span>`;sts.forEach(s=>{let v=rnd()*0.4;if(s==='ST-4'&&(p==='Washer'||p==='Long bolt'))v=0.8+rnd()*0.2;h+=`<span class="cell" style="width:56px;height:22px;background:${heatColor(v)}"></span>`;});h+='</div>';});return h;},
  conclusion:'Washers and long bolts at ST-4 account for most holds. Fix the ST-4 feeder on shift A.',
  reportTitle:'Shift summary · line 2',
- report:()=>[['Units checked','412'],['Held for a missing part','7'],['Reworked and released','6'],['Rework still open','1'],['Most missed part','Washer, position 4'],['Repeat station','ST-4']],
+ report:()=>[['Units checked','412'],['Held for a missing part',String(INUN.filter(u=>u.held).length)],['Reworked and released',String(INUN.filter(u=>u.status==='REWORKED').length)],['Rework still open',String(INUN.filter(u=>u.status==='REWORK OPEN').length)],['Most missed part','Washer, position 4'],['Repeat station','ST-4']],
  timeline:`<rect x="0" y="4" width="1290" height="24" style="fill:var(--track);stroke:var(--line)"></rect><rect x="300" y="4" width="18" height="24" style="fill:var(--a5)"></rect><rect x="470" y="4" width="18" height="24" style="fill:var(--a5)"></rect><rect x="520" y="4" width="18" height="24" style="fill:var(--a4)"></rect><rect x="900" y="4" width="18" height="24" style="fill:var(--a5)"></rect>`
 };
 
@@ -204,7 +204,7 @@ MODULES.prowms={kind:'camera',name:'ProWMS AI',user:'Stores manager',
   {cls:'acc-coral',cap:'PICKS NOT MATCHING TASK',n:()=>WTASK.filter(w=>w.cnt!==w.exp).length,t:'differ from the task',d:()=>WTASK.filter(w=>w.cnt!==w.exp).map(w=>w.task).join(', '),f:w=>w.cnt!==w.exp},
   {cls:'acc-amber',cap:'PALLETS HELD',n:()=>WTASK.filter(w=>w.status==='HELD').length,t:'held at staging',d:'Dispatch blocked until cleared',f:w=>w.status==='HELD'},
   {cls:'acc-teal',cap:'BAYS OVER CAPACITY',n:2,t:'bays over 90 percent',d:'A-03 and A-07',f:w=>w.bay==='A-03'||w.bay==='A-07'},
-  {cls:'acc-lime',cap:'PEOPLE IN AISLES',n:3,t:'in working aisles now',d:'One pedestrian in aisle A',f:w=>w.bay[0]==='A'}
+  {cls:'acc-lime',cap:'PEOPLE IN AISLES',live:1,n:()=>livePeople(),t:'in view on the aisle cameras',d:()=>liveZone('WALKWAY')?'Pedestrian in the forklift walkway':'Walkways clear',f:w=>w.bay[0]==='A'}
  ],
  asks:[['Which picks do not match the task?',w=>w.cnt!==w.exp],['Which pallets are held?',w=>w.status==='HELD'],['What is in aisle A?',w=>w.bay[0]==='A'],['Which picks matched first time?',w=>w.status==='OK'],['Show every task',()=>true]],
  cols:[{h:'TASK',g:w=>`<span class="nm">${w.task}</span>`},{h:'BAY',g:w=>w.bay},{h:'EXPECTED',g:w=>w.exp,n:1},{h:'COUNTED',g:w=>w.cnt,n:1},{h:'STATUS',g:w=>statusBadge(w.status)},{h:'PICKER',g:w=>w.picker},{h:'HELD SINCE',g:w=>w.held||'·'}],
@@ -227,7 +227,7 @@ MODULES.prowms={kind:'camera',name:'ProWMS AI',user:'Stores manager',
  insight:()=>{const rnd=seeded(21);const bays=['A-01','A-02','A-03','A-04','A-05','A-06','A-07','A-08'];let h='';bays.forEach(b=>{let v=0.3+rnd()*0.4;if(b==='A-03'||b==='A-07')v=0.95;h+=`<div class="heatrow"><span class="hl" style="width:54px">${b}</span><span class="cell" style="flex:1;height:20px;background:${heatColor(v)}"></span><span style="width:46px;text-align:right;font-size:12px" class="num">${Math.round(v*100)}%</span></div>`;});return h;},
  conclusion:'Bays A-03 and A-07 are over 90 percent. Rebalance before the next inbound.',
  reportTitle:'Shift summary · stores',
- report:()=>[['Picks checked','138'],['Exceptions raised','7'],['Closed within the shift','6'],['Pallets held now','3'],['Most frequent','Quantity mismatch'],['Bays over capacity','A-03, A-07']],
+ report:()=>[['Picks checked','138'],['Exceptions raised',String(WTASK.filter(w=>w.status!=='OK').length)],['Closed within the shift',String(WTASK.filter(w=>w.status==='CORRECTED').length)],['Pallets held now',String(WTASK.filter(w=>w.status==='HELD').length)],['Most frequent','Quantity mismatch'],['Bays over capacity','A-03, A-07']],
  timeline:`<rect x="0" y="4" width="1290" height="24" style="fill:var(--track);stroke:var(--line)"></rect><rect x="520" y="4" width="18" height="24" style="fill:var(--a4)"></rect><rect x="560" y="4" width="18" height="24" style="fill:var(--a5)"></rect><rect x="760" y="4" width="18" height="24" style="fill:var(--a5)"></rect><rect x="900" y="4" width="18" height="24" style="fill:var(--a5)"></rect>`
 };
 
@@ -253,8 +253,8 @@ MODULES.proshield={kind:'camera',name:'ProShield AI',user:'Loss prevention',
  pains:[
   {cls:'acc-coral',cap:'ITEMS NOT SCANNED',n:()=>SCASE.length,t:'flags today',d:'All sent for a staff check',f:()=>true},
   {cls:'acc-amber',cap:'CASES WAITING REVIEW',n:()=>SCASE.filter(c=>c.status==='REVIEW').length,t:'need a human to check',d:'Lane 3, this hour',f:c=>c.status==='REVIEW'},
-  {cls:'acc-teal',cap:'TILL WITH MOST CASES',n:'Lane 3',nbig:0,t:'most flags today',d:'5 of 8 cases',f:c=>c.till==='Lane 3'},
-  {cls:'acc-lime',cap:'CONFIRMED LOSSES',n:0,t:'confirmed, no amount shown',d:'Count only, value set with you',f:c=>c.status==='GENUINE'}
+  {cls:'acc-teal',cap:'TILL WITH MOST CASES',n:'Lane 3',nbig:0,t:'most flags today',d:()=>SCASE.filter(c=>c.till==='Lane 3').length+' of '+SCASE.length+' cases',f:c=>c.till==='Lane 3'},
+  {cls:'acc-lime',cap:'CONFIRMED LOSSES',n:()=>SCASE.filter(c=>c.status==='GENUINE').length,t:'confirmed, no amount shown',d:'Count only, value set with you',f:c=>c.status==='GENUINE'}
  ],
  asks:[['Which cases wait for review?',c=>c.status==='REVIEW'],['Which till has most cases?',c=>c.till==='Lane 3'],['What was a false alarm?',c=>c.status==='FALSE ALARM'],['What was genuine?',c=>c.status==='GENUINE'],['Show every case',()=>true]],
  cols:[{h:'CASE',g:c=>`<span class="nm">${c.c}</span>`},{h:'TILL',g:c=>c.till},{h:'TIME',g:c=>c.time},{h:'ITEM',g:c=>c.item},{h:'CLIP',g:c=>c.clip},{h:'STATUS',g:c=>statusBadge(c.status)},{h:'REVIEWED BY',g:c=>c.by||'·'}],
@@ -278,7 +278,7 @@ MODULES.proshield={kind:'camera',name:'ProShield AI',user:'Loss prevention',
  insight:()=>{const tills=['Lane 1','Lane 2','Lane 3','Lane 4','Lane 5'];const rnd=seeded(31);let h='<div class="heatrow"><span class="hl" style="width:54px"></span>'+['09','10','11','12','13'].map(x=>`<span style="flex:1;font-size:12px;color:var(--sub);text-align:center">${x}</span>`).join('')+'</div>';tills.forEach(t=>{h+=`<div class="heatrow"><span class="hl" style="width:54px">${t}</span>`;for(let i=0;i<5;i++){let v=rnd()*0.35;if(t==='Lane 3')v=0.6+rnd()*0.4;h+=`<span class="cell" style="flex:1;height:22px;background:${heatColor(v)}"></span>`;}h+='</div>';});return h;},
  conclusion:'Lane 3 draws the most cases late morning. Station a staff member there at the peak.',
  reportTitle:'Shift summary · loss prevention',
- report:()=>[['Baskets checked','214'],['Items flagged for review','8'],['Cleared after a staff check','6'],['Waiting for review','2'],['Confirmed losses','0 (value set with store)'],['Till with most cases','Lane 3']],
+ report:()=>[['Baskets checked','214'],['Items flagged for review',String(SCASE.length)],['Cleared after a staff check',String(SCASE.filter(c=>c.status!=='REVIEW').length)],['Waiting for review',String(SCASE.filter(c=>c.status==='REVIEW').length)],['Confirmed losses',SCASE.filter(c=>c.status==='GENUINE').length+' (value set with store)'],['Till with most cases','Lane 3']],
  timeline:`<rect x="0" y="4" width="1290" height="24" style="fill:var(--track);stroke:var(--line)"></rect><rect x="420" y="4" width="18" height="24" style="fill:var(--a4)"></rect><rect x="650" y="4" width="18" height="24" style="fill:var(--a5)"></rect><rect x="700" y="4" width="18" height="24" style="fill:var(--a5)"></rect>`
 };
 
@@ -300,7 +300,7 @@ MODULES.prosafe={kind:'camera',name:'ProSafe AI',user:'Safety officer',
  pains:[
   {cls:'acc-coral',cap:'ACTIVE ALARM',n:()=>SEV.filter(e=>e.status==='ACTIVE').length,t:'zone in alarm now',d:'D4 dry store, flame confirmed',f:e=>e.status==='ACTIVE'},
   {cls:'acc-amber',cap:'TIME TO DETECT',n:'4 s',nbig:0,t:'smoke to alarm',d:'Camera saw smoke first',f:e=>e.status==='ACTIVE'},
-  {cls:'acc-teal',cap:'PEOPLE IN ZONE',n:()=>SEV.filter(e=>e.status==='ACTIVE').reduce((a,e)=>a+e.people,0),t:'still in the zone',d:'Headcount against the roster',f:e=>e.people>0},
+  {cls:'acc-teal',cap:'PEOPLE IN ZONE',live:1,n:()=>liveZone('D4 AISLE · PEOPLE'),t:'in the D4 aisle now',d:()=>'Roster: '+SEV.filter(e=>e.status==='ACTIVE').reduce((a,e)=>a+e.people,0)+' of '+SEV.filter(e=>e.status==='ACTIVE').reduce((a,e)=>a+e.people,0)+' evacuated',f:e=>e.people>0},
   {cls:'acc-lime',cap:'RESPONDERS PENDING',n:0,t:'not yet acknowledged',d:'Warden acknowledged 11:03:02',f:e=>e.status==='ACTIVE'}
  ],
  asks:[['Which zone is in alarm?',e=>e.status==='ACTIVE'],['Where are people still in a zone?',e=>e.people>0],['What cleared today?',e=>e.status==='CLEAR'],['Which were drills?',e=>e.status==='DRILL'],['Show every event',()=>true]],
@@ -352,6 +352,10 @@ const CLIENTS=[
 ].filter(c=>c.file&&!c.skip);
 function clientsStrip(){if(!CLIENTS.length)return '';return `<div class="block" style="padding:12px 14px"><div class="cap" style="margin-bottom:10px">TRUSTED BY</div><div style="display:flex;gap:20px 24px;align-items:center;flex-wrap:wrap">${CLIENTS.map(c=>c.dark?`<span style="background:var(--ink);padding:7px 12px;display:inline-flex;align-items:center"><img src="logos/${esc(c.file)}" alt="${esc(c.name)}" style="height:22px;display:block" loading="lazy"></span>`:`<img src="logos/${esc(c.file)}" alt="${esc(c.name)}" title="${esc(c.name)}" style="height:26px;display:block" loading="lazy">`).join('')}</div></div>`;}
 const LOG=[];
+/* Live detection stats from the camera overlays (aiov.js): tiles that describe what the cameras see read these, so they always match the video. */
+const LIVE={big:null,smalls:[]};
+function liveZone(name){let n=0;[LIVE.big,...LIVE.smalls].forEach(s=>{if(s&&s.zones&&s.zones[name]!=null)n+=s.zones[name];});return n;}
+function livePeople(){return [LIVE.big,...LIVE.smalls].reduce((a,s)=>a+(s?s.people:0),0);}
 let cur='promember',painSel=null,filterFn=null,regFilter='all',chipSel='all',sub='live',activeLabel=null;
 let rafId=null;
 
@@ -463,13 +467,18 @@ function renderRecords(){const C=MODULES[cur];
 
 /* reports */
 /* ===== REV8 dashboard widgets ===== */
+/* Dashboard widgets: computed from the module registers so they always agree with tiles, reports and video chips. */
+function byKey(rows,key,filter){const m={};rows.filter(filter||(()=>true)).forEach(r=>{m[r[key]]=(m[r[key]]||0)+1;});const labels=Object.keys(m).sort();return {labels,vals:labels.map(k=>m[k])};}
 const ANALYTICS={
- proinspect:{ring:{pct:98,val:'98%',label:'First-pass OK'},bars:{title:'Holds by station',labels:['ST-2','ST-4','ST-7'],vals:[2,4,1]}},
- prowms:{ring:{pct:86,val:'86%',label:'Exceptions closed'},bars:{title:'Exceptions by bay',labels:['A-01','A-03','A-05','A-07','C-02'],vals:[1,3,1,2,1]}},
- promember:{ring:{pct:88,val:'88%',label:'Fees current'},bars:{title:'Visits by day',labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],vals:[24,22,26,20,31,14,9]},crew:true},
- proshield:{ring:{pct:75,val:'75%',label:'Cases cleared'},bars:{title:'Cases by lane',labels:['L1','L2','L3','L4','L5'],vals:[1,1,4,1,1]}},
- prosafe:{ring:{pct:100,val:'100%',label:'D4 evacuated'},bars:{title:'Events by zone',labels:['A1','B2','C3','D4','E5','F6'],vals:[1,0,1,2,1,0]}}
+ proinspect:{ring:(()=>{const held=INUN.filter(u=>u.held).length,p=Math.round((412-held)/412*100);return {pct:p,val:p+'%',label:'First-pass OK'};})(),bars:Object.assign({title:'Holds by station, today'},byKey(INUN,'st',u=>u.held))},
+ prowms:{ring:(()=>{const ex=WTASK.filter(w=>w.status!=='OK'),cl=ex.filter(w=>w.status==='CORRECTED').length,p=Math.round(cl/Math.max(1,ex.length)*100);return {pct:p,val:p+'%',label:'Exceptions closed'};})(),bars:Object.assign({title:'Exceptions by bay'},byKey(WTASK,'bay',w=>w.status!=='OK'))},
+ promember:{ring:(()=>{const p=Math.round(GMEM.filter(m=>m.fees==='PAID').length/GMEM.length*100);return {pct:p,val:p+'%',label:'Fees current'};})(),bars:{title:'Visits by day',labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],vals:[24,22,26,20,31,14,9]},crew:true},
+ proshield:{ring:(()=>{const p=Math.round(SCASE.filter(c=>c.status!=='REVIEW').length/SCASE.length*100);return {pct:p,val:p+'%',label:'Cases cleared'};})(),bars:Object.assign({title:'Cases by lane'},byKey(SCASE,'till'))},
+ prosafe:{ring:{pct:100,val:'100%',label:'D4 evacuated'},bars:Object.assign({title:'Events by zone'},byKey(SEV,'zone'))}
 };
+/* Live analytics breakdowns (liveviz.js) read the same registers. */
+window.LIVEVIZ_MIX={proinspect:()=>{const b=ANALYTICS.proinspect.bars;return b.labels.map((l,i)=>[l,b.vals[i]]);},prowms:()=>{const b=ANALYTICS.prowms.bars;return b.labels.map((l,i)=>[l,b.vals[i]]);},proshield:()=>{const b=ANALYTICS.proshield.bars;return b.labels.map((l,i)=>[l,b.vals[i]]);},prosafe:()=>{const b=ANALYTICS.prosafe.bars;return b.labels.map((l,i)=>[l,b.vals[i]]);}};
+window.LIVEVIZ_ANCHOR={promember:()=>GMEM.filter(m=>m.in).length};
 function wRing(pct,val,label){const r=62,c=2*Math.PI*r,off=c*(1-Math.max(0,Math.min(100,pct))/100);return `<div class="ring"><svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="${r}" fill="none" style="stroke:var(--track)" stroke-width="12"></circle><circle cx="75" cy="75" r="${r}" fill="none" style="stroke:var(--a1)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"></circle></svg><div class="rc"><div class="rv">${esc(val)}</div><div class="rl">${esc(label)}</div></div></div>`;}
 function wKpi(pairs){return `<div class="kpi">${pairs.map(p=>`<div class="ki stile"><div class="kv">${esc(String(p[1]))}</div><div class="kl">${esc(p[0])}</div></div>`).join('')}</div>`;}
 function wBars(b){const mx=Math.max(1,...b.vals);return `<div class="bars">${b.vals.map((v,i)=>`<div class="bar" style="height:${Math.max(5,Math.round(v/mx*100))}%"><span>${esc(b.labels[i])}</span></div>`).join('')}</div>`;}
@@ -534,13 +543,13 @@ function startOverlay(){
  vid.play&&vid.play().catch(()=>{});
  function loop(){ox.clearRect(0,0,960,540);const B=C.feeds.big,yt=!!(window.YTF&&YTF.active('ytbig'));const t=yt?(YTF.time('ytbig')||0):(vid.currentTime||0);
   // real detections + zones (aiov.js), then the module's finding chips
-  if(window.AIOV){try{if(yt&&B.aiYt)AIOV.draw(ox,B.aiYt,t,{mode:'contain',zoom:B.zoom,focus:B.focus,yt:true});else if(!yt&&B.ai)AIOV.draw(ox,B.ai,t,{mode:'contain'});}catch(e){}}
+  if(window.AIOV){try{LIVE.big=(yt&&B.aiYt)?AIOV.draw(ox,B.aiYt,t,{mode:'contain',zoom:B.zoom,focus:B.focus,yt:true}):(!yt&&B.ai)?AIOV.draw(ox,B.ai,t,{mode:'contain'}):null;}catch(e){}}
   try{C.overlay(ox,t,{yt});}catch(e){}
   drawSmalls();rafId=requestAnimationFrame(loop);}
  function drawSmalls(){if(!window.AIOV)return;document.querySelectorAll('#s-live .feedsm').forEach((tile,i)=>{const cv=tile.querySelector('canvas.ovsm'),f=C.feeds.smalls[i];if(!cv||!f)return;
   const dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(tile.clientWidth*dpr),h=Math.round(tile.clientHeight*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
   const c2=cv.getContext('2d');c2.clearRect(0,0,w,h);const id='ytsm'+i,yt=!!(window.YTF&&YTF.active(id));const v=tile.querySelector('video');const t=yt?(YTF.time(id)||0):(v?v.currentTime:0);
-  try{if(yt&&f.aiYt)AIOV.draw(c2,f.aiYt,t,{mode:'contain',zoom:f.zoom,focus:f.focus,yt:true,small:true});else if(!yt&&f.ai)AIOV.draw(c2,f.ai,t,{mode:'cover',small:true});}catch(e){}});}
+  try{LIVE.smalls[i]=(yt&&f.aiYt)?AIOV.draw(c2,f.aiYt,t,{mode:'contain',zoom:f.zoom,focus:f.focus,yt:true,small:true}):(!yt&&f.ai)?AIOV.draw(c2,f.ai,t,{mode:'cover',small:true}):null;}catch(e){}});}
  rafId=requestAnimationFrame(loop);
 }
 
@@ -551,6 +560,9 @@ function initTimeline(){const svg=$('tl'),head=$('tlhead'),vid=$('vid');if(!svg|
  svg.onpointermove=e=>{if(drag)set(e.clientX);};
  svg.onpointerup=()=>{drag=false;};
 }
+
+/* live tiles: numbers that come from the cameras refresh every second */
+setInterval(()=>{const C=MODULES[cur];if(!C||!C.pains||sub!=='live')return;document.querySelectorAll('#pains .pain').forEach(b=>{const p=C.pains[+b.dataset.i];if(!p||!p.live)return;const n=b.querySelector('.pn'),d=b.querySelector('.pd');if(n)n.textContent=val(p.n);if(d)d.textContent=val(p.d);});},1000);
 
 /* init */
 openModule('promember');
