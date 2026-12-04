@@ -243,8 +243,9 @@ const SCASE=[
  {c:'C-1030',till:'Lane 4',time:'09:48',item:'Canned goods',clip:'Yes',status:'FALSE ALARM',by:'S. Kumar'}
 ];
 MODULES.proshield={kind:'camera',name:'ProShield AI',user:'Loss prevention',
+ credit:'Entrance camera footage: Exito Automation, YouTube, CC BY (reuse with attribution).',
  greet:h=>`Good ${part(h)}. Two cases are waiting for review at <span class="num" data-hm>${nowHM()}</span>.`,
- feeds:{big:{src:'media/shield_checkout.mp4',label:'CAM-03 · SELF-CHECKOUT LANE 3'},smalls:[{src:'media/shield_till.mp4',label:'CAM-07 · TILL 1',det:'Payment at till, normal'},{src:'media/shield_exit.mp4',label:'CAM-09 · EXIT',det:'Exit clear'}]},
+ feeds:{big:{src:'media/shield_checkout.mp4',label:'CAM-03 · SELF-CHECKOUT LANE 3'},smalls:[{src:'media/shield_till.mp4',label:'CAM-07 · TILL 1',det:'Payment at till, normal'},{yt:'ZhJCI85ZHSg',start:1,end:47,src:'media/shield_exit.mp4',label:'CAM-09 · ENTRANCE / EXIT',det:'Doors · people in and out',fbLabel:'CAM-09 · EXIT',fbDet:'Exit clear'}]},
  overlay:(ox,t)=>{
   // Shopper at the self-checkout, centre of frame: one box, keyframed to follow the lean left/right (clip 40s).
   const K={0:[380,36,660,540],10:[430,28,700,540],20:[360,44,640,540],30:[450,26,720,540],40:[380,36,660,540]};

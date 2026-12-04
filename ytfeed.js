@@ -28,7 +28,7 @@
     var p = players[id]; if (p && p.done) return;
     var host = document.getElementById(id);
     if (host && host.parentNode) { host.parentNode.classList.add('yt-failed'); host.parentNode.removeChild(host); }
-    if (id === 'ytbig') document.body.classList.add('yt-off');
+    document.body.classList.add('yt-off'); // network-wide: if one YouTube feed can't play, treat YouTube as unavailable for credits
     try { if (p && p.player && p.player.destroy) p.player.destroy(); } catch (e) {}
     players[id] = { failed: true, done: true };
   }
