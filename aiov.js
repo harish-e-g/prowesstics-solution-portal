@@ -89,11 +89,13 @@
 
     // detections
     boxes.forEach(function (b) {
-      var col = b.raw === 'person' ? C.person() : VEH[b.raw] ? C.vehicle() : C.item();
+      var hl = cfg.highlight && cfg.highlight.id === b.id;
+      var col = hl ? tok('--a4', '#FFB36B') : b.raw === 'person' ? C.person() : VEH[b.raw] ? C.vehicle() : C.item();
       var x = X(b.x0), y = Y(b.y0), w = (b.x1 - b.x0) * g.s, h = (b.y1 - b.y0) * g.s; if (w < 4 || h < 4) return;
       ctx.save(); ctx.lineWidth = 2 * sc; ctx.strokeStyle = col; rr(ctx, x, y, w, h, 6 * sc); ctx.stroke();
       ctx.globalAlpha = 0.12; ctx.fillStyle = col; rr(ctx, x, y, w, h, 6 * sc); ctx.fill(); ctx.restore();
       var lab = (opts.small ? b.name.toUpperCase() + ' #' + b.id : b.name.toUpperCase() + ' · #' + b.id + ' · ' + b.s.toFixed(2));
+      if (hl) lab = 'TRACK #' + b.id + ' · ' + cfg.highlight.label + ' · ' + b.s.toFixed(2);
       pill(ctx, x, y - 20 * sc, lab, col, sc * (opts.small ? 0.8 : 0.9));
     });
 
