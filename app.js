@@ -55,8 +55,9 @@ function detLabel(track,t){const c=0.935+0.025*Math.sin(t*0.9+track.length);retu
 /* Track on CAM-02 and the check-in that links it to a member record. subject.g is what the camera shows
    (the clip's person is male); the panel refuses any record whose sex disagrees, so a wrong-person match
    can never be displayed. */
-const GTRACK={id:'07',cam:'CAM-02 · GYM FLOOR',subject:{g:'M'},checkin:{member:'Arjun K',at:'06:42',via:'CAM-01 entry · card swipe'}};
+const GTRACK={id:'1',cam:'CAM-02 · STUDIO FLOOR',subject:{g:'F'},checkin:{member:'Divya R',at:'07:55',via:'CAM-01 entry · card swipe'}};
 const MPROF={
+ 'Divya R':{guardian:'R. Prakash (father)',emerg:'R. Prakash · +91 90000 10102',interests:'Pilates, swimming',wt:58,ht:1.63,diet:'Balanced plan · 1,900 kcal a day · 95 g protein · 4 meals'},
  'Arjun K':{guardian:'K. Ramesh (father)',emerg:'K. Ramesh · +91 90000 10101',interests:'Powerlifting, weekend cycling',wt:76,ht:1.76,diet:'High-protein plan · 2,800 kcal a day · 160 g protein · 5 meals'}
 };
 function bmiOf(p){if(!p||!p.wt||!p.ht)return null;const v=p.wt/(p.ht*p.ht);return {v:v.toFixed(1),band:v<18.5?'below healthy range':v<25?'healthy range':v<30?'above healthy range':'well above healthy range'};}
@@ -75,20 +76,11 @@ MODULES.promember={kind:'camera',name:'ProMember AI',user:'Gym owner',
  greet:h=>`Good ${part(h)}. Here is your gym at <span class="num" data-hm>${nowHM()}</span>.`,
  // Live footage: Creative Commons (CC BY) YouTube videos played in place, fixed-camera stretches only.
  // Local clips stay as fallbacks if YouTube can't load (offline demo laptop).
- feeds:{big:{aiYt:{zones:[{label:'ROW B',note:'6 members',pts:[[0,40],[480,30],[480,230],[0,250]],lab:[8,44]},{label:'ROW A',note:'6 members',pts:[[0,300],[960,250],[960,540],[0,540]],lab:[700,258]}],scene:'12 people · 0 incidents'},yt:'HDFU1LT8vTY',start:8,end:62,src:'media/gym_weights.mp4',label:'CAM-02 · GYM FLOOR',fbLabel:'CAM-02 · FREE WEIGHTS'},smalls:[{zoom:1.06,aiYt:{zones:[{label:'CLASS FLOOR',note:'40+ people',pts:[[0,120],[960,80],[960,540],[0,540]],lab:[10,126]},{ai:{det:'gym_entry',keep:['person'],zones:[{label:'ENTRY GATE',kind:'count',pts:[[300,150],[700,150],[700,540],[300,540]]}]},label:'INSTRUCTOR',pts:[[400,80],[560,80],[560,200],[400,200]]}],scene:'capacity 85%'},yt:'d0hG1T6CQkA',start:6,end:58,src:'media/gym_entry.mp4',label:'CAM-03 · CLASS STUDIO',det:'Zumba class · 40+ people in view',fbLabel:'CAM-01 · ENTRY',fbDet:'Entry, 1 person'},{ai:{det:'gym_cardio',keep:['person'],zones:[{aiYt:{zones:[{label:'CLASS FLOOR',note:'15 people',pts:[[40,200],[920,200],[960,540],[0,540]],lab:[300,206]},{label:'FIRE EXIT · KEEP CLEAR',kind:'hazard',pts:[[0,100],[60,100],[60,300],[0,300]]}],scene:'capacity 60%'},label:'CARDIO ZONE',kind:'count',pts:[[0,150],[960,150],[960,540],[0,540]]}]},yt:'8VtyTMu4jhY',start:2,end:42,src:'media/gym_cardio.mp4',label:'CAM-04 · STUDIO 2',det:'Aerobics class · 15 people in view',fbLabel:'CAM-03 · CARDIO',fbDet:'Cardio zone, 2 in view'}]},
- credit:'Camera footage: Studio Jear Group Fitness and Zumba zin, YouTube, CC BY (reuse with attribution).',
- overlay:(ox,t,m)=>{
-  if(m&&m.yt){
-   // Crowd footage from YouTube: no frame-accurate box positions here, so report detections as honest chips, not guessed boxes.
-   oChip(ox,['ProMember AI · gym floor','Track #'+GTRACK.id+' matched via check-in',GMEM.filter(m=>m.in&&m.fees==='DUE').length+' members inside with fees due'],{col:OVL.warn()});
-   return;
-  }
-  // Fallback local clip: shirtless male member doing a slow deadlift: one box, keyframed to track the stand/bend cycle (clip ~28.5s).
-  const K={0:[410,86,574,492],8:[440,100,610,494],12:[384,200,614,500],15:[384,238,612,502],19:[420,96,588,490],28:[410,86,574,492]};
-  const b=lerpKF(K,t);oBox(ox,b[0],b[1],b[2],b[3],OVL.ctx());
-  // Box shows only what a detector + tracker can claim. Identity lives in the member panel, linked via check-in.
-  oTag(ox,b[0],Math.max(0,b[1]-26),[detLabel(GTRACK.id,t)],OVL.ctx());
-  oChip(ox,['ProMember AI · on the floor',GMEM.filter(m=>m.in&&m.fees==='DUE').length+' members inside with fees due'],{col:OVL.warn()});
+ // Fixed-camera local footage only, so every person is detected and tracked (aiov.js). Mixkit Free licence.
+ feeds:{big:{src:'media/gym_studio.mp4',label:'CAM-02 · STUDIO FLOOR',ai:{det:'gym_studio',keep:['person'],highlight:{id:1,label:'matched via check-in'},zones:[{label:'REFORMER ROW',kind:'count',pts:[[40,230],[660,205],[660,540],[40,540]],lab:[60,520]},{label:'INSTRUCTOR',kind:'count',pts:[[650,70],[880,70],[880,480],[650,480]],lab:[660,486]}],scene:'reformer class'}},smalls:[{src:'media/gym_cardio_row.mp4',label:'CAM-03 · CARDIO ROW',det:'Treadmill row · {Z:TREADMILL ROW|member}',ai:{det:'gym_cardio_row',keep:['person'],zones:[{label:'TREADMILL ROW',kind:'count',pts:[[0,60],[960,60],[960,540],[0,540]],lab:[520,66]}]}},{src:'media/gym_treadmill.mp4',label:'CAM-04 · TREADMILL 7',det:'Treadmill 7 · {Z:TREADMILL 7|member}',ai:{det:'gym_treadmill',keep:['person'],zones:[{label:'TREADMILL 7',kind:'count',pts:[[470,0],[960,0],[960,540],[470,540]],lab:[480,8]}]}}]},
+ overlay:(ox)=>{
+  // People are boxed by the real detector; track #1 is highlighted as the member matched via check-in (see GTRACK).
+  oChip(ox,['ProMember AI · studio floor','Track #'+GTRACK.id+' matched via check-in',GMEM.filter(m=>m.in&&m.fees==='DUE').length+' members inside with fees due'],{col:OVL.warn()});
  },
  pains:[
   {cls:'acc-coral',cap:'MONEY NOT COLLECTED',n:()=>GMEM.filter(m=>m.in&&m.fees==='DUE').length,t:'inside with fees due',d:()=>GMEM.filter(m=>m.in&&m.fees==='DUE').map(m=>m.n).join(', '),f:m=>m.in&&m.fees==='DUE'},
@@ -193,9 +185,8 @@ const WTASK=[
  {task:'PK-2295',bay:'A-07',exp:6,cnt:7,status:'HELD',picker:'Suresh',held:'10:02'}
 ];
 MODULES.prowms={kind:'camera',name:'ProWMS AI',user:'Stores manager',
- credit:'Aisle B camera footage: Forklift Fan, YouTube, CC BY (reuse with attribution).',
  greet:h=>`Good ${part(h)}. Three pallets are held in stores at <span class="num" data-hm>${nowHM()}</span>.`,
- feeds:{big:{ai:{det:'wms_aisleA',keep:['person','truck'],rename:{truck:'vehicle'},zones:[{label:'BAY A-03 RACKING',note:'91% full',pts:[[60,30],[770,30],[770,290],[60,290]],lab:[300,40]},{label:'PICK AISLE',kind:'count',pts:[[0,330],[960,330],[960,540],[0,540]],lab:[12,336]}]},src:'media/wms_aisleA.mp4',label:'CAM-12 · AISLE A'},smalls:[{ai:{det:'wms_aisleB',keep:['person','truck'],rename:{truck:'forklift'},zones:[{aiYt:{zones:[{label:'PICK AISLE 7',pts:[[250,300],[620,300],[730,540],[190,540]],lab:[200,470]},{label:'FORKLIFT ACTIVE · KEEP 2 m',kind:'hazard',pts:[[350,190],[570,190],[580,530],[340,530]],lab:[350,190]}],scene:'1 forklift · 1 operator'},label:'FORKLIFT LANE',kind:'count',pts:[[0,170],[440,150],[440,240],[0,270]]}]},yt:'3QQKcnKRdfk',start:1,end:47,src:'media/wms_aisleB.mp4',label:'CAM-13 · AISLE B',det:'Forklift in aisle · 1 operator',fbLabel:'CAM-13 · AISLE B',fbDet:'Racking, stable'},{ai:{det:'wms_dispatch',keep:['person','truck'],rename:{truck:'forklift'},zones:[{label:'LOADING BAY',kind:'count',cls:['truck'],pts:[[170,110],[720,110],[760,430],[130,430]]},{label:'WALKWAY',kind:'alert',alertText:'Pedestrian near forklift',cls:['person'],pts:[[600,160],[960,160],[960,340],[620,340]],lab:[700,164]}]},src:'media/wms_dispatch.mp4',label:'CAM-14 · DISPATCH',det:'Loading, 3 pallets'}]},
+ feeds:{big:{ai:{det:'wms_aisleA',keep:['person','truck'],rename:{truck:'vehicle'},zones:[{label:'BAY A-03 RACKING',note:'91% full',pts:[[60,30],[770,30],[770,290],[60,290]],lab:[300,40]},{label:'PICK AISLE',kind:'count',pts:[[0,330],[960,330],[960,540],[0,540]],lab:[12,336]}]},src:'media/wms_aisleA.mp4',label:'CAM-12 · AISLE A'},smalls:[{src:'media/wms_lockers.mp4',label:'CAM-13 · DISPATCH LOCKERS',det:'Click and collect · {Z:COLLECTION POINT|customer}',ai:{det:'wms_lockers',keep:['person','backpack'],zones:[{label:'LOCKER BANK 2',note:'86 of 96 full',pts:[[0,0],[630,0],[630,540],[0,540]],lab:[12,12]},{label:'COLLECTION POINT',kind:'count',cls:['person'],pts:[[600,60],[960,60],[960,540],[600,540]],lab:[612,66]}]}},{src:'media/wms_dispatch.mp4',label:'CAM-14 · DISPATCH',det:'Loading bay · {Z:LOADING BAY|forklift}',ai:{det:'wms_dispatch',keep:['person','truck'],rename:{truck:'forklift'},zones:[{label:'LOADING BAY',kind:'count',cls:['truck'],pts:[[170,110],[720,110],[760,430],[130,430]]},{label:'WALKWAY',kind:'alert',alertText:'Pedestrian near forklift',cls:['person'],pts:[[600,160],[960,160],[960,340],[620,340]],lab:[700,164]}]}}]},
  overlay:(ox)=>{
   // Wide aisle shot with no single localisable pick face - corner chip, not a phantom slot column.
   oChip(ox,['ProWMS AI · BAY A-03','Pick mismatch · task PK-2291','Counted 5 of 4 expected'],{col:OVL.fault()});
@@ -243,9 +234,8 @@ const SCASE=[
  {c:'C-1030',till:'Lane 4',time:'09:48',item:'Canned goods',clip:'Yes',status:'FALSE ALARM',by:'S. Kumar'}
 ];
 MODULES.proshield={kind:'camera',name:'ProShield AI',user:'Loss prevention',
- credit:'Entrance camera footage: Exito Automation, YouTube, CC BY (reuse with attribution).',
  greet:h=>`Good ${part(h)}. Two cases are waiting for review at <span class="num" data-hm>${nowHM()}</span>.`,
- feeds:{big:{ai:{det:'shield_checkout',keep:['person','banana','apple','orange','bottle','handbag'],rename:{person:'shopper'},zones:[{label:'BASKET',kind:'count',cls:['banana','apple','orange','bottle'],pts:[[0,250],[290,250],[290,540],[0,540]],lab:[8,256]},{label:'SCAN ZONE',kind:'count',cls:['banana','apple','orange','bottle'],pts:[[390,390],[670,390],[670,540],[390,540]],lab:[396,396]},{label:'BAGGING AREA',pts:[[690,380],[960,380],[960,540],[690,540]],lab:[700,386]}],scene:'1 item not scanned'},src:'media/shield_checkout.mp4',label:'CAM-03 · SELF-CHECKOUT LANE 3'},smalls:[{ai:{det:'shield_till',keep:['person','handbag','bottle'],zones:[{label:'TILL 1',pts:[[0,380],[700,370],[960,420],[960,540],[0,540]],lab:[10,384]},{label:'QUEUE',kind:'count',cls:['person'],pts:[[470,110],[960,110],[960,390],[470,390]],lab:[600,114]}]},src:'media/shield_till.mp4',label:'CAM-07 · TILL 1',det:'Payment at till, normal'},{zoom:2.5,focus:[0.5,0.66],aiYt:{zones:[{label:'DOORS',pts:[[357,255],[564,255],[564,388],[357,388]],lab:[360,258]},{ai:{det:'shield_exit',keep:['person','handbag'],zones:[{label:'EXIT LANE',kind:'count',cls:['person'],pts:[[0,200],[960,200],[960,540],[0,540]]}]},label:'TRIPWIRE · IN 14 · OUT 11',kind:'hazard',pts:[[350,386],[570,386],[570,398],[350,398]],lab:[352,400]}],scene:'footfall counting'},yt:'ZhJCI85ZHSg',start:1,end:47,src:'media/shield_exit.mp4',label:'CAM-09 · ENTRANCE / EXIT',det:'Doors · people in and out',fbLabel:'CAM-09 · EXIT',fbDet:'Exit clear'}]},
+ feeds:{big:{ai:{det:'shield_checkout',keep:['person','banana','apple','orange','bottle','handbag'],rename:{person:'shopper'},zones:[{label:'BASKET',kind:'count',cls:['banana','apple','orange','bottle'],pts:[[0,250],[290,250],[290,540],[0,540]],lab:[8,256]},{label:'SCAN ZONE',kind:'count',cls:['banana','apple','orange','bottle'],pts:[[390,390],[670,390],[670,540],[390,540]],lab:[396,396]},{label:'BAGGING AREA',pts:[[690,380],[960,380],[960,540],[690,540]],lab:[700,386]}],scene:'1 item not scanned'},src:'media/shield_checkout.mp4',label:'CAM-03 · SELF-CHECKOUT LANE 3'},smalls:[{src:'media/shield_till.mp4',label:'CAM-07 · TILL 1',det:'Till 1 · {P|person} at the counter',ai:{det:'shield_till',keep:['person','handbag','bottle'],zones:[{label:'TILL 1',pts:[[0,380],[700,370],[960,420],[960,540],[0,540]],lab:[10,384]},{label:'QUEUE',kind:'count',cls:['person'],pts:[[470,110],[960,110],[960,390],[470,390]],lab:[600,114]}]}},{src:'media/shield_floor.mp4',label:'CAM-09 · FLOOR TO EXIT',det:'Sales floor · {Z:SALES FLOOR|shopper}',ai:{det:'shield_floor',keep:['person','handbag','backpack'],rename:{person:'shopper'},zones:[{label:'EXIT GATE',kind:'count',cls:['person'],pts:[[0,0],[300,0],[300,540],[0,540]],lab:[8,8]},{label:'SALES FLOOR',kind:'count',cls:['person'],pts:[[300,70],[960,70],[960,540],[300,540]],lab:[310,76]}]}}]},
  overlay:(ox,t)=>{
   // Shopper and items are boxed by the real detector (aiov.js); this adds the case finding.
   oChip(ox,['ProShield AI · self-checkout','Item not scanned · case C-1043','Sent for review'],{col:OVL.fault(),corner:'br'});
@@ -354,6 +344,9 @@ function clientsStrip(){if(!CLIENTS.length)return '';return `<div class="block" 
 const LOG=[];
 /* Live detection stats from the camera overlays (aiov.js): tiles that describe what the cameras see read these, so they always match the video. */
 const LIVE={big:null,smalls:[]};
+/* live tile captions: {Z:ZONE|noun} = live count in that zone, {P|noun} = people in view; counts come from the same detections drawn on the tile */
+function plural(n,w){return n+' '+(n===1?w:(w==='person'?'people':w+'s'));}
+function liveCap(tpl,st){return tpl.replace(/\{Z:([^|}]+)\|([^}]+)\}/g,(m,z,w)=>plural(st.zones[z]||0,w)).replace(/\{P\|([^}]+)\}/g,(m,w)=>plural(st.people||0,w));}
 function liveZone(name){let n=0;[LIVE.big,...LIVE.smalls].forEach(s=>{if(s&&s.zones&&s.zones[name]!=null)n+=s.zones[name];});return n;}
 function livePeople(){return [LIVE.big,...LIVE.smalls].reduce((a,s)=>a+(s?s.people:0),0);}
 let cur='promember',painSel=null,filterFn=null,regFilter='all',chipSel='all',sub='live',activeLabel=null;
@@ -390,7 +383,7 @@ function showScreen(s){if(s!=='live'&&window.LiveViz)LiveViz.stop();document.que
 function capFor(f,key,fbKey){const a=f[key]||'',b=f[fbKey]||a;return f.yt?`<span class="yt-only">${a}</span><span class="fb-only">${b}</span>`:a;}
 function renderLive(){
  const C=MODULES[cur];
- const smalls=C.feeds.smalls.map((f,i)=>`<div class="feedsm"><video src="${f.src}" muted loop autoplay playsinline></video>${window.YTF?YTF.html('ytsm'+i,f):''}<canvas class="ovsm" data-i="${i}" aria-hidden="true"></canvas><div class="scan" aria-hidden="true"></div>${f.flag?`<div class="evflag" data-flag="1">${f.flag}</div>`:(f.det?`<div class="det"><span class="dd"></span>${capFor(f,'det','fbDet')}</div>`:'')}<div class="camlbl">${capFor(f,'label','fbLabel')}</div></div>`).join('');
+ const smalls=C.feeds.smalls.map((f,i)=>`<div class="feedsm"><video src="${f.src}" muted loop autoplay playsinline></video>${window.YTF?YTF.html('ytsm'+i,f):''}<canvas class="ovsm" data-i="${i}" aria-hidden="true"></canvas><div class="scan" aria-hidden="true"></div>${f.flag?`<div class="evflag" data-flag="1">${f.flag}</div>`:(f.det?`<div class="det"><span class="dd"></span>${f.det.indexOf('{')>=0?liveCap(f.det,{zones:{},people:0}):capFor(f,'det','fbDet')}</div>`:'')}<div class="camlbl">${capFor(f,'label','fbLabel')}</div></div>`).join('');
  /* Task 5 layout: cameras first (top), stat tiles beside them, then timeline, live analytics, ask + register below */
  $('s-live').innerHTML=`
  <div class="top">
@@ -549,7 +542,8 @@ function startOverlay(){
  function drawSmalls(){if(!window.AIOV)return;document.querySelectorAll('#s-live .feedsm').forEach((tile,i)=>{const cv=tile.querySelector('canvas.ovsm'),f=C.feeds.smalls[i];if(!cv||!f)return;
   const dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(tile.clientWidth*dpr),h=Math.round(tile.clientHeight*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
   const c2=cv.getContext('2d');c2.clearRect(0,0,w,h);const id='ytsm'+i,yt=!!(window.YTF&&YTF.active(id));const v=tile.querySelector('video');const t=yt?(YTF.time(id)||0):(v?v.currentTime:0);
-  try{LIVE.smalls[i]=(yt&&f.aiYt)?AIOV.draw(c2,f.aiYt,t,{mode:'contain',zoom:f.zoom,focus:f.focus,yt:true,small:true}):(!yt&&f.ai)?AIOV.draw(c2,f.ai,t,{mode:'cover',small:true}):null;}catch(e){}});}
+  try{LIVE.smalls[i]=(yt&&f.aiYt)?AIOV.draw(c2,f.aiYt,t,{mode:'contain',zoom:f.zoom,focus:f.focus,yt:true,small:true}):(!yt&&f.ai)?AIOV.draw(c2,f.ai,t,{mode:'cover',small:true}):null;}catch(e){}
+  const st=LIVE.smalls[i],dt=tile.querySelector('.det');if(st&&dt&&f.det&&f.det.indexOf('{')>=0){const txt=liveCap(f.det,st);const sp=dt.lastChild;if(sp&&sp.textContent!==txt)sp.textContent=txt;}});}
  rafId=requestAnimationFrame(loop);
 }
 
