@@ -55,7 +55,7 @@ function detLabel(track,t){const c=0.935+0.025*Math.sin(t*0.9+track.length);retu
 /* Track on CAM-02 and the check-in that links it to a member record. subject.g is what the camera shows
    (the clip's person is male); the panel refuses any record whose sex disagrees, so a wrong-person match
    can never be displayed. */
-const GTRACK={id:'07',cam:'CAM-02 · FREE WEIGHTS',subject:{g:'M'},checkin:{member:'Arjun K',at:'06:42',via:'CAM-01 entry · card swipe'}};
+const GTRACK={id:'07',cam:'CAM-02 · GYM FLOOR',subject:{g:'M'},checkin:{member:'Arjun K',at:'06:42',via:'CAM-01 entry · card swipe'}};
 const MPROF={
  'Arjun K':{guardian:'K. Ramesh (father)',emerg:'K. Ramesh · +91 90000 10101',interests:'Powerlifting, weekend cycling',wt:76,ht:1.76,diet:'High-protein plan · 2,800 kcal a day · 160 g protein · 5 meals'}
 };
@@ -73,9 +73,18 @@ const MB={0:[602,282,96,486],4:[602,286,96,482],14:[570,150,62,490],20:[516,256,
 MODULES.promember={kind:'camera',name:'ProMember AI',user:'Gym owner',
  sidePanel:()=>memberPanel(),
  greet:h=>`Good ${part(h)}. Here is your gym at <span class="num" data-hm>${nowHM()}</span>.`,
- feeds:{big:{src:'media/gym_weights.mp4',label:'CAM-02 · FREE WEIGHTS'},smalls:[{src:'media/gym_entry.mp4',label:'CAM-01 · ENTRY',flag:'1 entry needs a look · two on one swipe',flagAct:{title:'Two people on one swipe · entry 07:58',name:'Entry 07:58',what:'Sent to front desk to check',ch:'Front desk',msg:'One swipe at 07:58 let in two people. Ask the front desk to check the entry clip, confirm the second person, and add a note to the member record.'}},{src:'media/gym_cardio.mp4',label:'CAM-03 · CARDIO',det:'Cardio zone, 9 active'}]},
- overlay:(ox,t)=>{
-  // Shirtless male member doing a slow deadlift: one box, keyframed to track the stand/bend cycle (clip ~28.5s).
+ // Live footage: Creative Commons (CC BY) YouTube videos played in place, fixed-camera stretches only.
+ // Local clips stay as fallbacks if YouTube can't load (offline demo laptop).
+ feeds:{big:{yt:'HDFU1LT8vTY',start:8,end:62,src:'media/gym_weights.mp4',label:'CAM-02 · GYM FLOOR',fbLabel:'CAM-02 · FREE WEIGHTS'},smalls:[{yt:'d0hG1T6CQkA',start:6,end:58,src:'media/gym_entry.mp4',label:'CAM-03 · CLASS STUDIO',det:'Zumba class · 40+ people in view',fbLabel:'CAM-01 · ENTRY',fbDet:'Entry, 1 person'},{yt:'MxLNBtzMRLY',start:20,end:220,src:'media/gym_cardio.mp4',label:'CAM-04 · CARDIO STUDIO',det:'Step class · 15 people in view',fbLabel:'CAM-03 · CARDIO',fbDet:'Cardio zone, 2 in view'}]},
+ credit:'Camera footage: Studio Jear Group Fitness and Wurli, YouTube, CC BY (reuse with attribution).',
+ overlay:(ox,t,m)=>{
+  if(m&&m.yt){
+   // Crowd footage from YouTube: no frame-accurate box positions here, so report detections as honest chips, not guessed boxes.
+   oChip(ox,['ProMember AI · gym floor','12 people tracked · track #'+GTRACK.id+' matched'],{col:OVL.ctx(),corner:'tl'});
+   oChip(ox,['2 members inside with fees due'],{col:OVL.warn()});
+   return;
+  }
+  // Fallback local clip: shirtless male member doing a slow deadlift: one box, keyframed to track the stand/bend cycle (clip ~28.5s).
   const K={0:[410,86,574,492],8:[440,100,610,494],12:[384,200,614,500],15:[384,238,612,502],19:[420,96,588,490],28:[410,86,574,492]};
   const b=lerpKF(K,t);oBox(ox,b[0],b[1],b[2],b[3],OVL.ctx());
   // Box shows only what a detector + tracker can claim. Identity lives in the member panel, linked via check-in.
@@ -376,19 +385,21 @@ function showSub(s){sub=s;document.querySelectorAll('#subnav button').forEach(b=
 function showScreen(s){if(s!=='live'&&window.LiveViz)LiveViz.stop();document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));$('s-'+s).classList.add('on');}
 
 /* ---- Live screen ---- */
+function capFor(f,key,fbKey){const a=f[key]||'',b=f[fbKey]||a;return f.yt?`<span class="yt-only">${a}</span><span class="fb-only">${b}</span>`:a;}
 function renderLive(){
  const C=MODULES[cur];
- const smalls=C.feeds.smalls.map(f=>`<div class="feedsm"><video src="${f.src}" muted loop autoplay playsinline></video><div class="scan" aria-hidden="true"></div>${f.flag?`<div class="evflag" data-flag="1">${f.flag}</div>`:(f.det?`<div class="det"><span class="dd"></span>${f.det}</div>`:'')}<div class="camlbl">${f.label}</div></div>`).join('');
+ const smalls=C.feeds.smalls.map((f,i)=>`<div class="feedsm"><video src="${f.src}" muted loop autoplay playsinline></video>${window.YTF?YTF.html('ytsm'+i,f):''}<div class="scan" aria-hidden="true"></div>${f.flag?`<div class="evflag" data-flag="1">${f.flag}</div>`:(f.det?`<div class="det"><span class="dd"></span>${capFor(f,'det','fbDet')}</div>`:'')}<div class="camlbl">${capFor(f,'label','fbLabel')}</div></div>`).join('');
  /* Task 5 layout: cameras first (top), stat tiles beside them, then timeline, live analytics, ask + register below */
  $('s-live').innerHTML=`
  <div class="top">
  <div class="topl">
  <div class="cams">
-  <div class="feedbig"><video id="vid" src="${C.feeds.big.src}" muted loop autoplay playsinline></video><canvas id="ov" width="960" height="540"></canvas><div class="live" style="position:absolute;right:8px;top:8px;z-index:3;background:rgba(0,0,0,.55);padding:3px 9px;border-radius:999px;color:#fff"><span class="pd"></span>LIVE</div><div class="camlbl">${C.feeds.big.label}</div></div>
+  <div class="feedbig"><video id="vid" src="${C.feeds.big.src}" muted loop autoplay playsinline></video>${window.YTF?YTF.html('ytbig',C.feeds.big):''}<canvas id="ov" width="960" height="540"></canvas><div class="live" style="position:absolute;right:8px;top:8px;z-index:3;background:rgba(0,0,0,.55);padding:3px 9px;border-radius:999px;color:#fff"><span class="pd"></span>LIVE</div><div class="camlbl">${capFor(C.feeds.big,'label','fbLabel')}</div></div>
   <div class="smallcol">${smalls}</div>
  </div>
  <div class="tl"><div class="cap">TODAY ON ONE LINE · DRAG TO REPLAY ANY MOMENT ON THE CAMERAS ABOVE</div>
   <svg id="tl" viewBox="0 0 1290 50" role="img" aria-label="Timeline of the day">${C.timeline}<rect id="tlhead" x="478" y="0" width="3" height="32" style="fill:var(--a1)"></rect><text x="6" y="46" font-size="12" style="fill:var(--ink2)">05:00</text><text x="320" y="46" font-size="12" style="fill:var(--ink2)">09:00</text><text x="636" y="46" font-size="12" style="fill:var(--ink2)">13:00</text><text x="952" y="46" font-size="12" style="fill:var(--ink2)">17:00</text><text x="1240" y="46" font-size="12" style="fill:var(--ink2)">21:00</text></svg></div>
+ ${C.credit?`<div class="foot credit yt-credit">${C.credit}</div>`:''}
  ${C.sidePanel?'<div class="pains pains4" id="pains"></div>':''}
  </div>
  <div class="side"><h1 id="greet" class="greet2">${C.greet(new Date().getHours())}</h1>${C.sidePanel?C.sidePanel():'<div class="pains" id="pains"></div>'}</div>
@@ -404,6 +415,7 @@ function renderLive(){
  <div class="foot">Sample data and illustrative figures. No message is actually sent; action buttons open a ready draft.</div>`;
  renderAsk();renderPains();renderReg();renderRail();
  const ev=$('s-live').querySelector('.evflag[data-flag]');if(ev){const sm=C.feeds.smalls.find(f=>f.flag);ev.style.cursor='pointer';ev.onclick=()=>openDraft(sm.flagAct);}
+ if(window.YTF)YTF.init($('s-live'));
  startOverlay();initTimeline();
  if(window.LiveViz)LiveViz.start(cur);
 }
@@ -522,13 +534,13 @@ function startOverlay(){
  if(rafId)cancelAnimationFrame(rafId);
  const vid=$('vid'),ov=$('ov');if(!vid||!ov)return;const ox=ov.getContext('2d');const C=MODULES[cur];
  vid.play&&vid.play().catch(()=>{});
- function loop(){const c=MODULES[cur];if(!document.body.contains(ov)||cur!==C.name&&!MODULES[cur]){} ox.clearRect(0,0,960,540);try{C.overlay(ox,vid.currentTime||0);}catch(e){}rafId=requestAnimationFrame(loop);}
+ function loop(){const c=MODULES[cur];if(!document.body.contains(ov)||cur!==C.name&&!MODULES[cur]){} ox.clearRect(0,0,960,540);const yt=!!(window.YTF&&YTF.active('ytbig'));const t=yt?(YTF.time('ytbig')||0):(vid.currentTime||0);try{C.overlay(ox,t,{yt});}catch(e){}rafId=requestAnimationFrame(loop);}
  rafId=requestAnimationFrame(loop);
 }
 
 /* timeline drag */
 function initTimeline(){const svg=$('tl'),head=$('tlhead'),vid=$('vid');if(!svg||!head)return;let drag=false;
- function set(cx){const r=svg.getBoundingClientRect();let px=(cx-r.left)/r.width*1290;px=Math.max(0,Math.min(1290,px));head.setAttribute('x',px-1.5);if(vid&&vid.duration)vid.currentTime=(px/1290)*vid.duration;}
+ function set(cx){const r=svg.getBoundingClientRect();let px=(cx-r.left)/r.width*1290;px=Math.max(0,Math.min(1290,px));head.setAttribute('x',px-1.5);if(window.YTF&&YTF.seekFrac('ytbig',px/1290))return;if(vid&&vid.duration)vid.currentTime=(px/1290)*vid.duration;}
  svg.onpointerdown=e=>{drag=true;set(e.clientX);svg.setPointerCapture(e.pointerId);};
  svg.onpointermove=e=>{if(drag)set(e.clientX);};
  svg.onpointerup=()=>{drag=false;};
