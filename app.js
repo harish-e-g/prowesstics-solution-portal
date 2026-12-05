@@ -351,7 +351,7 @@ function plural(n,w){return n+' '+(n===1?w:(w==='person'?'people':w+'s'));}
 function liveCap(tpl,st){return tpl.replace(/\{Z:([^|}]+)\|([^}]+)\}/g,(m,z,w)=>plural(st.zones[z]||0,w)).replace(/\{P\|([^}]+)\}/g,(m,w)=>plural(st.people||0,w));}
 function liveZone(name){let n=0;[LIVE.big,...LIVE.smalls].forEach(s=>{if(s&&s.zones&&s.zones[name]!=null)n+=s.zones[name];});return n;}
 function livePeople(){return [LIVE.big,...LIVE.smalls].reduce((a,s)=>a+(s?s.people:0),0);}
-let cur='promember',painSel=null,filterFn=null,regFilter='all',chipSel='all',sub='live',activeLabel=null;
+let cur='proinspect',painSel=null,filterFn=null,regFilter='all',chipSel='all',sub='live',activeLabel=null;
 let rafId=null;
 
 function val(x){return typeof x==='function'?x():x;}
@@ -565,4 +565,4 @@ function initTimeline(){const svg=$('tl'),head=$('tlhead'),vid=$('vid');if(!svg|
 setInterval(()=>{const C=MODULES[cur];if(!C||!C.pains||sub!=='live')return;document.querySelectorAll('#pains .pain').forEach(b=>{const p=C.pains[+b.dataset.i];if(!p||!p.live)return;const n=b.querySelector('.pn'),d=b.querySelector('.pd');if(n)n.textContent=val(p.n);if(d)d.textContent=val(p.d);});},1000);
 
 /* init */
-openModule('promember');
+openModule('proinspect');
