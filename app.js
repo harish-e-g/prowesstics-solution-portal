@@ -22,8 +22,10 @@ function oTag(ox,x,y,lines,col){ox.font='800 15px Avenir,sans-serif';let w=0;lin
 function oChip(ox,lines,opt){opt=opt||{};const col=opt.col||OVL.ctx();const pad=11,lh=18;
  ox.font='800 14px Avenir,sans-serif';let w=0;lines.forEach((l,i)=>{ox.font=(i?'600 12.5px':'800 14px')+' Avenir,sans-serif';w=Math.max(w,ox.measureText(l).width);});
  w+=pad*2+16;const h=pad*2+lines.length*lh-4;const c=opt.corner||'bl';
- const x=c.indexOf('r')>=0?960-w-16:16;const y=c.indexOf('t')>=0?16:540-h-16;
- ox.save();ox.fillStyle='rgba(8,9,10,.74)';rrect(ox,x,y,w,h,13);ox.fill();ox.lineWidth=1.5;ox.strokeStyle=col;rrect(ox,x,y,w,h,13);ox.stroke();
+ const k=ox.canvas.clientWidth?Math.max(1,Math.min(1.7,ox.canvas.width/ox.canvas.clientWidth)):1; // keep the chip at its on-screen size
+ const R=c.indexOf('r')>=0,T=c.indexOf('t')>=0;ox.save();ox.translate(R?960-16:16,T?16:540-16);ox.scale(k,k);
+ const x=R?-w:0;const y=T?0:-h;
+ ox.fillStyle='rgba(8,9,10,.74)';rrect(ox,x,y,w,h,13);ox.fill();ox.lineWidth=1.5;ox.strokeStyle=col;rrect(ox,x,y,w,h,13);ox.stroke();
  ox.fillStyle=col;ox.beginPath();ox.arc(x+pad+4,y+pad+6,4.5,0,7);ox.fill();
  lines.forEach((l,i)=>{ox.font=(i?'600 12.5px':'800 14px')+' Avenir,sans-serif';ox.fillStyle=i?'rgba(241,243,236,.82)':'#F1F3EC';ox.fillText(l,x+pad+16,y+pad+12+i*lh);});
  ox.restore();}
@@ -130,7 +132,7 @@ const INUN=[
 ];
 MODULES.proinspect={kind:'camera',name:'ProInspect AI',user:'Line supervisor',
  greet:h=>`Good ${part(h)}. Two units are held on line 2 at <span class="num" data-hm>${nowHM()}</span>.`,
- feeds:{big:{ai:{det:'asm',keep:['person'],rename:{person:'operator'},zones:[{label:'ST-4 WORK ZONE',kind:'count',pts:[[240,110],[790,110],[790,540],[240,540]],lab:[600,112]}],scene:'BOM check 7 of 9'},src:'media/asm.mp4',label:'CAM-04 · STATION ST-4'},smalls:[{ai:{det:'insp_line',keep:['person'],rename:{person:'operator'},zones:[{label:'CONVEYOR',pts:[[240,170],[470,170],[580,540],[180,540]]},{label:'OPERATORS',kind:'count',pts:[[600,0],[960,0],[960,430],[600,430]]}],scene:'boards 3/min'},src:'media/insp_line.mp4',label:'CAM-05 · ST-2 BOARD FIT',det:'Boards placed, pass'},{ai:{det:'insp_robot',zones:[{label:'ROBOT ENVELOPE',kind:'alert',alertText:'Person in robot zone',pts:[[470,0],[960,0],[960,460],[560,460]],lab:[700,8]},{label:'KEEP-OUT LINE',pts:[[560,458],[960,458],[960,476],[560,476]],fill:0.45,small:false}],scene:'cell clear · cycle normal'},src:'media/insp_robot.mp4',label:'CAM-06 · ST-7 ROBOT CELL',det:'Robot cycle normal'}]},
+ feeds:{big:{ai:{det:'asm',keep:['person'],rename:{person:'operator'},zones:[{label:'ST-4 WORK ZONE',kind:'count',pts:[[0,110],[800,110],[800,540],[0,540]],lab:[600,112]}],scene:'BOM check 7 of 9'},src:'media/asm.mp4',label:'CAM-04 · STATION ST-4'},smalls:[{ai:{det:'insp_line',keep:['person'],rename:{person:'operator'},zones:[{label:'CONVEYOR',pts:[[240,170],[470,170],[580,540],[180,540]]},{label:'OPERATORS',kind:'count',pts:[[600,0],[960,0],[960,430],[600,430]]}],scene:'boards 3/min'},src:'media/insp_line.mp4',label:'CAM-05 · ST-2 BOARD FIT',det:'Boards placed, pass'},{ai:{det:'insp_robot',zones:[{label:'ROBOT ENVELOPE',kind:'alert',alertText:'Person in robot zone',pts:[[470,0],[960,0],[960,460],[560,460]],lab:[700,8]},{label:'KEEP-OUT LINE',pts:[[560,458],[960,458],[960,476],[560,476]],fill:0.45,small:false}],scene:'cell clear · cycle normal'},src:'media/insp_robot.mp4',label:'CAM-06 · ST-7 ROBOT CELL',det:'Robot cycle normal'}]},
  overlay:(ox,t)=>{
   // CAM-04: engine-housing assembly (Pexels 30288954, handheld). One box keyframed to the housing (the mother part)
   // as the camera drifts; bolt holes aren't individually visible, so the finding stays in an honest chip.

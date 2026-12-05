@@ -14,7 +14,7 @@
   'use strict';
   var cache = {}, W = 960, H = 540;
   function tok(n, f) { try { var v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v || f; } catch (e) { return f; } }
-  var C = { person: function () { return tok('--a2', '#8EE3EF'); }, vehicle: function () { return tok('--a4', '#FFB36B'); }, item: function () { return tok('--a1', '#C8F560'); }, alert: function () { return tok('--a5', '#FF8A8A'); }, zone: function () { return tok('--a3', '#D9C2FF'); } };
+  var C = { person: function () { return tok('--a2', '#8EE3EF'); }, vehicle: function () { return tok('--a4', '#FFB36B'); }, item: function () { return tok('--a1', '#C8F560'); }, alert: function () { return tok('--a5', '#FF8A8A'); }, zone: function () { return '#C08BFF'; } };
   var VEH = { car: 1, truck: 1, bus: 1, motorcycle: 1, bicycle: 1 };
 
   function load(name) {
@@ -65,6 +65,8 @@
   function draw(ctx, cfg, t, opts) {
     opts = opts || {}; var cw = ctx.canvas.width, ch = ctx.canvas.height;
     var g = geom(cw, ch, opts.mode || 'cover', opts.zoom, opts.focus), sc = Math.max(0.55, Math.min(1.2, g.s * (opts.small ? 1.6 : 1)));
+    // main camera: the 960px canvas is shown smaller on screen, so draw lines and labels at their on-screen size
+    var disp = (!opts.small && ctx.canvas.clientWidth) ? Math.max(1, Math.min(2, cw / ctx.canvas.clientWidth)) : 1; sc *= disp;
     var X = function (x) { return g.ox + x * g.s; }, Y = function (y) { return g.oy + y * g.s; };
     var d = opts.yt ? null : load(cfg.det), boxes = d ? boxesAt(d, t, cfg) : [];
     var stats = { people: 0, vehicles: 0, items: 0, alerts: [], zones: {} };
@@ -79,11 +81,14 @@
       var alert = z.kind === 'alert' && n > 0, hazard = z.kind === 'hazard', col = (alert || hazard) ? C.alert() : (z.col ? tok(z.col, '#D9C2FF') : C.zone());
       if (hazard && !z.fill) z.fill = 0.1;
       ctx.save(); ctx.beginPath(); z.pts.forEach(function (p, i) { i ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1])); }); ctx.closePath();
-      ctx.globalAlpha = alert ? 0.22 + 0.1 * Math.sin(Date.now() / 160) : (z.fill || 0.08); ctx.fillStyle = col; ctx.fill();
-      ctx.globalAlpha = 0.95; ctx.setLineDash(alert ? [] : [8 * sc, 6 * sc]); ctx.lineWidth = (alert ? 2.5 : 1.6) * sc; ctx.strokeStyle = col; ctx.stroke(); ctx.restore();
+      ctx.globalAlpha = alert ? 0.26 + 0.1 * Math.sin(Date.now() / 160) : Math.max(z.fill || 0, 0.16); ctx.fillStyle = col; ctx.fill();
+      // dark halo under a bright line keeps the boundary readable on light and dark scenes alike
+      ctx.globalAlpha = 0.55; ctx.setLineDash([]); ctx.lineWidth = (alert ? 6 : 5) * sc; ctx.strokeStyle = '#08090A'; ctx.stroke();
+      ctx.globalAlpha = 1; ctx.setLineDash(alert || hazard ? [] : [16 * sc, 7 * sc]); ctx.lineWidth = (alert ? 3.2 : 2.6) * sc; ctx.strokeStyle = col; ctx.stroke();
+      ctx.setLineDash([]); ctx.fillStyle = col; z.pts.forEach(function (p) { ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), 3.2 * sc, 0, 6.283); ctx.fill(); }); ctx.restore();
       var lx = X(z.lab ? z.lab[0] : z.pts[0][0]) + 4 * sc, ly = Y(z.lab ? z.lab[1] : z.pts[0][1]) + 4 * sc;
       var txt = z.label + (z.kind === 'count' || z.kind === 'alert' ? ' · ' + n : '') + (z.note ? ' · ' + z.note : '');
-      if (!opts.small || z.small !== false) pill(ctx, lx, ly, txt, col, sc * (opts.small ? 0.85 : 1), 'rgba(8,9,10,.72)');
+      if (!opts.small || z.small !== false) pill(ctx, lx, ly, txt, col, sc * (opts.small ? 0.85 : 1)); // solid tag in the zone colour
       if (alert) stats.alerts.push((z.alertText || 'Zone entry') + ' · ' + hit.map(function (b) { return '#' + b.id; }).join(' ') + ' · ' + z.label);
     });
 
@@ -106,10 +111,10 @@
       if (cfg.scene) parts.push(cfg.scene);
       var head = opts.yt ? 'Zones live' : 'YOLOX-Tiny · tracking';
       if (opts.small) { if (parts.length) pill(ctx, cw - 8, ch - 26 * sc, parts.join(' · '), C.item(), sc * 0.8, 'rgba(8,9,10,.72)'); }
-      else { var w0 = pill(ctx, 12, 12, head, C.item(), 1); pill(ctx, 18 + w0, 12, parts.join(' · ') || 'scene clear', C.item(), 1, 'rgba(8,9,10,.72)'); }
+      else { var w0 = pill(ctx, 12, 12, head, C.item(), disp); pill(ctx, 12 + 6 * disp + w0, 12, parts.join(' · ') || 'scene clear', C.item(), disp, 'rgba(8,9,10,.72)'); }
     }
     // intimations (alerts) under the stats strip on the main camera
-    if (!opts.small) stats.alerts.slice(0, 2).forEach(function (a, i) { pill(ctx, 12, 40 + i * 24, '⚠ ' + a, C.alert(), 1, 'rgba(8,9,10,.8)'); });
+    if (!opts.small) stats.alerts.slice(0, 2).forEach(function (a, i) { pill(ctx, 12, 12 + (28 + i * 24) * disp, '⚠ ' + a, C.alert(), disp, 'rgba(8,9,10,.8)'); });
     return stats;
   }
 
