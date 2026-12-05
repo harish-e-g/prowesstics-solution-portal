@@ -311,7 +311,9 @@ body.yt-off .yt-credit{display:none}
 .lvtip .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .lvtip .sw-l{background:var(--a1)}.lvtip .sw-d{background:none;border-top:2px dashed var(--ink3);height:0;border-radius:0}
 .lvtip .sw-c{background:var(--a2)}.lvtip .sw-a{background:none;border-top:2px solid var(--ink);height:0;border-radius:0}
-@media (max-width:1300px){.top{flex-direction:column}.topl,.top .cams{flex:auto}.topl{width:auto}}
+@media (min-width:1101px) and (max-width:1300px){.feedbig{width:clamp(400px,40vw,600px)}.smallcol{width:clamp(180px,18vw,250px)}}
+@media (max-width:700px){.tabs{order:3;flex:0 0 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}}
+@media (max-width:1100px){.top{flex-direction:column}.topl,.top .cams{flex:auto}.topl{width:auto}}
 @media (max-width:1100px){.tclock{order:5}}
 @media (max-width:700px){.lv-kpis{grid-template-columns:1fr 1fr}.side .pains{grid-template-columns:1fr}.pains4{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){.lv-mt i{transition:none}.lv-mt i.bump{animation:none}}
