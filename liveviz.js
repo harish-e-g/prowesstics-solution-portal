@@ -38,7 +38,7 @@
       mix: { title: 'Holds by station, today', items: [['ST-2', 2], ['ST-4', 5], ['ST-7', 1], ['ST-9', 1]] }, src: 'Station sensors and ProVision AI' },
     prowms: { trend: { title: 'Picks per minute, all aisles', base: 38, amp: 8, noise: 4 }, hourly: { title: 'Pick exceptions per hour, last 12 hours', base: 2.2, noise: 1.8 },
       mix: { title: 'Exceptions by bay, today', items: [['A-01', 1], ['A-03', 3], ['A-05', 1], ['A-07', 2], ['C-02', 1]] }, src: 'Bay cameras and WMS task feed' },
-    promember: { trend: { title: 'People on the floor', base: 22, amp: 9, noise: 2 }, hourly: { title: 'Check-ins per hour, last 12 hours', base: 12, noise: 6 },
+    promember: { trend: { title: 'People on the floor', base: 22, amp: 3.5, noise: 1.5 }, hourly: { title: 'Check-ins per hour, last 12 hours', base: 12, noise: 6 },
       mix: { title: 'Visits by programme, this week', items: null }, src: 'Entry camera and check-in desk' },
     proshield: { trend: { title: 'Items scanned per minute, all tills', base: 96, amp: 20, noise: 9 }, hourly: { title: 'Unscanned-item flags per hour, last 12 hours', base: 0.9, noise: 1.1 },
       mix: { title: 'Cases by till lane, today', items: [['Lane 1', 1], ['Lane 2', 1], ['Lane 3', 5], ['Lane 4', 1]] }, src: 'Till cameras and POS feed' },
@@ -84,7 +84,7 @@
     var T = [], Y = [], X = [];
     for (var i = NPTS - 1; i >= 0; i--) { var t = end - i * STEP; X.push(t); T.push(trendVal(st.mod, c, t, 0)); Y.push(trendVal(st.mod, c, t, 1)); }
     T[T.length - 1] = Math.max(0, T[T.length - 1] + st.jit * c.noise * 0.6); X[X.length - 1] = now;   // live "now" end
-    var A = window.LIVEVIZ_ANCHOR && window.LIVEVIZ_ANCHOR[st.mod]; if (A) { var shift = A() - T[T.length - 1]; T = T.map(function (x) { return Math.max(0, x + shift); }); Y = Y.map(function (x) { return Math.max(0, x + shift); }); }
+    var A = window.LIVEVIZ_ANCHOR && window.LIVEVIZ_ANCHOR[st.mod]; if (A) { var a = A(), last = T[T.length - 1]; if (last > 0.5) { var f = a / last; T = T.map(function (x) { return x * f; }); Y = Y.map(function (x) { return x * f; }); } else { var shift = a - last; T = T.map(function (x) { return Math.max(0, x + shift); }); Y = Y.map(function (x) { return Math.max(0, x + shift); }); } T[T.length - 1] = a; } // scale, not shift: 'now' equals the register and the vs-yesterday % keeps its real size
     st.trend = { X: X, T: T, Y: Y };
     var W = chartW('lvTrend'), H = 210, L = 40, R = 74, TOP = 12, B = 26, pw = W - L - R, ph = H - TOP - B;
     var ymax = niceMax(Math.max.apply(null, T.concat(Y)) * 1.1);
