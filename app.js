@@ -86,11 +86,11 @@ MODULES.promember={kind:'camera',name:'ProMember AI',user:'Gym owner',
  },
  pains:[
   {cls:'acc-coral',cap:'MONEY NOT COLLECTED',n:()=>GMEM.filter(m=>m.in&&m.fees==='DUE').length,t:'inside with fees due',d:()=>GMEM.filter(m=>m.in&&m.fees==='DUE').map(m=>m.n).join(', '),f:m=>m.in&&m.fees==='DUE'},
-  {cls:'acc-amber',cap:'RENEWALS TO CHASE',n:()=>GMEM.filter(m=>m.chase||m.fees==='DUE').length,t:'fall due this week',d:'Chase before the month closes',f:m=>m.chase||m.fees==='DUE'},
+  {cls:'acc-amber',cap:'RENEWALS TO CHASE',n:()=>GMEM.filter(m=>m.fees==='DUE').length,t:'fees due, follow up',d:'Chase before the month closes',f:m=>m.fees==='DUE'},
   {cls:'acc-teal',cap:'FLOOR AND STAFFING',n:()=>GMEM.filter(m=>m.in).length,t:'on the floor now',d:'Peak today 31 at 07:00',f:m=>m.in},
-  {cls:'acc-lime',cap:'MISUSE',n:1,t:'entry needs a look',d:'Two people on one swipe',f:m=>m.n==='Sanjay P'||m.n==='Meera S'}
+  {cls:'acc-lime',cap:'MISUSE',n:2,t:'people on one card swipe',d:'One entry at 07:58 needs a look',f:m=>m.n==='Sanjay P'||m.n==='Meera S'}
  ],
- asks:[['Who has not paid and is inside now?',m=>m.in&&m.fees==='DUE'],['Whose renewal falls due this week?',m=>m.chase||m.fees==='DUE'],['Who is inside right now?',m=>m.in],['Who are the bodybuilding members?',m=>m.pr==='Bodybuilding'],['Who trained over 20 hours this month?',m=>m.month>20],['Who is on a yearly plan?',m=>m.pl==='Yearly'],['Who has not come this week?',m=>m.week<3],['Show every member',()=>true]],
+ asks:[['Who has not paid and is inside now?',m=>m.in&&m.fees==='DUE'],['Whose fees are due?',m=>m.fees==='DUE'],['Who is inside right now?',m=>m.in],['Who are the bodybuilding members?',m=>m.pr==='Bodybuilding'],['Who trained over 20 hours this month?',m=>m.month>20],['Who is on a yearly plan?',m=>m.pl==='Yearly'],['Who trained under 3 hours this week?',m=>m.week<3],['Show every member',()=>true]],
  cols:[{h:'MEMBER',g:m=>`<span class="nm">${m.n}</span>`},{h:'AGE',g:m=>m.age},{h:'BLOOD',g:m=>m.bl},{h:'CLASS',g:m=>m.cls},{h:'PRACTICE',g:m=>m.pr},{h:'PLAN',g:m=>m.pl},{h:'LAST PAID',g:m=>m.paid},{h:'NEXT DUE',g:m=>m.due},{h:'FEES',g:m=>badge(m.fees==='PAID'?'b-ok':'b-bad',m.fees)},{h:'TODAY',g:m=>m.today.toFixed(1)+' h',n:1},{h:'WEEK',g:m=>m.week.toFixed(1)+' h',n:1},{h:'MONTH',g:m=>m.month+' h',n:1},{h:'6 MO',g:m=>`<b>${m.six} h</b>`,n:1}],
  rows:GMEM,key:m=>m.n,flag:m=>m.fees==='DUE',
  chips:[['all','All '+GMEM.length,()=>true],['inside','Inside now',m=>m.in],['due','Fees due',m=>m.fees==='DUE']],
@@ -113,7 +113,7 @@ MODULES.promember={kind:'camera',name:'ProMember AI',user:'Gym owner',
  insight:()=>{const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];const rnd=seeded(7);let h='';days.forEach((d,di)=>{let row=`<div class="heatrow"><span class="hl">${d}</span>`;for(let hh=0;hh<17;hh++){let b=0.15+rnd()*0.4;const wd=di<5;if(wd&&(hh===2||hh===3))b=0.9+rnd()*0.1;if(wd&&(hh===13||hh===14))b=0.85+rnd()*0.15;if(di===5&&hh>5)b=0.1+rnd()*0.2;if(di===6)b=0.1+rnd()*0.35;row+=`<span class="cell" style="background:${heatColor(Math.min(1,b))}"></span>`;}h+=row+'</div>';});return h+`<div class="hx"><span>05:00</span><span>13:00</span><span>21:00</span></div>`;},
  conclusion:'Weekday 7 to 8 AM and 6 to 7 PM run full. Saturdays after 10 AM sit empty.',
  reportTitle:'Daily owner note · sent automatically at close',
- report:()=>{const due=GMEM.filter(m=>m.in&&m.fees==='DUE');return [['Members on the floor now',GMEM.filter(m=>m.in).length+', peak 31'],['Inside with fees due',due.length+' ('+due.map(m=>m.n).join(', ')+')'],['Renewals due this week','7'],['Entries needing a look','1 (two on one swipe, 07:58)'],['Busiest hour','7–8 am']];},
+ report:()=>{const due=GMEM.filter(m=>m.in&&m.fees==='DUE');return [['Members on the floor now',GMEM.filter(m=>m.in).length+', peak 31'],['Inside with fees due',due.length+' ('+due.map(m=>m.n).join(', ')+')'],['Renewals to chase (fees due)',String(GMEM.filter(m=>m.fees==='DUE').length)],['Entries needing a look','1 (two on one swipe, 07:58)'],['Busiest hour','7–8 am']];},
  timeline:`<rect x="0" y="4" width="1290" height="24" style="fill:var(--track);stroke:var(--line)"></rect><rect x="210" y="4" width="180" height="24" style="fill:var(--a2)"></rect><rect x="430" y="4" width="90" height="24" style="fill:var(--a4)"></rect><rect x="820" y="4" width="160" height="24" style="fill:var(--a2)"></rect><rect x="1010" y="4" width="18" height="24" style="fill:var(--a5)"></rect>`
 };
 
@@ -196,8 +196,8 @@ MODULES.prowms={kind:'camera',name:'ProWMS AI',user:'Stores manager',
  pains:[
   {cls:'acc-coral',cap:'PICKS NOT MATCHING TASK',n:()=>WTASK.filter(w=>w.cnt!==w.exp).length,t:'differ from the task',d:()=>WTASK.filter(w=>w.cnt!==w.exp).map(w=>w.task).join(', '),f:w=>w.cnt!==w.exp},
   {cls:'acc-amber',cap:'PALLETS HELD',n:()=>WTASK.filter(w=>w.status==='HELD').length,t:'held at staging',d:'Dispatch blocked until cleared',f:w=>w.status==='HELD'},
-  {cls:'acc-teal',cap:'BAYS OVER CAPACITY',n:2,t:'bays over 90 percent',d:'A-03 and A-07',f:w=>w.bay==='A-03'||w.bay==='A-07'},
-  {cls:'acc-lime',cap:'PEOPLE IN AISLES',live:1,n:()=>livePeople(),t:'in view on the aisle cameras',d:()=>liveZone('WALKWAY')?'Pedestrian in the forklift walkway':'Walkways clear',f:w=>w.bay[0]==='A'}
+  {cls:'acc-teal',cap:'BAYS OVER CAPACITY',n:()=>WTASK.filter(w=>w.bay==='A-03'||w.bay==='A-07').length,t:'tasks in bays over 90%',d:'Bays A-03 and A-07',f:w=>w.bay==='A-03'||w.bay==='A-07'},
+  {cls:'acc-lime',cap:'PEOPLE IN AISLES',live:1,n:()=>livePeople(),t:'in view on the aisle cameras',d:()=>liveZone('WALKWAY')?'Pedestrian in the forklift walkway':'Walkways clear',info:()=>livePeople()+' people in view on CAM-12, CAM-13 and CAM-14 right now (live camera count, not a register row)'}
  ],
  asks:[['Which picks do not match the task?',w=>w.cnt!==w.exp],['Which pallets are held?',w=>w.status==='HELD'],['What is in aisle A?',w=>w.bay[0]==='A'],['Which picks matched first time?',w=>w.status==='OK'],['Show every task',()=>true]],
  cols:[{h:'TASK',g:w=>`<span class="nm">${w.task}</span>`},{h:'BAY',g:w=>w.bay},{h:'EXPECTED',g:w=>w.exp,n:1},{h:'COUNTED',g:w=>w.cnt,n:1},{h:'STATUS',g:w=>statusBadge(w.status)},{h:'PICKER',g:w=>w.picker},{h:'HELD SINCE',g:w=>w.held||'·'}],
@@ -292,10 +292,10 @@ MODULES.prosafe={kind:'camera',name:'ProSafe AI',user:'Safety officer',
  pains:[
   {cls:'acc-coral',cap:'ACTIVE ALARM',n:()=>SEV.filter(e=>e.status==='ACTIVE').length,t:'zone in alarm now',d:'D4 dry store, flame confirmed',f:e=>e.status==='ACTIVE'},
   {cls:'acc-amber',cap:'TIME TO DETECT',n:'4 s',nbig:0,t:'smoke to alarm',d:'Camera saw smoke first',f:e=>e.status==='ACTIVE'},
-  {cls:'acc-teal',cap:'PEOPLE IN ZONE',live:1,n:()=>liveZone('D4 AISLE · PEOPLE'),t:'in the D4 aisle now',d:()=>'Roster: '+SEV.filter(e=>e.status==='ACTIVE').reduce((a,e)=>a+e.people,0)+' of '+SEV.filter(e=>e.status==='ACTIVE').reduce((a,e)=>a+e.people,0)+' evacuated',f:e=>e.people>0},
-  {cls:'acc-lime',cap:'RESPONDERS PENDING',n:0,t:'not yet acknowledged',d:'Warden acknowledged 11:03:02',f:e=>e.status==='ACTIVE'}
+  {cls:'acc-teal',cap:'PEOPLE IN ZONE',live:1,n:()=>liveZone('D4 AISLE · PEOPLE'),t:'in the D4 aisle now',d:()=>'Roster: '+SEV.filter(e=>e.status==='ACTIVE').reduce((a,e)=>a+e.people,0)+' of '+SEV.filter(e=>e.status==='ACTIVE').reduce((a,e)=>a+e.people,0)+' evacuated',info:()=>liveZone('D4 AISLE · PEOPLE')+' people in the D4 aisle on CAM-21 right now (live camera count). Roster: '+SEV.filter(e=>e.status==='ACTIVE').reduce((a,e)=>a+e.people,0)+' of '+SEV.filter(e=>e.status==='ACTIVE').reduce((a,e)=>a+e.people,0)+' evacuated'},
+  {cls:'acc-lime',cap:'RESPONDERS PENDING',n:()=>SEV.filter(e=>e.status==='ACTIVE'&&e.ack==='·').length,t:'not yet acknowledged',d:'Warden acknowledged 11:03:02',f:e=>e.status==='ACTIVE'&&e.ack==='·'}
  ],
- asks:[['Which zone is in alarm?',e=>e.status==='ACTIVE'],['Where are people still in a zone?',e=>e.people>0],['What cleared today?',e=>e.status==='CLEAR'],['Which were drills?',e=>e.status==='DRILL'],['Show every event',()=>true]],
+ asks:[['Which zone is in alarm?',e=>e.status==='ACTIVE'],['Which zone was evacuated?',e=>e.people>0],['What cleared today?',e=>e.status==='CLEAR'],['Which were drills?',e=>e.status==='DRILL'],['Show every event',()=>true]],
  cols:[{h:'EVENT',g:e=>`<span class="nm">${e.e}</span>`},{h:'ZONE',g:e=>e.zone},{h:'FIRST SMOKE',g:e=>e.smoke},{h:'FIRST FLAME',g:e=>e.flame},{h:'PEOPLE',g:e=>e.people,n:1},{h:'NOTIFIED',g:e=>e.notified},{h:'ACK',g:e=>e.ack},{h:'ALL CLEAR',g:e=>e.clear}],
  rows:SEV,key:e=>e.e,flag:e=>e.status==='ACTIVE',
  chips:[['all','All '+SEV.length,()=>true],['act','Active',e=>e.status==='ACTIVE'],['clr','Cleared',e=>e.status==='CLEAR']],
@@ -419,11 +419,13 @@ function renderLive(){
 function renderAsk(){const C=MODULES[cur];$('askq').innerHTML=C.asks.map((a,i)=>`<button data-i="${i}">${a[0]}</button>`).join('');
  $('askq').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('askq').querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');painSel=null;document.querySelectorAll('.pain').forEach(p=>p.classList.remove('sel'));applyFilter(C.asks[+b.dataset.i][1],C.asks[+b.dataset.i][0]);});}
 function renderPains(){const C=MODULES[cur];$('pains').innerHTML=C.pains.map((p,i)=>{const n=val(p.n);return `<button class="pain stile ${p.cls}" data-i="${i}"><div class="pc">${p.cap}</div><div class="pr"><span class="pn num">${n}</span><span style="display:flex;flex-direction:column;gap:2px"><span class="pt">${p.t}</span><span class="pd">${val(p.d)}</span></span></div></button>`;}).join('');
- document.querySelectorAll('.pain').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if($('askq'))$('askq').querySelectorAll('button').forEach(x=>x.classList.remove('on'));if(painSel===i){clearFilter();}else{painSel=i;document.querySelectorAll('.pain').forEach((p,j)=>p.classList.toggle('sel',j===i));applyFilter(C.pains[i].f,C.pains[i].cap);}});}
+ document.querySelectorAll('.pain').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if($('askq'))$('askq').querySelectorAll('button').forEach(x=>x.classList.remove('on'));if(painSel===i){clearFilter();}else{painSel=i;document.querySelectorAll('.pain').forEach((p,j)=>p.classList.toggle('sel',j===i));if(C.pains[i].info){showInfo(C.pains[i].cap,val(C.pains[i].info));}else applyFilter(C.pains[i].f,C.pains[i].cap);}});}
 function curRows(){const C=MODULES[cur];let list=C.rows.slice();if(regFilter==='flt'&&filterFn)list=list.filter(filterFn);else if(chipSel!=='all'){const ch=C.chips.find(c=>c[0]===chipSel);if(ch)list=list.filter(ch[2]);}return list;}
 /* every Ask/pain click lands a visible answer: inline strip under ASK, chip-row state, scroll + pulse */
 function applyFilter(fn,label){filterFn=fn;regFilter='flt';activeLabel=label;renderReg();scrollReg();}
 function clearFilter(){filterFn=null;regFilter='all';activeLabel=null;chipSel='all';painSel=null;document.querySelectorAll('.pain').forEach(p=>p.classList.remove('sel'));if($('askq'))$('askq').querySelectorAll('button').forEach(x=>x.classList.remove('on'));renderReg();}
+/* live camera tiles: answer from the cameras, the register is left unfiltered */
+function showInfo(label,text){filterFn=null;regFilter='all';activeLabel='';renderReg();const el=$('askresult');if(!el)return;el.hidden=false;el.innerHTML=`<span class="ansdot"></span><span><b>${esc(label)}</b> &rarr; ${esc(text)}</span><button class="ansx" onclick="clearFilter()">Clear</button>`;}
 function showAnswer(){const el=$('askresult');if(!el)return;const C=MODULES[cur];if(regFilter!=='flt'||!activeLabel){el.hidden=true;el.innerHTML='';return;}const list=curRows();const names=list.slice(0,6).map(r=>esc(C.key(r))).join(', ');const extra=list.length>6?', +'+(list.length-6)+' more':'';el.hidden=false;el.innerHTML=`<span class="ansdot"></span><span><b>${esc(activeLabel)}</b> &rarr; <b>${list.length}</b> ${list.length===1?'result':'results'}${list.length?': '+names+extra:''}</span><button class="ansx" onclick="clearFilter()">Clear</button>`;}
 function scrollReg(){const t=$('regtable');if(!t)return;const tw=t.closest('.tablewrap');(tw||t).scrollIntoView({behavior:'smooth',block:'center'});if(tw){tw.classList.remove('pulse');void tw.offsetWidth;tw.classList.add('pulse');setTimeout(()=>tw.classList.remove('pulse'),1500);}}
 function renderReg(){const C=MODULES[cur];const list=curRows();const t=$('regtable');if(!t)return;
