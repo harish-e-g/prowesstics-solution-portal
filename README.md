@@ -5,12 +5,12 @@ like a working industrial AI application, not a web page with a marketing video.
 theme, UX 4 layout, Avenir only.
 
 > This repo is the **Prowesstics Solution Portal** only (ProInspect AI, ProWMS AI, ProTrace AI,
-> ProSPC AI, ProYield AI, ProMember AI, ProShield AI, ProSafe AI, ProFlow AI, ProScan AI). It is **not**
+> ProSPC AI, ProYield AI, ProMember AI, ProShield AI, ProSafe AI, ProFlow AI, ProDock AI, ProScan AI). It is **not**
 > SalesDay / PERCH / PIP+ and shares no code, data or scope with that separate product.
 
 **Live site:** https://harish-e-g.github.io/prowesstics-solution-portal/
 
-## The ten solutions
+## The eleven solutions
 
 Each solution is designed from its end user's seat: the top blocks are that user's pains, the register
 is what that user manages, and the picture answers that user's main planning question.
@@ -22,7 +22,8 @@ is what that user manages, and the picture answers that user's main planning que
 | ProMember AI | Gym owner | Membership and access: fees due inside, renewals to chase, floor and staffing, misuse | This repo (camera) |
 | ProShield AI | Loss prevention | Suspected miss-scans at the self-checkout, flagged for staff review. Flags the item, never the person | This repo (camera) |
 | ProSafe AI | Safety officer | Fire and smoke: active alarm, time to detect, people in zone, responders, site zone map | This repo (camera) |
-| ProFlow AI | Operations head | Service and movement analytics from one camera: a service counter (service time, waiting, staff idle) and a loading dock (forklift movements, bays, pallets moved). Flags the process, never the person. Two feeds, one module: select the small feed to swap it onto the large screen | This repo (camera, sample clips) |
+| ProFlow AI | Operations head | Service analytics from one camera on a service counter: service time, waiting, staff idle, customers served. Flags the process, never the person | This repo (camera, sample clip) |
+| ProDock AI | Dock supervisor | Loading dock and forklift movement from one camera: bays open, forklift movements, pallets moved, time a bay stands idle | This repo (camera, sample clip) |
 | ProTrace AI | Quality head | Station verification cockpit | External app (Railway), opens from a panel |
 | ProSPC AI | Operator, quality engineer | Statistical process control dashboard | Embedded from `apps/prospc/`, Sunrise theme |
 | ProYield AI | Plant head, finance | Live line and yield / scrap dashboard | Embedded from `apps/proyield/`, Sunrise theme |
@@ -44,9 +45,9 @@ service (SAM 3) that would add text-prompted detection later.
 
 ## Footage
 
-Every live feed (except the two ProFlow AI sample clips, see below) is a smooth H.264 MP4 (960x540, 25 fps, muted, looping) under an overlay canvas, with
+Every live feed (except the ProFlow AI and ProDock AI sample clips, see below) is a smooth H.264 MP4 (960x540, 25 fps, muted, looping) under an overlay canvas, with
 overlays keyed to `video.currentTime`. Overlays flag the item or the event and box people neutrally;
-faces are not blurred and no one is accused. Footage is free-licence stock from Pexels only, with the one exception of the two ProFlow AI sample clips below.
+faces are not blurred and no one is accused. Footage is free-licence stock from Pexels only, with the exception of the ProFlow AI and ProDock AI sample clips below.
 
 | Feed | Pexels video id | Scene |
 |---|---|---|
@@ -56,17 +57,17 @@ faces are not blurred and no one is accused. Footage is free-licence stock from 
 | ProShield AI | 7457422 | Self-checkout (third-party screen masked on canvas) |
 | ProSafe AI | 11584957 | Drone footage of a building fire and smoke |
 | Live demo samples | 39238831 | Supermarket frame and a short aisle clip |
-| ProFlow AI, counter | not Pexels | `media/flow_counter.mp4`, 1138x640, 59.5 s, no audio. Kirana-style grocery service counter, one staff member serving one customer. Carries its own baked-in analytics panel |
-| ProFlow AI, dock | not Pexels | `media/flow_dock.mp4`, 640x800 (portrait), 42 s, no audio. Warehouse loading dock with a forklift and pallet. Carries its own Keypoints and 3D Reconstruction panels and explainer cards |
+| ProFlow AI | not Pexels | `media/flow_counter.mp4`, 1138x640, 59.5 s, no audio. Kirana-style grocery service counter, one staff member serving one customer. Carries its own baked-in analytics panel |
+| ProDock AI | not Pexels | `media/dock_forklift.mp4`, 554x308, 15.9 s, no audio. Warehouse loading dock with a forklift and pallets, raw camera picture only. The bay labels and keypoints are part of the picture and cannot be removed, so the portal draws nothing over it |
 
-### Source and permission (ProFlow AI clips)
+### Source and permission (ProFlow AI and ProDock AI clips)
 
-The two ProFlow AI clips are third-party sample demonstrations, not free-licence stock.
+The two clips are third-party sample demonstrations, not free-licence stock.
 
 - `flow_counter.mp4` is from a vendor demonstration video of AI service-counter analytics. The vendor name and phone number were removed from the cut and the vendor end cards were cut. No vendor name is shown on screen.
-- `flow_dock.mp4` is a Rerun demonstration video. Its file metadata says "Camera footage from D-Link Business Canada. Analysis and visualization in Rerun."
+- `dock_forklift.mp4` is the raw camera part of a Rerun demonstration video; its file metadata said "Camera footage from D-Link Business Canada. Analysis and visualization in Rerun." The 3D reconstruction panel, the explainer cards and the title were cut. No vendor name is shown on screen.
 
-**Permission:** Harish confirmed on 15-12-2026 that the rights to show both clips publicly are in place. Because both clips already carry their own overlays, ProFlow AI draws nothing on its canvas and keeps its labels under the picture.
+**Permission:** Harish confirmed on 15-12-2026 that the rights to show both clips publicly are in place. Both clips already carry their own graphics, so ProFlow AI and ProDock AI draw nothing on their canvas and keep their labels under the picture.
 
 ## Honest notes
 

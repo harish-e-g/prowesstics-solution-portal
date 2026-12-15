@@ -324,18 +324,12 @@ MODULES.prosafe={kind:'camera',name:'ProSafe AI',user:'Safety officer',
 const ZF={0:[250,118,492,222],15:[248,130,468,222],30:[238,140,442,224],45:[225,140,470,226],60:[198,158,436,250]};
 const FF={0:[432,92],15:[360,92],30:[286,96],45:[282,112],60:[246,122]};
 
-/* ---- ProFlow AI (operations head): service counter and loading dock ----
-   Both sample clips carry their own on-picture analytics, so this module draws NOTHING on the canvas
-   (no overlay) and keeps every label under the picture. One module, two registers: the feed shown
-   large decides which register, pains, asks and rail the page shows (see PF.view and the swap hooks). */
-const PF={view:'counter'};
-const PFEED={
- counter:{id:'counter',name:'Service counter',src:'media/flow_counter.mp4',label:'CAM-31 · SERVICE COUNTER'},
- dock:{id:'dock',name:'Loading dock',src:'media/flow_dock.mp4',label:'CAM-32 · LOADING DOCK'}
-};
+/* ---- ProFlow AI (operations head): service counter ----
+   The sample clip carries its own on-picture analytics, so this module draws NOTHING on the canvas
+   (no overlay, no AIOV, no YTF) and keeps its label under the picture (bare, single feed). */
 const FSEC=s=>s==null?'·':(s<120?s+' s':Math.round(s/60)+' min');
 const pfSum=(a,f)=>a.reduce((x,r)=>x+f(r),0);
-/* Register 1: service counter. svc, wait, idle are seconds. Slow means over 90 s; long wait means 60 s or more. */
+/* Service counter register: svc, wait, idle are seconds. Slow means over 90 s; long wait means 60 s or more. */
 const PFC=[
  {id:'SV-1109',area:'Counter 1',time:'18:00',svc:61,wait:0,idle:0,steps:3,st:'Normal',clip:1},
  {id:'SV-1108',area:'Counter 1',time:'17:47',svc:58,wait:90,idle:0,steps:3,st:'Long wait'},
@@ -347,77 +341,96 @@ const PFC=[
  {id:'SV-1102',area:'Counter 1',time:'09:41',svc:55,wait:12,idle:0,steps:3,st:'Normal'},
  {id:'SV-1101',area:'Counter 1',time:'09:12',svc:48,wait:0,idle:40,steps:3,st:'Normal'}
 ];
-/* Register 2: loading dock. Only the clip row carries measures (lift 0.18 m, depth 0.98 m); idle is seconds. */
-const PFD=[
- {id:'DK-2208',area:'Bay 2',time:'18:00',ev:'Pallet moved',moves:3,idle:0,meas:'Lift 0.18 m · Depth 0.98 m',st:'Normal',clip:1},
- {id:'DK-2207',area:'Bay 3',time:'17:20',ev:'Container present',moves:0,idle:0,meas:'·',st:'Normal'},
- {id:'DK-2206',area:'Bay 1',time:'16:45',ev:'Bay open',moves:0,idle:1500,meas:'·',st:'Idle at bay'},
- {id:'DK-2205',area:'Bay 2',time:'15:30',ev:'Pallet moved',moves:2,idle:0,meas:'·',st:'Normal'},
- {id:'DK-2204',area:'Bay 3',time:'14:10',ev:'Pallet moved',moves:4,idle:0,meas:'·',st:'Normal'},
- {id:'DK-2203',area:'Bay 1',time:'12:50',ev:'Container present',moves:0,idle:900,meas:'·',st:'Idle at bay'},
- {id:'DK-2202',area:'Bay 2',time:'11:25',ev:'Pallet moved',moves:2,idle:0,meas:'·',st:'Needs a look'},
- {id:'DK-2201',area:'Bay 1',time:'09:30',ev:'Bay open',moves:0,idle:0,meas:'·',st:'Normal'}
-];
 const pfBadge=st=>badge(st==='Normal'?'b-ok':(st==='Slow'||st==='Idle at bay')?'b-warn':'b-bad',esc(st));
 const pfFlag=r=>r.st!=='Normal';
 const pfAvg=()=>Math.round(pfSum(PFC,r=>r.svc)/PFC.length);
 const pfWaitMax=()=>Math.max(...PFC.map(r=>r.wait));
+/* shared by ProFlow AI (counter rows, have svc) and ProDock AI (dock rows, have ev) */
 function pfWhy(r){return r.svc!==undefined?(r.st==='Slow'?`service took ${r.svc} s, over the 90 s mark`:`customer waited ${r.wait} s before service`):(r.st==='Idle at bay'?`${r.area} sat idle for ${FSEC(r.idle)} (${r.ev.toLowerCase()})`:`${r.ev.toLowerCase()} at ${r.area} marked for a second look`);}
-function pfActions(r){if(!pfFlag(r))return [];const why=pfWhy(r);const where=r.area+' at '+r.time;const note=' This flags the process, never a person.';
+function pfActions(r){if(!pfFlag(r))return [];const c=r.svc!==undefined,why=pfWhy(r),where=r.area+' at '+r.time,note=' This flags the process, never a person.',who=c?'counter lead':'dock lead',zone=c?'counter':'dock';
  return [
-  {k:'wa',label:'Alert shift supervisor',ch:'WhatsApp',pri:1,to:'+919000000040',msg:`${r.id}, ${where}: ${why}. Please look at cover and flow at the ${r.svc!==undefined?'counter':'dock'}.${note}`,what:'Shift supervisor alert: draft opened'},
-  {k:'mail',label:'Send clip to ops head',ch:'Email',subject:`Review ${r.id}, ${where}`,msg:`${r.id}, ${where}: ${why}. The clip is ready for your review.${note}`,what:'Clip email: draft opened'},
-  {k:'call',label:'Call '+(r.svc!==undefined?'counter lead':'dock lead'),ch:'Call',to:'+919000000041',msg:`Call the ${r.svc!==undefined?'counter lead':'dock lead'} about ${r.id}, ${where}: ${why}. Ask what slowed the step and whether cover is needed.${note}`,what:'Call: draft opened'},
+  {k:'wa',label:'Alert shift supervisor',ch:'WhatsApp',pri:1,to:'+919000000040',msg:`${r.id}, ${where}: ${why}. Please look at cover and flow at the ${zone}.${note}`,what:'Shift supervisor alert: draft opened'},
+  {k:'mail',label:'Send clip to '+(c?'ops head':'dock supervisor'),ch:'Email',subject:`Review ${r.id}, ${where}`,msg:`${r.id}, ${where}: ${why}. The clip is ready for your review.${note}`,what:'Clip email: draft opened'},
+  {k:'call',label:'Call '+who,ch:'Call',to:'+919000000041',msg:`Call the ${who} about ${r.id}, ${where}: ${why}. Ask what slowed the step and whether cover is needed.${note}`,what:'Call: draft opened'},
   {k:'note',label:'Log for review',ch:'Review log',msg:`Log ${r.id}, ${where}: ${why}. Add it to the weekly process review.${note}`,what:'Logged for review'}
  ];}
 const PFSTEP=[['Customer placing order','up to about 13 s'],['Weighing / packing items','about 13 s to 50 s'],['Final packing','about 50 s onward']];
 function pfRecord(r){const c=r.svc!==undefined;
  const kv=c?[['SERVICE',FSEC(r.svc)],['COUNTER',r.area],['TIME',r.time],['WAIT',FSEC(r.wait)],['STAFF IDLE BEFORE',FSEC(r.idle)],['STEPS DONE',r.steps+' of 3'],['STATUS',r.st],['SOURCE',r.clip?'Sample clip':'Scripted day list']]
-  :[['EVENT',r.ev],['BAY',r.area],['TIME',r.time],['FORKLIFT MOVES',r.moves],['IDLE AT BAY',FSEC(r.idle)],['MEASURE',r.meas],['STATUS',r.st],['SOURCE',r.clip?'Sample clip':'Scripted day list']];
+  :[['EVENT',r.ev],['BAY',r.area],['TIME',r.time],['FORKLIFT MOVES',r.moves],['IDLE AT BAY',FSEC(r.idle)],['STATUS',r.st],['SOURCE',r.clip?'Sample clip':'Scripted day list']];
  let h=`<div class="kv">${kv.map(k=>`<div class="k"><div class="cap">${k[0]}</div><b>${esc(String(k[1]))}</b></div>`).join('')}</div>`;
  if(pfFlag(r))h+=`<div class="block" style="border-color:var(--a5)"><div style="font-weight:800">${esc(pfWhy(r))}. Carry the next action.</div><div class="draft"><div class="row">${actBtns(r)}</div></div></div>`;
  if(c&&r.clip)h+=`<div><div class="cap" style="margin-bottom:6px">STEPS IN THE SAMPLE CLIP</div><div class="mailv">${PFSTEP.map(s=>`<div class="mrow"><span>${s[0]}</span><b>${s[1]}</b></div>`).join('')}</div></div>`;
- if(!c)h+=`<div class="mailv"><div class="mrow"><span>Assumed spacing between bay centres</span><b>4.2 m</b></div></div>`;
  h+=`<div class="block"><div style="font-weight:800">The system flags the process and the moment, never the person. No one is scored or blamed.</div></div>`;
  return h;}
-function pfCells(area,key){let h='';for(let hh=9;hh<=18;hh++){const ev=(key==='counter'?PFC:PFD).filter(r=>r.area===area&&+r.time.slice(0,2)===hh);let v=0.08;if(ev.length)v=ev.some(r=>r.st==='Normal')&&!ev.some(pfFlag)?0.4:(ev.some(r=>r.st==='Slow'||r.st==='Idle at bay')?0.75:0.95);h+=`<span class="cell" style="background:${heatColor(v)}"></span>`;}return h;}
-MODULES.proflow={kind:'camera',name:'ProFlow AI',user:'Operations head',bare:1,swap:1,
+function pfCells(rows,area){let h='';for(let hh=9;hh<=18;hh++){const ev=rows.filter(r=>r.area===area&&+r.time.slice(0,2)===hh);let v=0.08;if(ev.length)v=!ev.some(pfFlag)?0.4:(ev.some(r=>r.st==='Slow'||r.st==='Idle at bay')?0.75:0.95);h+=`<span class="cell" style="background:${heatColor(v)}"></span>`;}return h;}
+const pfX=(x)=>Math.round((+x.slice(0,2)+(+x.slice(3,5))/60-5)*80.625);
+const pfTimeline=rows=>`<rect x="0" y="4" width="1290" height="24" style="fill:var(--track);stroke:var(--line)"></rect>`+rows.filter(pfFlag).map(r=>`<rect x="${pfX(r.time)}" y="4" width="14" height="24" style="fill:var(${r.st==='Slow'||r.st==='Idle at bay'?'--a4':'--a5'})"></rect>`).join('');
+MODULES.proflow={kind:'camera',name:'ProFlow AI',user:'Operations head',bare:1,
  foot:'Illustrative sample footage and scripted figures',
- views:[['counter','Service counter'],['dock','Loading dock']],
- setView(v){PF.view=v==='dock'?'dock':'counter';},
- onOpen(){PF.view='counter';},
- greet:h=>`Good ${part(h)}. ${PFC.filter(pfFlag).length} counter moments and ${PFD.filter(pfFlag).length} dock moments need a look at ${String(h).padStart(2,'0')}:00.`,
- get feeds(){const o=PF.view==='dock'?'counter':'dock';return {big:PFEED[PF.view],smalls:[PFEED[o]]};},
- /* no overlay: both clips already carry their own panels and boxes, and nothing may be drawn over them */
- get pains(){return PF.view==='dock'?[
-  {cls:'p-teal',cap:'FORKLIFT MOVEMENTS',n:()=>pfSum(PFD,r=>r.moves),t:'trips logged today',d:'Across bays 1 to 3',f:r=>r.moves>0},
-  {cls:'p-green',cap:'BAYS OPEN',n:3,t:'of 3 bays open now',d:'Containers at Bay 2 and Bay 3',f:r=>r.ev==='Bay open'},
-  {cls:'p-amber',cap:'PALLETS MOVED',n:()=>PFD.filter(r=>r.ev==='Pallet moved').length,t:'pallet moves today',d:'Lift 0.18 m, depth 0.98 m in the clip',f:r=>r.ev==='Pallet moved'},
-  {cls:'p-coral',cap:'IDLE TIME AT BAY',n:()=>Math.round(pfSum(PFD,r=>r.idle)/60),t:'minutes idle at a bay',d:'Bay 1 sat idle longest',f:r=>r.idle>0}
- ]:[
+ greet:h=>`Good ${part(h)}. ${PFC.filter(pfFlag).length} counter moments need a look at ${String(h).padStart(2,'0')}:00.`,
+ feeds:{big:{src:'media/flow_counter.mp4',label:'CAM-31 · SERVICE COUNTER'},smalls:[]},
+ /* no overlay: the clip already carries its own panels and boxes, and nothing may be drawn over it */
+ pains:[
   {cls:'p-amber',cap:'AVERAGE SERVICE TIME',n:pfAvg,t:'seconds per customer',d:'Slow means over 90 s',f:r=>r.svc>pfAvg()},
   {cls:'p-coral',cap:'LONGEST WAIT',n:pfWaitMax,t:'seconds at the counter',d:'The queue is flagged, not the person',f:r=>r.wait>=60},
   {cls:'p-teal',cap:'STAFF IDLE TIME',n:()=>Math.round(pfSum(PFC,r=>r.idle)/60),t:'minutes between customers',d:'Check cover at quiet hours',f:r=>r.idle>0},
   {cls:'p-green',cap:'CUSTOMERS SERVED',n:()=>PFC.length,t:'at the counter today',d:'Every service logged',f:()=>true}
- ];},
- get asks(){return PF.view==='dock'?[['Which bays sat idle?',r=>r.idle>0],['Where was a pallet moved?',r=>r.ev==='Pallet moved'],['What needs a second look?',r=>r.st==='Needs a look'],['Which bays opened?',r=>r.ev==='Bay open'],['Show every movement',()=>true]]
-  :[['Which services ran slow?',r=>r.st==='Slow'],['Where was the wait a minute or more?',r=>r.wait>=60],['When was the counter quiet?',r=>r.idle>0],['Which service is in the clip?',r=>!!r.clip],['Show every service',()=>true]];},
- get cols(){return PF.view==='dock'?[{h:'EVENT ID',g:r=>`<span class="nm">${r.id}</span>`},{h:'BAY',g:r=>r.area},{h:'TIME',g:r=>r.time},{h:'EVENT',g:r=>r.ev},{h:'FORKLIFT MOVES',g:r=>r.moves||'·',n:1},{h:'IDLE AT BAY',g:r=>r.idle?FSEC(r.idle):'·',n:1},{h:'MEASURE',g:r=>r.meas},{h:'STATUS',g:r=>pfBadge(r.st)}]
-  :[{h:'SERVICE ID',g:r=>`<span class="nm">${r.id}</span>`},{h:'COUNTER',g:r=>r.area},{h:'TIME',g:r=>r.time},{h:'SERVICE TIME',g:r=>FSEC(r.svc),n:1},{h:'WAIT',g:r=>FSEC(r.wait),n:1},{h:'STAFF IDLE BEFORE',g:r=>r.idle?FSEC(r.idle):'·',n:1},{h:'STEPS DONE',g:r=>r.steps+' of 3',n:1},{h:'STATUS',g:r=>pfBadge(r.st)}];},
- get rows(){return PF.view==='dock'?PFD:PFC;},
- key:r=>r.id,flag:pfFlag,
- get chips(){return PF.view==='dock'?[['all','All '+PFD.length,()=>true],['idle','Idle at bay',r=>r.st==='Idle at bay'],['look','Needs a look',r=>r.st==='Needs a look']]
-  :[['all','All '+PFC.length,()=>true],['slow','Slow',r=>r.st==='Slow'],['wait','Long wait',r=>r.st==='Long wait']];},
+ ],
+ asks:[['Which services ran slow?',r=>r.st==='Slow'],['Where was the wait a minute or more?',r=>r.wait>=60],['When was the counter quiet?',r=>r.idle>0],['Which service is in the clip?',r=>!!r.clip],['Show every service',()=>true]],
+ cols:[{h:'SERVICE ID',g:r=>`<span class="nm">${r.id}</span>`},{h:'COUNTER',g:r=>r.area},{h:'TIME',g:r=>r.time},{h:'SERVICE TIME',g:r=>FSEC(r.svc),n:1},{h:'WAIT',g:r=>FSEC(r.wait),n:1},{h:'STAFF IDLE BEFORE',g:r=>r.idle?FSEC(r.idle):'·',n:1},{h:'STEPS DONE',g:r=>r.steps+' of 3',n:1},{h:'STATUS',g:r=>pfBadge(r.st)}],
+ rows:PFC,key:r=>r.id,flag:pfFlag,
+ chips:[['all','All '+PFC.length,()=>true],['slow','Slow',r=>r.st==='Slow'],['wait','Long wait',r=>r.st==='Long wait']],
  actions:pfActions,
- get railTitle(){return PF.view==='dock'?'DOCK MOMENTS TO CHECK':'COUNTER MOMENTS TO CHECK';},
- rail:()=>(PF.view==='dock'?PFD:PFC).filter(pfFlag).map(r=>({row:r,name:r.id,time:r.time,badge:pfBadge(r.st),line:r.svc!==undefined?`${r.area} · service ${FSEC(r.svc)}`:`${r.area} · ${r.ev}`,right:r.svc!==undefined?`Wait ${FSEC(r.wait)}`:`Idle ${FSEC(r.idle)}`,rightb:r.st,alert:1})),
+ railTitle:'COUNTER MOMENTS TO CHECK',
+ rail:()=>PFC.filter(pfFlag).map(r=>({row:r,name:r.id,time:r.time,badge:pfBadge(r.st),line:`${r.area} · service ${FSEC(r.svc)}`,right:`Wait ${FSEC(r.wait)}`,rightb:r.st,alert:1})),
  record:pfRecord,
- insightTitle:'EVENTS BY HOUR · TODAY',
- insight:()=>{const L=[['Counter 1','counter'],['Bay 1','dock'],['Bay 2','dock'],['Bay 3','dock']];let h='';L.forEach(l=>{h+=`<div class="heatrow"><span class="hl" style="width:64px">${l[0]}</span>${pfCells(l[0],l[1])}</div>`;});return h+`<div class="hx" style="padding-left:67px"><span>09:00</span><span>13:00</span><span>18:00</span></div>`;},
- conclusion:'Waits at the counter cluster near 11:00 and 17:45, and Bay 1 sits idle longest. Review cover and the Bay 1 hand-off. The process is flagged, never the person.',
- reportTitle:'Day summary · operations',
- report:()=>[['Customers served at the counter',String(PFC.length)],['Average service time',pfAvg()+' s'],['Longest wait',pfWaitMax()+' s'],['Staff idle between customers',Math.round(pfSum(PFC,r=>r.idle)/60)+' min'],['Forklift trips logged',String(pfSum(PFD,r=>r.moves))],['Idle time at bays',Math.round(pfSum(PFD,r=>r.idle)/60)+' min'],['Pallets moved',String(PFD.filter(r=>r.ev==='Pallet moved').length)],['Services over 90 s',String(PFC.filter(r=>r.svc>90).length)]],
- timeline:`<rect x="0" y="4" width="1290" height="24" style="fill:var(--track);stroke:var(--line)"></rect><rect x="438" y="4" width="14" height="24" style="fill:var(--a4)"></rect><rect x="490" y="4" width="14" height="24" style="fill:var(--a5)"></rect><rect x="517" y="4" width="14" height="24" style="fill:var(--a5)"></rect><rect x="632" y="4" width="14" height="24" style="fill:var(--a4)"></rect><rect x="890" y="4" width="14" height="24" style="fill:var(--a4)"></rect><rect x="947" y="4" width="14" height="24" style="fill:var(--a4)"></rect><rect x="1031" y="4" width="14" height="24" style="fill:var(--a5)"></rect>`
+ insightTitle:'SERVICES BY HOUR · TODAY',
+ insight:()=>`<div class="heatrow"><span class="hl" style="width:64px">Counter 1</span>${pfCells(PFC,'Counter 1')}</div><div class="hx" style="padding-left:67px"><span>09:00</span><span>13:00</span><span>18:00</span></div>`,
+ conclusion:'Waits at the counter cluster near 11:00 and 17:45. Review cover at those hours. The process is flagged, never the person.',
+ reportTitle:'Day summary · service counter',
+ report:()=>[['Customers served at the counter',String(PFC.length)],['Average service time',pfAvg()+' s'],['Longest wait',pfWaitMax()+' s'],['Staff idle between customers',Math.round(pfSum(PFC,r=>r.idle)/60)+' min'],['Services over 90 s',String(PFC.filter(r=>r.svc>90).length)],['Long waits (60 s or more)',String(PFC.filter(r=>r.wait>=60).length)]],
+ timeline:pfTimeline(PFC)
+};
+
+/* ---- ProDock AI (dock or warehouse supervisor): loading dock and forklift movement from one camera ----
+   Raw camera footage only. The picture already carries bay labels and keypoints, so nothing is drawn over it
+   (bare, single feed, label under the picture). Bay rows are scripted; the clip shows three bays marked Open. */
+const PDK=[
+ {id:'DK-2208',area:'Bay 2',time:'18:00',ev:'Pallet moved',moves:3,idle:0,st:'Normal',clip:1},
+ {id:'DK-2207',area:'Bay 3',time:'17:20',ev:'Container present',moves:0,idle:0,st:'Normal'},
+ {id:'DK-2206',area:'Bay 1',time:'16:45',ev:'Bay open',moves:0,idle:1500,st:'Idle at bay'},
+ {id:'DK-2205',area:'Bay 2',time:'15:30',ev:'Pallet moved',moves:2,idle:0,st:'Normal'},
+ {id:'DK-2204',area:'Bay 3',time:'14:10',ev:'Pallet moved',moves:4,idle:0,st:'Normal'},
+ {id:'DK-2203',area:'Bay 1',time:'12:50',ev:'Container present',moves:0,idle:900,st:'Idle at bay'},
+ {id:'DK-2202',area:'Bay 2',time:'11:25',ev:'Pallet moved',moves:2,idle:0,st:'Needs a look'},
+ {id:'DK-2201',area:'Bay 1',time:'09:30',ev:'Bay open',moves:0,idle:0,st:'Normal'}
+];
+MODULES.prodock={kind:'camera',name:'ProDock AI',user:'Dock supervisor',bare:1,
+ foot:'Illustrative sample footage and scripted figures',
+ greet:h=>`Good ${part(h)}. ${PDK.filter(pfFlag).length} dock moments need a look at ${String(h).padStart(2,'0')}:00.`,
+ feeds:{big:{src:'media/dock_forklift.mp4',label:'CAM-32 · LOADING DOCK'},smalls:[]},
+ /* no overlay: the clip already carries bay labels and keypoints, and nothing may be drawn over it */
+ pains:[
+  {cls:'p-teal',cap:'FORKLIFT MOVEMENTS',n:()=>pfSum(PDK,r=>r.moves),t:'trips logged today',d:'Across bays 1 to 3',f:r=>r.moves>0},
+  {cls:'p-green',cap:'BAYS OPEN',n:3,t:'of 3 bays open now',d:'All three bays read Open in the clip',f:r=>r.ev==='Bay open'},
+  {cls:'p-amber',cap:'PALLETS MOVED',n:()=>PDK.filter(r=>r.ev==='Pallet moved').length,t:'pallet moves today',d:'One is in the sample clip',f:r=>r.ev==='Pallet moved'},
+  {cls:'p-coral',cap:'IDLE TIME AT BAY',n:()=>Math.round(pfSum(PDK,r=>r.idle)/60),t:'minutes a bay stood idle',d:'Bay 1 stood idle longest',f:r=>r.idle>0}
+ ],
+ asks:[['Which bays stood idle?',r=>r.idle>0],['Where was a pallet moved?',r=>r.ev==='Pallet moved'],['What needs a second look?',r=>r.st==='Needs a look'],['Which bays opened?',r=>r.ev==='Bay open'],['Which event is in the clip?',r=>!!r.clip],['Show every movement',()=>true]],
+ cols:[{h:'EVENT ID',g:r=>`<span class="nm">${r.id}</span>`},{h:'BAY',g:r=>r.area},{h:'TIME',g:r=>r.time},{h:'EVENT',g:r=>r.ev},{h:'FORKLIFT MOVES',g:r=>r.moves||'·',n:1},{h:'IDLE AT BAY',g:r=>r.idle?FSEC(r.idle):'·',n:1},{h:'STATUS',g:r=>pfBadge(r.st)}],
+ rows:PDK,key:r=>r.id,flag:pfFlag,
+ chips:[['all','All '+PDK.length,()=>true],['idle','Idle at bay',r=>r.st==='Idle at bay'],['look','Needs a look',r=>r.st==='Needs a look']],
+ actions:pfActions,
+ railTitle:'DOCK MOMENTS TO CHECK',
+ rail:()=>PDK.filter(pfFlag).map(r=>({row:r,name:r.id,time:r.time,badge:pfBadge(r.st),line:`${r.area} · ${r.ev}`,right:`Idle ${FSEC(r.idle)}`,rightb:r.st,alert:1})),
+ record:pfRecord,
+ insightTitle:'BAY EVENTS BY HOUR · TODAY',
+ insight:()=>['Bay 1','Bay 2','Bay 3'].map(b=>`<div class="heatrow"><span class="hl" style="width:64px">${b}</span>${pfCells(PDK,b)}</div>`).join('')+`<div class="hx" style="padding-left:67px"><span>09:00</span><span>13:00</span><span>18:00</span></div>`,
+ conclusion:'Bay 1 stands idle longest, around 12:50 and 16:45. Check when the next load is due. The process is flagged, never the person.',
+ reportTitle:'Day summary · loading dock',
+ report:()=>[['Forklift trips logged',String(pfSum(PDK,r=>r.moves))],['Pallets moved',String(PDK.filter(r=>r.ev==='Pallet moved').length)],['Bays open now','3 of 3'],['Idle time at bays',Math.round(pfSum(PDK,r=>r.idle)/60)+' min'],['Moments to check',String(PDK.filter(pfFlag).length)],['Longest idle','Bay 1, 25 min']],
+ timeline:pfTimeline(PDK)
 };
 
 /* ---- embeds + external ---- */
@@ -426,7 +439,7 @@ MODULES.proyield={kind:'embed',name:'ProYield AI',user:'Plant head and finance',
 MODULES.protrace={kind:'embed',name:'ProTrace AI',user:'Quality head',src:'apps/protrace/index.html'};
 MODULES.proscan={kind:'tool',name:'ProScan AI',user:'Any team'};
 
-const ORDER=['proinspect','prowms','promember','proshield','prosafe','proflow','protrace','prospc','proyield','proscan'];
+const ORDER=['proinspect','prowms','promember','proshield','prosafe','proflow','prodock','protrace','prospc','proyield','proscan'];
 
 /* ===================== ENGINE ===================== */
 function statusBadge(s){const ok=/PASS|OK|CLEAR|CORRECTED|REWORKED|GENUINE/.test(s);const bad=/HELD|ACTIVE|REVIEW|OPEN/.test(s);return badge(ok?'b-ok':bad?'b-bad':'b-warn',s);}
@@ -465,7 +478,6 @@ function openModule(id){
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===id));
  $('livedemo').classList.remove('on');
  const C=MODULES[id];
- if(C.onOpen)C.onOpen();
  if(C.kind==='camera'){$('subnav').style.display='flex';showSub('live');}
  else if(C.kind==='tool'){$('subnav').style.display='none';if(rafId)cancelAnimationFrame(rafId);if(window.renderProScan)renderProScan();showScreen('proscan');}
  else {$('subnav').style.display='none';renderEmbed(C);showScreen('embed');}
@@ -482,8 +494,8 @@ function showScreen(s){if(s!=='live'&&window.LiveViz)LiveViz.stop();document.que
 function capFor(f,key,fbKey){const a=f[key]||'',b=f[fbKey]||a;return f.yt?`<span class="yt-only">${a}</span><span class="fb-only">${b}</span>`:a;}
 function renderLive(){
  const C=MODULES[cur];
- const bare=!!C.bare; /* bare: labels sit under the picture, nothing is laid over the clip (ProFlow AI) */
- const smalls=C.feeds.smalls.map((f,i)=>bare?`<div class="smcell"><div class="feedsm bare swap" data-sw="${f.id}" role="button" tabindex="0" aria-label="Show ${esc(f.name)} on the large screen"><video src="${f.src}" muted loop autoplay playsinline></video></div><div class="feedcap"><span>${f.label}</span><span class="sub2">Select to enlarge</span></div></div>`:`<div class="feedsm"><video src="${f.src}" muted loop autoplay playsinline></video>${window.YTF?YTF.html('ytsm'+i,f):''}<canvas class="ovsm" data-i="${i}" aria-hidden="true"></canvas><div class="scan" aria-hidden="true"></div>${f.flag?`<div class="evflag" data-flag="1">${f.flag}</div>`:(f.det?`<div class="det"><span class="dd"></span>${f.det.indexOf('{')>=0?liveCap(f.det,{zones:{},people:0}):capFor(f,'det','fbDet')}</div>`:'')}<div class="camlbl">${capFor(f,'label','fbLabel')}</div></div>`).join('');
+ const bare=!!C.bare; /* bare: one feed, label under the picture, nothing is laid over the clip (ProFlow AI, ProDock AI) */
+ const smalls=(C.feeds.smalls||[]).map((f,i)=>`<div class="feedsm"><video src="${f.src}" muted loop autoplay playsinline></video>${window.YTF?YTF.html('ytsm'+i,f):''}<canvas class="ovsm" data-i="${i}" aria-hidden="true"></canvas><div class="scan" aria-hidden="true"></div>${f.flag?`<div class="evflag" data-flag="1">${f.flag}</div>`:(f.det?`<div class="det"><span class="dd"></span>${f.det.indexOf('{')>=0?liveCap(f.det,{zones:{},people:0}):capFor(f,'det','fbDet')}</div>`:'')}<div class="camlbl">${capFor(f,'label','fbLabel')}</div></div>`).join('');
  /* Task 5 layout: cameras first (top), stat tiles beside them, then timeline, live analytics, ask + register below */
  const big=bare?`<div class="feedcol"><div class="feedbig bare"><video id="vid" src="${C.feeds.big.src}" muted loop autoplay playsinline></video><canvas id="ov" width="960" height="540"></canvas></div><div class="feedcap"><span>${C.feeds.big.label}</span><span class="live"><span class="pd"></span>SAMPLE FOOTAGE</span></div></div>`:`<div class="feedbig"><video id="vid" src="${C.feeds.big.src}" muted loop autoplay playsinline></video>${window.YTF?YTF.html('ytbig',C.feeds.big):''}<canvas id="ov" width="960" height="540"></canvas><div class="live" style="position:absolute;right:8px;top:8px;z-index:3;background:rgba(0,0,0,.55);padding:3px 9px;border-radius:999px;color:#fff"><span class="pd"></span>LIVE</div><div class="camlbl">${capFor(C.feeds.big,'label','fbLabel')}</div></div>`;
  $('s-live').innerHTML=`
@@ -491,7 +503,7 @@ function renderLive(){
  <div class="topl">
  <div class="cams">
   ${big}
-  <div class="smallcol">${smalls}</div>
+  ${bare?'':`<div class="smallcol">${smalls}</div>`}
  </div>
  <div class="tl"><div class="cap">TODAY ON ONE LINE · DRAG TO REPLAY ANY MOMENT ON THE CAMERAS ABOVE</div>
   <svg id="tl" viewBox="0 0 1290 50" role="img" aria-label="Timeline of the day">${C.timeline}<rect id="tlhead" x="478" y="0" width="3" height="32" style="fill:var(--a1)"></rect><text x="6" y="46" font-size="12" style="fill:var(--ink2)">05:00</text><text x="320" y="46" font-size="12" style="fill:var(--ink2)">09:00</text><text x="636" y="46" font-size="12" style="fill:var(--ink2)">13:00</text><text x="952" y="46" font-size="12" style="fill:var(--ink2)">17:00</text><text x="1240" y="46" font-size="12" style="fill:var(--ink2)">21:00</text></svg></div>
@@ -512,7 +524,6 @@ function renderLive(){
  renderAsk();renderPains();renderReg();renderRail();
  const ev=$('s-live').querySelector('.evflag[data-flag]');if(ev){const sm=C.feeds.smalls.find(f=>f.flag);ev.style.cursor='pointer';ev.onclick=()=>openDraft(sm.flagAct);}
  if(window.YTF)YTF.init($('s-live'));
- $('s-live').querySelectorAll('[data-sw]').forEach(el=>{const go=()=>{C.setView(el.dataset.sw);painSel=null;filterFn=null;regFilter='all';chipSel='all';activeLabel=null;renderLive();};el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};});
  startOverlay();initTimeline();
  if(window.LiveViz)LiveViz.start(cur);
 }
@@ -555,8 +566,7 @@ function actBtns(row){const C=MODULES[cur];const acts=C.actions(row);return acts
 
 /* records screen */
 function renderRecords(){const C=MODULES[cur];
- $('s-records').innerHTML=`<div class="greet"><h1>${C.name} · records</h1></div><div class="reghead"><div class="cap">${C.user.toUpperCase()}'S REGISTER · TAP A ROW FOR THE RECORD</div><div class="filters" id="filters2"></div>${C.views?`<div class="seg" id="viewseg">${C.views.map(v=>`<button data-v="${v[0]}" aria-pressed="${C.feeds.big.id===v[0]}">${v[1]}</button>`).join('')}</div>`:''}</div><div class="tablewrap"><table id="regtable2"></table></div>`;
- const vs=$('viewseg');if(vs)vs.querySelectorAll('button').forEach(b=>b.onclick=()=>{C.setView(b.dataset.v);renderRecords();});
+ $('s-records').innerHTML=`<div class="greet"><h1>${C.name} · records</h1></div><div class="reghead"><div class="cap">${C.user.toUpperCase()}'S REGISTER · TAP A ROW FOR THE RECORD</div><div class="filters" id="filters2"></div></div><div class="tablewrap"><table id="regtable2"></table></div>`;
  const t=$('regtable2');t.innerHTML=`<thead><tr>${C.cols.map(c=>`<th>${c.h}</th>`).join('')}</tr></thead><tbody>${C.rows.map(r=>`<tr class="mrow" data-k="${esc(C.key(r))}">${C.cols.map(c=>`<td class="${c.n?'n':''}">${c.g(r)}</td>`).join('')}</tr>`).join('')}</tbody>`;
  t.querySelectorAll('.mrow').forEach(tr=>tr.onclick=()=>openRecord(tr.dataset.k));
  const f=$('filters2');f.innerHTML=C.chips.map(c=>`<button data-c="${c[0]}">${c[1]}</button>`).join('');
@@ -573,7 +583,8 @@ const ANALYTICS={
  promember:{ring:(()=>{const p=Math.round(GMEM.filter(m=>m.fees==='PAID').length/GMEM.length*100);return {pct:p,val:p+'%',label:'Fees current'};})(),bars:{title:'Visits by day',labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],vals:[24,22,26,20,31,14,9]},crew:true},
  proshield:{ring:(()=>{const p=Math.round(SCASE.filter(c=>c.status!=='REVIEW').length/SCASE.length*100);return {pct:p,val:p+'%',label:'Cases cleared'};})(),bars:Object.assign({title:'Cases by lane'},byKey(SCASE,'till'))},
  prosafe:{ring:{pct:100,val:'100%',label:'D4 evacuated'},bars:Object.assign({title:'Events by zone'},byKey(SEV,'zone'))},
- proflow:{ring:(()=>{const p=Math.round(PFC.filter(r=>r.svc<=90).length/PFC.length*100);return {pct:p,val:p+'%',label:'Served within 90 s'};})(),bars:Object.assign({title:'Moments to check by area'},byKey(PFC.concat(PFD),'area',pfFlag))}
+ proflow:{ring:(()=>{const p=Math.round(PFC.filter(r=>r.svc<=90).length/PFC.length*100);return {pct:p,val:p+'%',label:'Served within 90 s'};})(),bars:Object.assign({title:'Moments to check by status'},byKey(PFC,'st',pfFlag))},
+ prodock:{ring:(()=>{const p=Math.round(PDK.filter(r=>r.st==='Normal').length/PDK.length*100);return {pct:p,val:p+'%',label:'Dock moments normal'};})(),bars:Object.assign({title:'Moments to check by bay'},byKey(PDK,'area',pfFlag))}
 };
 /* Live analytics breakdowns (liveviz.js) read the same registers. */
 window.LIVEVIZ_MIX={proinspect:()=>{const b=ANALYTICS.proinspect.bars;return b.labels.map((l,i)=>[l,b.vals[i]]);},prowms:()=>{const b=ANALYTICS.prowms.bars;return b.labels.map((l,i)=>[l,b.vals[i]]);},proshield:()=>{const b=ANALYTICS.proshield.bars;return b.labels.map((l,i)=>[l,b.vals[i]]);},prosafe:()=>{const b=ANALYTICS.prosafe.bars;return b.labels.map((l,i)=>[l,b.vals[i]]);}};
