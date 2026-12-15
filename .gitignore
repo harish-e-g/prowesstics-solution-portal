@@ -11,7 +11,3 @@ design_ref/
 .DS_Store
 __test.html
 
-# ProFlow AI sample clips: third-party demonstrations, permission to show publicly NOT YET CONFIRMED.
-# Do not push these until Harish confirms rights; then delete these two lines.
-media/flow_counter.mp4
-media/flow_dock.mp4

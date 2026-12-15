@@ -66,7 +66,7 @@ The two ProFlow AI clips are third-party sample demonstrations, not free-licence
 - `flow_counter.mp4` is from a vendor demonstration video of AI service-counter analytics. The vendor name and phone number were removed from the cut and the vendor end cards were cut. No vendor name is shown on screen.
 - `flow_dock.mp4` is a Rerun demonstration video. Its file metadata says "Camera footage from D-Link Business Canada. Analysis and visualization in Rerun."
 
-**Permission to show them publicly is NOT YET CONFIRMED.** Do not push the site with these two files until Harish confirms rights. Until then they are listed in `.gitignore` (delete those two lines once rights are confirmed). Because both clips already carry their own overlays, ProFlow AI draws nothing on its canvas and keeps its labels under the picture.
+**Permission:** Harish confirmed on 15-12-2026 that the rights to show both clips publicly are in place. Because both clips already carry their own overlays, ProFlow AI draws nothing on its canvas and keeps its labels under the picture.
 
 ## Honest notes
 
