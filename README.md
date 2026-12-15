@@ -57,6 +57,10 @@ faces are not blurred and no one is accused. Footage is free-licence stock from 
 | ProShield AI | 7457422 | Self-checkout (third-party screen masked on canvas) |
 | ProSafe AI | 11584957 | Drone footage of a building fire and smoke |
 | Live demo samples | 39238831 | Supermarket frame and a short aisle clip |
+| ProWMS AI, CAM-13 staging floor | 32243651 | Forklift and workers on a staging floor, fixed camera, same plant as CAM-14 |
+| ProWMS AI, CAM-14 dispatch | 32268407 | Forklift loading reels, high fixed camera |
+| ProShield AI, CAM-07 till | 39221979 | Staffed supermarket till and queue, fixed camera; store logo and a phone advert blurred |
+| ProShield AI, CAM-09 checkout row | 39221981 | Busy row of supermarket checkouts, fixed camera; store logo blurred |
 | ProFlow AI | not Pexels | `media/flow_counter.mp4`, 1138x640, 59.5 s, no audio. Kirana-style grocery service counter, one staff member serving one customer. Carries its own baked-in analytics panel |
 | ProDock AI | not Pexels | `media/dock_forklift.mp4`, 554x308, 15.9 s, no audio. Warehouse loading dock with a forklift and pallets, raw camera picture only. The bay labels and keypoints are part of the picture and cannot be removed, so the portal draws nothing over it |
 
