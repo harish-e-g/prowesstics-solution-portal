@@ -1,4 +1,4 @@
-var ASSET_V='20261216b'; /* bump on any media or det change so browsers fetch fresh copies */
+var ASSET_V='20261216c'; /* bump on any media or det change so browsers fetch fresh copies */
 'use strict';
 const $=id=>document.getElementById(id);
 function tok(n,f){try{var v=getComputedStyle(document.documentElement).getPropertyValue(n).trim();return v||f;}catch(e){return f;}}
@@ -468,8 +468,30 @@ function val(x){return typeof x==='function'?x():x;}
 
 /* top bar + sub nav */
 $('tabs').innerHTML=ORDER.map(id=>`<button data-m="${id}">${MODULES[id].name}</button>`).join('');
-document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>openModule(b.dataset.m));
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{openModule(b.dataset.m);setHash(indSel||b.dataset.m);});
 $('livedemo').onclick=()=>openLiveDemo();
+/* Start here: one tap per industry opens the lead module and marks the rest of that pack. #warehouse or #prowms in the link opens it directly. */
+const INDUSTRIES=[
+ {k:'manufacturing',l:'Manufacturing',m:['proinspect','protrace','prospc','proyield'],line:'Assembly checks on camera, then traceability, SPC and yield.'},
+ {k:'warehouse',l:'Warehouse & logistics',m:['prowms','prodock'],line:'Picks, staging and dispatch, plus loading dock activity.'},
+ {k:'retail',l:'Retail & stores',m:['proshield','proflow'],line:'Checkout loss, queues and counter service time.'},
+ {k:'fitness',l:'Gyms & fitness',m:['promember'],line:'Fees due, renewals, floor count and card misuse.'},
+ {k:'safety',l:'Fire & safety',m:['prosafe'],line:'Smoke and flame seen on camera, alarm to evacuation.'}
+];
+let indSel=null;
+$('starthere').innerHTML='<span class="shl">START HERE</span><span class="shq">Pick your industry:</span>'+INDUSTRIES.map(x=>`<button class="ind" data-k="${x.k}">${x.l}</button>`).join('')+'<div class="shpack" id="shpack" hidden></div>';
+document.querySelectorAll('#starthere .ind').forEach(b=>b.onclick=()=>openIndustry(b.dataset.k));
+function setHash(h){try{history.replaceState(null,'','#'+h);}catch(e){}}
+function paintPack(){
+ const I=INDUSTRIES.find(x=>x.k===indSel);
+ document.querySelectorAll('#starthere .ind').forEach(b=>b.classList.toggle('on',!!I&&b.dataset.k===I.k));
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('inpack',!!I&&I.m.includes(b.dataset.m)));
+ const el=$('shpack');if(!I){el.hidden=true;el.innerHTML='';return;}
+ el.hidden=false;
+ el.innerHTML=`<b>${I.l}:</b> ${I.line}`+(I.m.length>1?' <span>Modules in this pack:</span>'+I.m.map(id=>`<button data-m="${id}" class="${id===cur?'on':''}">${MODULES[id].name}</button>`).join(''):'');
+ el.querySelectorAll('button').forEach(b=>b.onclick=()=>{openModule(b.dataset.m);setHash(indSel);});
+}
+function openIndustry(k){indSel=k;const I=INDUSTRIES.find(x=>x.k===k);openModule(I.m[0]);setHash(k);}
 const SUB=[['live','Live'],['records','Records'],['reports','Reports'],['actions','Actions']];
 $('subnav').innerHTML=SUB.map(s=>`<button data-s="${s[0]}">${s[1]}</button>`).join('');
 document.querySelectorAll('#subnav button').forEach(b=>b.onclick=()=>showSub(b.dataset.s));
@@ -478,6 +500,7 @@ function openModule(id){
  cur=id;painSel=null;filterFn=null;regFilter='all';chipSel='all';activeLabel=null;
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===id));
  $('livedemo').classList.remove('on');
+ {const I=INDUSTRIES.find(x=>x.k===indSel);if(I&&!I.m.includes(id))indSel=null;}paintPack();
  const C=MODULES[id];
  if(C.kind==='camera'){$('subnav').style.display='flex';showSub('live');}
  else if(C.kind==='tool'){$('subnav').style.display='none';if(rafId)cancelAnimationFrame(rafId);if(window.renderProScan)renderProScan();showScreen('proscan');}
@@ -644,7 +667,7 @@ function renderEmbed(C){
 }
 
 /* live demo placeholder (built in a later step) */
-function openLiveDemo(){cur='';if(rafId)cancelAnimationFrame(rafId);document.querySelectorAll('#tabs button').forEach(b=>b.classList.remove('on'));$('livedemo').classList.add('on');$('subnav').style.display='none';
+function openLiveDemo(){cur='';indSel=null;paintPack();setHash('livedemo');if(rafId)cancelAnimationFrame(rafId);document.querySelectorAll('#tabs button').forEach(b=>b.classList.remove('on'));$('livedemo').classList.add('on');$('subnav').style.display='none';
  if(window.renderLiveDemo)window.renderLiveDemo($('s-embed'));else $('s-embed').innerHTML=`<div class="block"><div class="ph">Live demo is loading.</div></div>`;
  showScreen('embed');
 }
@@ -679,4 +702,5 @@ function initTimeline(){const svg=$('tl'),head=$('tlhead'),vid=$('vid');if(!svg|
 setInterval(()=>{const C=MODULES[cur];if(!C||!C.pains||sub!=='live')return;document.querySelectorAll('#pains .pain').forEach(b=>{const p=C.pains[+b.dataset.i];if(!p||!p.live)return;const n=b.querySelector('.pn'),d=b.querySelector('.pd');if(n)n.textContent=val(p.n);if(d)d.textContent=val(p.d);});},1000);
 
 /* init */
-openModule('proinspect');
+function openFromHash(){const h=(location.hash||'').slice(1).toLowerCase();if(INDUSTRIES.some(x=>x.k===h))openIndustry(h);else if(MODULES[h]&&ORDER.includes(h))openModule(h);else if(h==='livedemo')openLiveDemo();else openModule('proinspect');}
+openFromHash();window.addEventListener('hashchange',openFromHash);

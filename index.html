@@ -33,9 +33,9 @@
 <meta name="twitter:description" content="Computer vision with live tracking for factories, warehouses, retail, safety and gyms.">
 <meta name="twitter:image" content="https://harish-e-g.github.io/prowesstics-solution-portal/img/og-preview.jpg">
 
-<link rel="stylesheet" href="fonts.css?v=20261216b">
-<link rel="stylesheet" href="stat-tile.css?v=20261216b">
-<script src="theme.js?v=20261216b"></script>
+<link rel="stylesheet" href="fonts.css?v=20261216c">
+<link rel="stylesheet" href="stat-tile.css?v=20261216c">
+<script src="theme.js?v=20261216c"></script>
 <style>
 :root{
  /* REV8 Graphite Lime (static fallback; theme.js sets these live on <html> and the swatch picker flips them) */
@@ -73,6 +73,19 @@ a{color:inherit}
 .tabs button:not(.on):hover{background:rgba(255,255,255,.1);opacity:1}
 .livedemo{font-size:14px;font-weight:800;color:var(--a1);border:1.5px solid var(--a1);padding:6px 11px;white-space:nowrap;flex:none}
 .livedemo.on{background:var(--a1);color:var(--onAccent)}
+.starthere{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:8px 18px;background:var(--bg0);border-bottom:1px solid var(--line)}
+.starthere .shl{font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--a1);white-space:nowrap}
+.starthere .shq{font-size:13px;font-weight:500;color:var(--ink2);white-space:nowrap}
+.starthere .ind{font-size:13px;font-weight:800;color:var(--ink);border:1.5px solid var(--line);padding:5px 11px;background:var(--card1);white-space:nowrap}
+.starthere .ind:hover{border-color:var(--a1)}
+.starthere .ind.on{background:var(--a1);color:var(--onAccent);border-color:var(--a1)}
+.starthere .shpack{flex-basis:100%;font-size:13px;font-weight:500;color:var(--ink2);display:flex;gap:4px 8px;flex-wrap:wrap;align-items:center}
+.starthere .shpack[hidden]{display:none}
+.starthere .shpack b{color:var(--ink);font-weight:800}
+.starthere .shpack button{font-size:13px;font-weight:800;color:var(--a1);text-decoration:underline;text-underline-offset:3px;padding:0 2px}
+.starthere .shpack button.on{color:var(--ink);text-decoration:none}
+.tabs button.inpack:not(.on){box-shadow:inset 0 -2px 0 var(--a1);opacity:1}
+@media (max-width:700px){.starthere{padding:8px 10px}.starthere .shq{display:none}.starthere .ind{padding:5px 8px;font-size:12.5px}}
 .subnav{display:flex;border-bottom:1px solid var(--line);background:var(--bg1);padding:0 18px}
 .subnav button{padding:11px 16px;font-size:14px;font-weight:800;color:var(--sub);border-bottom:3px solid transparent;margin-bottom:-1px}
 .subnav button.on{color:var(--ink);border-bottom-color:var(--a1)}
@@ -365,6 +378,7 @@ body.yt-off .yt-credit{display:none}
  <div class="swatches" id="swatches" title="Theme" aria-label="Theme switcher"></div>
  <button class="livedemo" id="livedemo"><span class="rec" aria-hidden="true"></span><span class="reticle" aria-hidden="true"></span>Live demo</button>
 </div>
+<nav class="starthere" id="starthere" aria-label="Start here: pick an industry"></nav>
 <div class="subnav" id="subnav"></div>
 <div class="wrap">
  <div class="screen on" id="s-live"></div>
@@ -377,12 +391,12 @@ body.yt-off .yt-credit{display:none}
 <div class="modal" id="recModal"><div class="sheet"><div class="sh"><h2 id="mName"></h2><button class="x" onclick="closeModal('recModal')">&times;</button></div><div class="sb" id="mBody"></div></div></div>
 <div class="modal" id="draftModal"><div class="sheet draft"><div class="sh"><h2 id="dTitle"></h2><button class="x" onclick="closeModal('draftModal')">&times;</button></div><div class="sb" id="dBody"></div></div></div>
 <script src="lib/ort/ort.min.js"></script>
-<script src="livedemo.js?v=20261216b"></script>
+<script src="livedemo.js?v=20261216c"></script>
 <script src="lib/xlsx.full.min.js"></script>
 <script src="lib/mammoth.browser.min.js"></script>
-<script src="proscan.js?v=20261216b"></script>
-<script src="aiov.js?v=20261216b"></script>
-<script src="liveviz.js?v=20261216b"></script>
-<script src="app.js?v=20261216b"></script>
+<script src="proscan.js?v=20261216c"></script>
+<script src="aiov.js?v=20261216c"></script>
+<script src="liveviz.js?v=20261216c"></script>
+<script src="app.js?v=20261216c"></script>
 </body>
 </html>
