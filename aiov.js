@@ -21,7 +21,7 @@
     if (!name) return null;
     if (cache[name]) return cache[name].data;
     cache[name] = { data: null };
-    fetch('media/det/' + name + '.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { cache[name].data = j; }).catch(function () {});
+    fetch('media/det/' + name + '.json?v=' + (window.ASSET_V || '')).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { cache[name].data = j; }).catch(function () {});
     return null;
   }
 
