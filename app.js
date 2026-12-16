@@ -479,8 +479,9 @@ const INDUSTRIES=[
  {k:'safety',l:'Fire & safety',m:['prosafe'],line:'Smoke and flame seen on camera, alarm to evacuation.'}
 ];
 let indSel=null;
-$('starthere').innerHTML='<span class="shl">START HERE</span><span class="shq">Pick your industry:</span>'+INDUSTRIES.map(x=>`<button class="ind" data-k="${x.k}">${x.l}</button>`).join('')+'<div class="shpack" id="shpack" hidden></div>';
+$('starthere').innerHTML='<span class="shl">START HERE</span><span class="shq">Pick your industry:</span>'+INDUSTRIES.map(x=>`<button class="ind" data-k="${x.k}">${x.l}</button>`).join('')+'<button class="ucall" id="ucall">All use cases</button><div class="shpack" id="shpack" hidden></div>';
 document.querySelectorAll('#starthere .ind').forEach(b=>b.onclick=()=>openIndustry(b.dataset.k));
+$('ucall').onclick=()=>{if(!cur||!MODULES[cur])openModule('proinspect');showSub('usecases');window.scrollTo(0,0);};
 function setHash(h){try{history.replaceState(null,'','#'+h);}catch(e){}}
 function paintPack(){
  const I=INDUSTRIES.find(x=>x.k===indSel);
@@ -492,7 +493,7 @@ function paintPack(){
  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{openModule(b.dataset.m);setHash(indSel);});
 }
 function openIndustry(k){indSel=k;const I=INDUSTRIES.find(x=>x.k===k);openModule(I.m[0]);setHash(k);}
-const SUB=[['live','Live'],['records','Records'],['reports','Reports'],['actions','Actions']];
+const SUB=[['live','Live'],['usecases','Use cases'],['records','Records'],['reports','Reports'],['actions','Actions']];
 $('subnav').innerHTML=SUB.map(s=>`<button data-s="${s[0]}">${s[1]}</button>`).join('');
 document.querySelectorAll('#subnav button').forEach(b=>b.onclick=()=>showSub(b.dataset.s));
 
@@ -502,11 +503,33 @@ function openModule(id){
  $('livedemo').classList.remove('on');
  {const I=INDUSTRIES.find(x=>x.k===indSel);if(I&&!I.m.includes(id))indSel=null;}paintPack();
  const C=MODULES[id];
- if(C.kind==='camera'){$('subnav').style.display='flex';showSub('live');}
- else if(C.kind==='tool'){$('subnav').style.display='none';if(rafId)cancelAnimationFrame(rafId);if(window.renderProScan)renderProScan();showScreen('proscan');}
- else {$('subnav').style.display='none';renderEmbed(C);showScreen('embed');}
+ $('subnav').style.display='flex';
+ document.querySelectorAll('#subnav button').forEach(b=>{b.style.display=(C.kind==='camera'||b.dataset.s==='live'||b.dataset.s==='usecases')?'':'none';if(b.dataset.s==='live')b.textContent=C.kind==='camera'?'Live':'Open app';});
+ showSub('live');
+}
+function ucIndustryFor(id){const U=window.USECASES||[];const f=U.find(x=>x.m.includes(id));return f?f.k:(U[0]&&U[0].k);}
+let ucSel=null,ucTag='all';
+function renderUseCases(k){
+ const U=window.USECASES||[],TG=window.UC_TAGS||{};ucSel=k||ucSel||ucIndustryFor(cur);
+ const I=U.find(x=>x.k===ucSel)||U[0];const total=U.reduce((n,x)=>n+x.items.length,0);
+ const items=I.items.filter(it=>ucTag==='all'||it.tags.includes(ucTag));
+ const nav=U.map(x=>`<button class="ucind${x.k===I.k?' on':''}" data-k="${x.k}"><span>${esc(x.l)}</span><b class="num">${x.items.length}</b></button>`).join('');
+ const chips=[['all','All']].concat(Object.keys(TG).map(t=>[t,TG[t]])).map(c=>`<button class="${c[0]===ucTag?'on':''}" data-t="${c[0]}">${esc(c[1])}</button>`).join('');
+ const cards=items.map(it=>{const M=MODULES[it.m];return `<div class="uccard"><div class="uctags">${it.tags.map(t=>`<span class="uctag t-${t}">${esc(TG[t]||t)}</span>`).join('')}</div>
+  <h3>${esc(it.t)}</h3><div class="ucrow"><div class="uclab">WHAT IT DOES</div><p>${esc(it.d)}</p></div><div class="ucrow ucget"><div class="uclab">WHAT THE CLIENT GETS</div><p>${esc(it.g)}</p></div>
+  <div class="ucfoot"><span>Delivered by <b>${esc(M?M.name:it.m)}</b></span>${M?`<button class="ucgo" data-m="${it.m}">See it in the demo &rarr;</button>`:''}</div></div>`;}).join('');
+ $('s-usecases').innerHTML=`<div class="ucwrap"><aside class="ucnav"><div class="cap">USE CASES BY INDUSTRY</div>${nav}<div class="ucnote">${total} use cases across ${U.length} industries. Tags: <b>Hot seller</b> is most asked for now, <b>Need of the hour</b> is an urgent loss or safety problem, <b>Quick payback</b> is easy to prove in a pilot.</div></aside>
+  <section class="ucmain"><div class="uchead"><h1>${esc(I.l)}</h1><p>${esc(I.pitch)}</p><div class="ucchips">${chips}</div></div>
+  <div class="ucgrid">${cards||'<div class="ucnone">No use cases with this tag here. Pick All.</div>'}</div></section></div>`;
+ document.querySelectorAll('#s-usecases .ucind').forEach(b=>b.onclick=()=>{ucSel=b.dataset.k;renderUseCases(ucSel);});
+ document.querySelectorAll('#s-usecases .ucchips button').forEach(b=>b.onclick=()=>{ucTag=b.dataset.t;renderUseCases(ucSel);});
+ document.querySelectorAll('#s-usecases .ucgo').forEach(b=>b.onclick=()=>{openModule(b.dataset.m);setHash(indSel||b.dataset.m);window.scrollTo(0,0);});
 }
 function showSub(s){sub=s;document.querySelectorAll('#subnav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
+ const C=MODULES[cur]||{};
+ if(s==='usecases'){if(window.LiveViz)LiveViz.stop();renderUseCases(ucIndustryFor(cur));showScreen('usecases');return;}
+ if(s==='live'&&C.kind==='tool'){if(rafId)cancelAnimationFrame(rafId);if(window.renderProScan)renderProScan();showScreen('proscan');return;}
+ if(s==='live'&&C.kind!=='camera'){renderEmbed(C);showScreen('embed');return;}
  if(s==='live'){renderLive();showScreen('live');}
  else if(s==='records'){renderRecords();showScreen('records');}
  else if(s==='reports'){renderReports();showScreen('reports');}
