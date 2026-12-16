@@ -369,7 +369,7 @@ const pfX=(x)=>Math.round((+x.slice(0,2)+(+x.slice(3,5))/60-5)*80.625);
 const pfTimeline=rows=>`<rect x="0" y="4" width="1290" height="24" style="fill:var(--track);stroke:var(--line)"></rect>`+rows.filter(pfFlag).map(r=>`<rect x="${pfX(r.time)}" y="4" width="14" height="24" style="fill:var(${r.st==='Slow'||r.st==='Idle at bay'?'--a4':'--a5'})"></rect>`).join('');
 MODULES.proflow={kind:'camera',name:'ProFlow AI',user:'Operations head',bare:1,
  foot:'Illustrative sample footage and scripted figures',
- greet:h=>`Good ${part(h)}. ${PFC.filter(pfFlag).length} counter moments need a look at ${String(h).padStart(2,'0')}:00.`,
+ greet:h=>`Good ${part(h)}. ${PFC.filter(pfFlag).length} counter moments need a look at <span class="num" data-hm>${nowHM()}</span>.`,
  feeds:{big:{src:'media/flow_counter.mp4',label:'CAM-31 · SERVICE COUNTER'},smalls:[]},
  /* no overlay: the clip already carries its own panels and boxes, and nothing may be drawn over it */
  pains:[
@@ -409,7 +409,7 @@ const PDK=[
 ];
 MODULES.prodock={kind:'camera',name:'ProDock AI',user:'Dock supervisor',bare:1,
  foot:'Illustrative sample footage and scripted figures',
- greet:h=>`Good ${part(h)}. ${PDK.filter(pfFlag).length} dock moments need a look at ${String(h).padStart(2,'0')}:00.`,
+ greet:h=>`Good ${part(h)}. ${PDK.filter(pfFlag).length} dock moments need a look at <span class="num" data-hm>${nowHM()}</span>.`,
  feeds:{big:{src:'media/dock_forklift.mp4',label:'CAM-32 · LOADING DOCK'},smalls:[]},
  /* no overlay: the clip already carries bay labels and keypoints, and nothing may be drawn over it */
  pains:[
