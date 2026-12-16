@@ -34,9 +34,9 @@
 <meta name="twitter:description" content="Computer vision with live tracking for factories, warehouses, retail, safety and gyms.">
 <meta name="twitter:image" content="https://harish-e-g.github.io/prowesstics-solution-portal/img/og-preview.jpg">
 
-<link rel="stylesheet" href="fonts.css?v=20261216f">
-<link rel="stylesheet" href="stat-tile.css?v=20261216f">
-<script src="theme.js?v=20261216f"></script>
+<link rel="stylesheet" href="fonts.css?v=20261216g">
+<link rel="stylesheet" href="stat-tile.css?v=20261216g">
+<script src="theme.js?v=20261216g"></script>
 <style>
 :root{
  /* Ivory Teal (static fallback; theme.js sets these live on <html> and the swatch picker flips them) */
@@ -114,6 +114,9 @@ a{color:inherit}
 .ucgo:hover{text-decoration:underline}
 .ucnone{color:var(--ink2);padding:20px}
 @media (max-width:900px){.ucwrap{grid-template-columns:1fr}.ucnav{position:static;flex-direction:row;flex-wrap:wrap}.ucnav .cap,.ucnote{flex-basis:100%}.ucgrid{grid-template-columns:1fr}.starthere .ucall{margin-left:0}}
+.swatches{display:flex;align-items:center;gap:6px}
+.swdot{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex:none}
+.themesel{font:inherit;font-size:13px;font-weight:800;color:var(--ink);background:var(--card1);border:1.5px solid var(--line);border-radius:999px;padding:5px 10px;cursor:pointer}
 .subnav{display:flex;border-bottom:1px solid var(--line);background:var(--bg1);padding:0 18px}
 .subnav button{padding:11px 16px;font-size:14px;font-weight:800;color:var(--sub);border-bottom:3px solid transparent;margin-bottom:-1px}
 .subnav button.on{color:var(--ink);border-bottom-color:var(--a1)}
@@ -403,7 +406,7 @@ body.yt-off .yt-credit{display:none}
  <div class="logo"><img src="img/pwt.png" alt="Prowesstics"></div>
  <div class="tabs" id="tabs"></div>
  <time class="tclock num" id="tclock" aria-live="off"></time>
- <div class="swatches" id="swatches" title="Theme" aria-label="Theme switcher"></div>
+ <div class="swatches" id="swatches" title="Colour theme" aria-label="Colour theme"></div>
  <button class="livedemo" id="livedemo"><span class="rec" aria-hidden="true"></span><span class="reticle" aria-hidden="true"></span>Live demo</button>
 </div>
 <nav class="starthere" id="starthere" aria-label="Start here: pick an industry"></nav>
@@ -420,13 +423,13 @@ body.yt-off .yt-credit{display:none}
 <div class="modal" id="recModal"><div class="sheet"><div class="sh"><h2 id="mName"></h2><button class="x" onclick="closeModal('recModal')">&times;</button></div><div class="sb" id="mBody"></div></div></div>
 <div class="modal" id="draftModal"><div class="sheet draft"><div class="sh"><h2 id="dTitle"></h2><button class="x" onclick="closeModal('draftModal')">&times;</button></div><div class="sb" id="dBody"></div></div></div>
 <script src="lib/ort/ort.min.js"></script>
-<script src="livedemo.js?v=20261216f"></script>
+<script src="livedemo.js?v=20261216g"></script>
 <script src="lib/xlsx.full.min.js"></script>
 <script src="lib/mammoth.browser.min.js"></script>
-<script src="proscan.js?v=20261216f"></script>
-<script src="aiov.js?v=20261216f"></script>
-<script src="liveviz.js?v=20261216f"></script>
-<script src="usecases.js?v=20261216f"></script>
-<script src="app.js?v=20261216f"></script>
+<script src="proscan.js?v=20261216g"></script>
+<script src="aiov.js?v=20261216g"></script>
+<script src="liveviz.js?v=20261216g"></script>
+<script src="usecases.js?v=20261216g"></script>
+<script src="app.js?v=20261216g"></script>
 </body>
 </html>
