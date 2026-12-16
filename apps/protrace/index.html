@@ -15,7 +15,7 @@
   --mf:"Avenir",sans-serif;
 }
 @media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
+  :root:not([data-theme]){
     color-scheme:dark;
     --bg:#0E1012; --paper:#171A1C; --ink:#EEF1EA; --muted:#A9B0A4; --line:#2A2E31; --tint:#1F2325;
     --hdr:#15181A; --hdr-2:#22262A; --teal-d:#7FCBD1; --gold-d:#EFC66E;
@@ -379,6 +379,8 @@ body.learn-on .learn{display:block}
 
 /* Portal skin: theme.js sets the portal palette on :root, so ProTrace uses the same ground, ink, lines and accents as the portal */
 :root[data-theme]{color-scheme:dark;--on-acc:#0B0D08;--tile-bg:rgba(255,255,255,.05);--tile-bg-hover:rgba(255,255,255,.08);--bg:var(--bg0);--paper:var(--bg1);--muted:var(--ink2);--tint:rgba(255,255,255,.05);--teal:var(--a2);--teal-d:var(--a2);--gold:var(--a1);--gold-d:var(--a1);--hdr:var(--bg1);--hdr-2:rgba(255,255,255,.06)}
+/* Light portal palettes: keep a charcoal header strip (its text is white) and light tiles */
+:root[data-mode="light"]{color-scheme:light;--on-acc:#FFFFFF;--tile-bg:var(--card1);--tile-bg-hover:var(--hover);--tint:var(--hover);--hdr:#2B2F2D;--hdr-2:#3A3F3C}
 :root[data-theme] body{background:var(--bg0);color:var(--ink)}
 .emb .brand .wmk{display:none}
 .emb .brand .prod{padding-left:0;border-left:0}
