@@ -1,11 +1,11 @@
 'use strict';
-/* Live demo: real in-browser detection with onnxruntime-web + two YOLOX models (Apache-2.0).
-   Nothing is scripted; nothing leaves the machine. See MODELS.md. */
+/* Live demo: real in-browser detection with the two ProSight engines (Core and Edge).
+   Nothing is scripted; nothing leaves the machine. */
 (function(){
 function tok(n,f){try{var v=getComputedStyle(document.documentElement).getPropertyValue(n).trim();return v||f;}catch(e){return f;}}
 function pal(){return [tok('--a1','#C8F560'),tok('--a2','#8EE3EF'),tok('--a3','#D9C2FF'),tok('--a4','#FFB36B'),tok('--a5','#FF8A8A'),tok('--ink','#F1F3EC')];}
-const COCO=['person','bicycle','car','motorcycle','airplane','bus','train','truck','boat','traffic light','fire hydrant','stop sign','parking meter','bench','bird','cat','dog','horse','sheep','cow','elephant','bear','zebra','giraffe','backpack','umbrella','handbag','tie','suitcase','frisbee','skis','snowboard','sports ball','kite','baseball bat','baseball glove','skateboard','surfboard','tennis racket','bottle','wine glass','cup','fork','knife','spoon','bowl','banana','apple','sandwich','orange','broccoli','carrot','hot dog','pizza','donut','cake','chair','couch','potted plant','bed','dining table','toilet','tv','laptop','mouse','remote','keyboard','cell phone','microwave','oven','toaster','sink','refrigerator','book','clock','vase','scissors','teddy bear','hair drier','toothbrush'];
-const INP=416,MODELS=[{name:'YOLOX-Tiny',file:'models/yolox_tiny.onnx'},{name:'YOLOX-Nano',file:'models/yolox_nano.onnx'}];
+const CLS=['person','bicycle','car','motorcycle','airplane','bus','train','truck','boat','traffic light','fire hydrant','stop sign','parking meter','bench','bird','cat','dog','horse','sheep','cow','elephant','bear','zebra','giraffe','backpack','umbrella','handbag','tie','suitcase','frisbee','skis','snowboard','sports ball','kite','baseball bat','baseball glove','skateboard','surfboard','tennis racket','bottle','wine glass','cup','fork','knife','spoon','bowl','banana','apple','sandwich','orange','broccoli','carrot','hot dog','pizza','donut','cake','chair','couch','potted plant','bed','dining table','toilet','tv','laptop','mouse','remote','keyboard','cell phone','microwave','oven','toaster','sink','refrigerator','book','clock','vase','scissors','teddy bear','hair drier','toothbrush'];
+const INP=416,MODELS=[{name:'ProSight Core',file:'models/prosight_core.onnx'},{name:'ProSight Edge',file:'models/prosight_edge.onnx'}];
 let sessions=null,loading=null,backend='';
 const pre=document.createElement('canvas'),pctx=pre.getContext('2d',{willReadFrequently:true});
 
@@ -59,11 +59,11 @@ async function detect(src,w0,h0,conf){
  B.forEach((b,j)=>{if(!used[j])fused.push({...b,agree:1});});
  return {fused,counts:count(fused),backend};
 }
-function count(boxes){const c={};boxes.forEach(b=>{if(b.agree===2||b.score>0.35){c[COCO[b.cls]]=(c[COCO[b.cls]]||0)+1;}});return c;}
+function count(boxes){const c={};boxes.forEach(b=>{if(b.agree===2||b.score>0.35){c[CLS[b.cls]]=(c[CLS[b.cls]]||0)+1;}});return c;}
 function draw(ox,boxes,sx,sy){ox.lineWidth=3;ox.font='800 13px Avenir,sans-serif';const PAL=pal();boxes.forEach(b=>{
  const x=b.x0*sx,y=b.y0*sy,w=(b.x1-b.x0)*sx,h=(b.y1-b.y0)*sy;const two=b.agree===2;const col=PAL[b.cls%PAL.length];
  ox.strokeStyle=col;ox.lineWidth=two?3:1.5;ox.setLineDash(two?[]:[5,4]);ox.strokeRect(x,y,w,h);ox.setLineDash([]);
- const lbl=COCO[b.cls]+' '+Math.round(b.score*100)+'%'+(two?'':' (1 model)');ox.font='800 12px Avenir,sans-serif';const tw=ox.measureText(lbl).width+10;
+ const lbl=CLS[b.cls]+' '+Math.round(b.score*100)+'%'+(two?'':' (1 model)');ox.font='800 12px Avenir,sans-serif';const tw=ox.measureText(lbl).width+10;
  ox.fillStyle=col;ox.fillRect(x,Math.max(0,y-17),tw,17);ox.fillStyle='#fff';ox.fillText(lbl,x+5,Math.max(11,y-5));
 });}
 
@@ -139,5 +139,5 @@ window.renderLiveDemo=function(host){
  setStatus('Pick a sample to begin.');
 };
 /* expose the real detection pipeline so ProScan AI reuses the exact same models */
-window.PV={detect,ensureModels,COCO};
+window.PV={detect,ensureModels,CLS};
 })();

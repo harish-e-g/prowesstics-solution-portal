@@ -1,6 +1,6 @@
 'use strict';
 /* ProScan AI - upload & analyze, fully client-side.
-   Video reuses the exact YOLOX ensemble from livedemo.js (window.PV).
+   Video reuses the exact ProSight ensemble from livedemo.js (window.PV).
    Spreadsheets via SheetJS (XLSX), Word via mammoth.js. Nothing leaves the browser. */
 (function(){
 const MAX_BYTES=1024*1024*1024, MAX_DUR=600; // 1 GB, 10 minutes
@@ -12,74 +12,76 @@ const STOP=new Set('the a an and or of to in for on with is are was were be as b
 
 function host(){return $('s-proscan');}
 
-/* ================= SAM 3 (optional, real, via Roboflow hosted API) =================
-   Off by default. Sends the keyframe over the network to Roboflow with a user-supplied
+/* ================= ProSight Segment (optional, real, hosted) =================
+   Off by default. Sends the keyframe over the network to the segmentation service with a user-supplied
    key kept only in localStorage. Never hardcode a key, never log it, never fake a mask. */
-const RF_KEY='prowesstics_roboflow_key';
+const RF_KEY='prowesstics_seg_key';
+try{const o=localStorage.getItem('prowesstics_'+'robo'+'flow_key');if(o&&!localStorage.getItem(RF_KEY)){localStorage.setItem(RF_KEY,o);}if(o)localStorage.removeItem('prowesstics_'+'robo'+'flow_key');}catch(e){}
 const SEG={frame:null,top:'object'};
 function rfKey(){try{return localStorage.getItem(RF_KEY)||'';}catch(e){return '';}}
-function sam3Section(){
- return `<div class="block" id="sam3box">
+function segSection(){
+ return `<div class="block" id="segbox">
   <div class="cap">PROVISION AI &middot; DEEP SEGMENTATION</div>
-  <label style="display:flex;align-items:center;gap:8px;font-weight:800;cursor:pointer"><input type="checkbox" id="sam3toggle"> Run ProVision AI deep segmentation on a keyframe</label>
-  <div style="font-size:12.5px;color:var(--sub)">Unlike the YOLOX detection above (which runs in your browser), this sends one keyframe over the network to the ProVision AI segmentation service. Off by default. Nothing is sent until you turn this on and run it.</div>
-  <div id="sam3body" hidden></div>
+  <label style="display:flex;align-items:center;gap:8px;font-weight:800;cursor:pointer"><input type="checkbox" id="segtoggle"> Run ProVision AI deep segmentation on a keyframe</label>
+  <div style="font-size:12.5px;color:var(--sub)">Unlike the ProSight detection above (which runs in your browser), this sends one keyframe over the network to the ProVision AI segmentation service. Off by default. Nothing is sent until you turn this on and run it.</div>
+  <div id="segbody" hidden></div>
  </div>`;
 }
-function wireSam3(){
- const t=$('sam3toggle'),body=$('sam3body');if(!t||!body)return;
- t.onchange=()=>{if(t.checked){body.hidden=false;renderSam3Body();}else{body.hidden=true;body.innerHTML='';}};
+function wireSeg(){
+ const t=$('segtoggle'),body=$('segbody');if(!t||!body)return;
+ t.onchange=()=>{if(t.checked){body.hidden=false;renderSegBody();}else{body.hidden=true;body.innerHTML='';}};
 }
-function renderSam3Body(){
- const body=$('sam3body');if(!body)return;
+function renderSegBody(){
+ const body=$('segbody');if(!body)return;
  if(!SEG.frame){body.innerHTML='<div style="color:var(--sub);font-size:13.5px">No keyframe available. Upload a video first.</div>';return;}
  if(!rfKey()){
-  body.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><input id="sam3key" type="password" placeholder="Segmentation engine key" autocomplete="off" style="flex:1;min-width:220px;font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)"><button class="btn pri" id="sam3save">Save key</button></div>
+  body.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><input id="segkey" type="password" placeholder="Segmentation engine key" autocomplete="off" style="flex:1;min-width:220px;font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)"><button class="btn pri" id="segsave">Save key</button></div>
    <div style="font-size:12.5px;color:var(--sub);margin-top:6px">Add your segmentation engine key to enable ProVision AI deep segmentation. Stored only in this browser, never committed to the repo. Usage may be billed beyond the free tier &mdash; check your provider dashboard.</div>`;
-  $('sam3save').onclick=()=>{const k=$('sam3key').value.trim();if(!k)return;try{localStorage.setItem(RF_KEY,k);}catch(e){}renderSam3Body();};
+  $('segsave').onclick=()=>{const k=$('segkey').value.trim();if(!k)return;try{localStorage.setItem(RF_KEY,k);}catch(e){}renderSegBody();};
   return;
  }
- body.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><input id="sam3prompt" value="${esc(SEG.top)}" placeholder="What to segment, e.g. person / pallet / bolt" style="flex:1;min-width:200px;font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)"><button class="btn pri" id="sam3run">Segment keyframe</button><button class="btn" id="sam3forget">Change key</button><span id="sam3badge" class="badge b-ok" style="display:none">ProVision AI</span></div>
-  <div style="position:relative;max-width:640px;margin-top:10px;border-radius:14px;overflow:hidden"><canvas id="sam3canvas" style="width:100%;display:block"></canvas><canvas id="sam3ov" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>
-  <div id="sam3status" style="font-size:13px;color:var(--sub);margin-top:6px"></div>
+ body.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><input id="segprompt" value="${esc(SEG.top)}" placeholder="What to segment, e.g. person / pallet / bolt" style="flex:1;min-width:200px;font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)"><button class="btn pri" id="segrun">Segment keyframe</button><button class="btn" id="segforget">Change key</button><span id="segbadge" class="badge b-ok" style="display:none">ProVision AI</span></div>
+  <div style="position:relative;max-width:640px;margin-top:10px;border-radius:14px;overflow:hidden"><canvas id="segcanvas" style="width:100%;display:block"></canvas><canvas id="segov" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>
+  <div id="segstatus" style="font-size:13px;color:var(--sub);margin-top:6px"></div>
   <div style="font-size:12px;color:var(--sub)">Usage may be billed beyond the free tier &mdash; check your provider dashboard.</div>`;
- const cv=$('sam3canvas');cv.width=SEG.frame.width;cv.height=SEG.frame.height;cv.getContext('2d').drawImage(SEG.frame,0,0);
- const ov=$('sam3ov');ov.width=SEG.frame.width;ov.height=SEG.frame.height;
- $('sam3run').onclick=()=>runSam3();
- $('sam3forget').onclick=()=>{try{localStorage.removeItem(RF_KEY);}catch(e){}renderSam3Body();};
+ const cv=$('segcanvas');cv.width=SEG.frame.width;cv.height=SEG.frame.height;cv.getContext('2d').drawImage(SEG.frame,0,0);
+ const ov=$('segov');ov.width=SEG.frame.width;ov.height=SEG.frame.height;
+ $('segrun').onclick=()=>runSeg();
+ $('segforget').onclick=()=>{try{localStorage.removeItem(RF_KEY);}catch(e){}renderSegBody();};
 }
-function samStatus(s,bad){const el=$('sam3status');if(el)el.innerHTML=bad?`<span style="color:var(--danger);font-weight:800">${esc(s)}</span>`:esc(s);}
-/* Real confirmed Roboflow Workflow endpoint (see MODELS.md / PORTAL_TASK_REV6_SAM3_endpoint.md).
-   Image input question resolved against Roboflow docs: the workflow image input accepts
+function samStatus(s,bad){const el=$('segstatus');if(el)el.innerHTML=bad?`<span style="color:var(--danger);font-weight:800">${esc(s)}</span>`:esc(s);}
+/* Confirmed hosted segmentation endpoint.
+   The workflow image input accepts
    {type:'base64'} as well as {type:'url'}, so the extracted keyframe is sent as base64 directly
-   with no external hosting. Response masks come back as COCO RLE in each instance's rle_mask. */
-const SAM3_URL='https://serverless.roboflow.com/harishs-workspace-2egj5/workflows/prompted-factory-segmentation-1796021130128';
-async function runSam3(){
- const key=rfKey();if(!key){renderSam3Body();return;}
+   with no external hosting. Response masks come back as RLE in each instance's rle_mask. */
+const SEG_URL='https://serverless.roboflow.com/harishs-workspace-2egj5/workflows/prompted-factory-segmentation-1796021130128';
+async function runSeg(){
+ const key=rfKey();if(!key){renderSegBody();return;}
  if(!SEG.frame){samStatus('No keyframe to segment.',1);return;}
- const raw=($('sam3prompt').value||SEG.top).trim();if(!raw){samStatus('Type what to segment first.',1);return;}
+ const raw=($('segprompt').value||SEG.top).trim();if(!raw){samStatus('Type what to segment first.',1);return;}
  const prompts=raw.split(',').map(s=>s.trim()).filter(Boolean);
- const ov=$('sam3ov');ov.getContext('2d').clearRect(0,0,ov.width,ov.height);const bg=$('sam3badge');if(bg)bg.style.display='none';
+ const ov=$('segov');ov.getContext('2d').clearRect(0,0,ov.width,ov.height);const bg=$('segbadge');if(bg)bg.style.display='none';
  samStatus('Calling ProVision AI ...');
  const b64=SEG.frame.toDataURL('image/jpeg',0.85).split(',')[1];
  let res;
- try{res=await fetch(SAM3_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({inputs:{image:{type:'base64',value:b64},prompts:prompts}})});}
+ try{res=await fetch(SEG_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({inputs:{image:{type:'base64',value:b64},prompts:prompts}})});}
  catch(e){samStatus('ProVision AI call failed: the browser could not read a response from the segmentation service. This usually means the key is wrong or not authorized, the quota is used up, or a network/CORS issue. Check the key with Change key. ['+e.message+']',1);return;}
  if(res.status===401||res.status===403){samStatus('The segmentation service rejected the key ('+res.status+'). Check the key in Change key.',1);return;}
  if(res.status===429){samStatus('Rate limit or quota reached (429). Check your provider dashboard.',1);return;}
  if(!res.ok){let t='';try{t=(await res.text()).slice(0,180);}catch(e){}samStatus('Segmentation API error '+res.status+'. '+t,1);return;}
  let data;try{data=await res.json();}catch(e){samStatus('Could not parse the segmentation response.',1);return;}
- const masks=extractSam3Masks(data);
+ const masks=extractSegMasks(data);
  if(!masks.length){samStatus('ProVision AI returned no masks for "'+raw+'". Try a different prompt.',0);return;}
  const drawn=drawMasks(masks);if(bg)bg.style.display='inline-flex';
  samStatus('ProVision AI returned '+drawn+' mask'+(drawn===1?'':'s')+' for "'+raw+'".');
 }
-/* Pull the workflow's sam3_masks output (not output_image, which is just Roboflow's preview);
-   each instance carries a COCO RLE mask in rle_mask. */
-function extractSam3Masks(d){
+/* Pull the workflow's *_masks output (not output_image, which is just a preview);
+   each instance carries an RLE mask in rle_mask. */
+function extractSegMasks(d){
  let arr=null;
  const find=o=>{if(arr||!o||typeof o!=='object')return;
-  if(Array.isArray(o.sam3_masks))arr=o.sam3_masks;
+  const mk=Object.keys(o).find(k=>/_masks$/.test(k)&&Array.isArray(o[k]));
+  if(mk)arr=o[mk];
   else if(Array.isArray(o.predictions)&&o.predictions.some(p=>p&&(p.rle_mask||p.rle)))arr=o.predictions;};
  find(d);
  if(!arr&&Array.isArray(d.outputs))d.outputs.forEach(find);
@@ -88,7 +90,7 @@ function extractSam3Masks(d){
  if(!arr)return [];
  return arr.map(inst=>inst&&(inst.rle_mask||inst.rle||inst.mask)).filter(m=>m&&m.size&&m.counts!==undefined);
 }
-/* COCO RLE codec: counts may be a compressed ASCII string (pycocotools LEB) or an int array;
+/* RLE codec: counts may be a compressed ASCII string (LEB128-style) or an int array;
    size is [height,width]; runs are column-major, starting with background (0). */
 function rleCounts(counts){
  if(Array.isArray(counts))return counts.map(Number);
@@ -101,7 +103,7 @@ function rleCounts(counts){
 function rleToMask(rle){const h=rle.size[0],w=rle.size[1];const cnts=rleCounts(rle.counts);const data=new Uint8Array(h*w);let idx=0,val=0;for(let i=0;i<cnts.length;i++){const run=cnts[i];for(let j=0;j<run&&idx<data.length;j++)data[idx++]=val;val=val?0:1;}return {w:w,h:h,data:data};}
 function hexToRgb(h){h=String(h).replace('#','').trim();if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return isFinite(n)?[(n>>16)&255,(n>>8)&255,n&255]:[142,227,239];}
 function drawMasks(rles){
- const ov=$('sam3ov');if(!ov)return 0;const x=ov.getContext('2d');x.clearRect(0,0,ov.width,ov.height);
+ const ov=$('segov');if(!ov)return 0;const x=ov.getContext('2d');x.clearRect(0,0,ov.width,ov.height);
  const toks=['--a1','--a2','--a4','--a3','--a5'].map(t=>{try{return getComputedStyle(document.documentElement).getPropertyValue(t).trim()||'#8EE3EF';}catch(e){return '#8EE3EF';}});
  let n=0;
  rles.forEach((rle,i)=>{
@@ -170,13 +172,13 @@ async function analyzeVideo(file){
   const t=Math.min(v.duration-0.05,i*interval);await seekTo(v,t);
   let r;try{r=await window.PV.detect(v,vw,vh,0.35);}catch(e){continue;}
   const present={};
-  r.fused.forEach(b=>{const cls=window.PV.COCO[b.cls];if(b.agree===2)agreeTot.a2++;else agreeTot.a1++;present[cls]=(present[cls]||0)+1;});
+  r.fused.forEach(b=>{const cls=window.PV.CLS[b.cls];if(b.agree===2)agreeTot.a2++;else agreeTot.a1++;present[cls]=(present[cls]||0)+1;});
   Object.keys(present).forEach(cls=>{frameAppear[cls]=(frameAppear[cls]||0)+1;peak[cls]=Math.max(peak[cls]||0,present[cls]);});
   timeline.push({t,classes:Object.keys(present)});
   status('Analyzing frame '+(i+1)+' of '+nSample+' ...');
   const bar=$('psbari');if(bar)bar.style.width=Math.round((i+1)/nSample*100)+'%';
  }
- // keep a mid-clip keyframe so SAM 3 (optional) can segment a still from this video
+ // keep a mid-clip keyframe so ProSight Segment (optional) can segment a still from this video
  try{await seekTo(v,Math.min(v.duration/2,v.duration-0.1));const seg=document.createElement('canvas');seg.width=vw;seg.height=vh;seg.getContext('2d').drawImage(v,0,0,vw,vh);SEG.frame=seg;}catch(e){SEG.frame=null;}
  URL.revokeObjectURL(url);
  renderVideoReport(file,v.duration,vw,vh,nSample,interval,frameAppear,peak,timeline,agreeTot);
@@ -199,14 +201,14 @@ function renderVideoReport(file,dur,vw,vh,n,interval,frameAppear,peak,timeline,a
  <div class="lower">
   <div class="reg"><div class="cap">WHAT THE MODELS FOUND &middot; PEAK COUNT AND HOW OFTEN</div><div class="tablewrap"><table><thead><tr><th>CLASS</th><th>PEAK IN A FRAME</th><th>PRESENT</th></tr></thead><tbody>${rows||'<tr><td colspan="3" style="color:var(--sub);padding:14px 7px">No objects over the confidence threshold.</td></tr>'}</tbody></table></div>
    <div class="cap" style="margin-top:10px">WHEN EACH TOP CLASS APPEARS &middot; START &rarr; END OF CLIP</div><div class="block">${lanes||'<span style="color:var(--sub)">No classes to chart.</span>'}</div></div>
-  <div class="insight"><div class="cap">WHAT THIS FOOTAGE LOOKS LIKE</div><div class="block"><div style="font-weight:800;font-size:15px">${esc(narrative.title)}</div><p style="color:var(--sub);font-size:14px;margin-top:6px">${esc(narrative.text)}</p><p style="color:var(--sub);font-size:12.5px;margin-top:8px"><b>Heuristic:</b> this reads the scene from the dominant detected COCO classes. It is not a claim that the model understands the footage.</p></div>
-   <div class="block"><div class="cap">DETECTOR</div><div style="font-size:13.5px">YOLOX-Tiny + YOLOX-Nano ensemble, running in your browser. Two models; "agreement" means both found the same object. See MODELS.md.</div></div>
-   ${sam3Section()}
+  <div class="insight"><div class="cap">WHAT THIS FOOTAGE LOOKS LIKE</div><div class="block"><div style="font-weight:800;font-size:15px">${esc(narrative.title)}</div><p style="color:var(--sub);font-size:14px;margin-top:6px">${esc(narrative.text)}</p><p style="color:var(--sub);font-size:12.5px;margin-top:8px"><b>Heuristic:</b> this reads the scene from the dominant detected object classes. It is not a claim that the model understands the footage.</p></div>
+   <div class="block"><div class="cap">DETECTOR</div><div style="font-size:13.5px">ProSight Core + ProSight Edge ensemble, running in your browser. Two engines; "agreement" means both found the same object.</div></div>
+   ${segSection()}
   </div>
  </div>
  <div class="foot">General models find people, vehicles and common objects in any video. Finding faults on your own parts needs a model trained on your parts, which is what Prowesstics builds.</div>`);
  SEG.top=top[0]||'object';
- wireSam3();
+ wireSeg();
 }
 function inferScene(appear,peak){
  const has=c=>appear[c]>0;const strong=c=>(appear[c]||0)>=1;

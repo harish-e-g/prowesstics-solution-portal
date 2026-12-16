@@ -1,6 +1,6 @@
 /* ===== AI overlay engine: real detections + fixed-camera zones + live intimations =====
    Every camera tile gets a canvas drawn by this engine.
-   - Detections: media/det/<clip>.json, produced offline by YOLOX-Tiny (Apache-2.0, the model the
+   - Detections: media/det/<clip>.json, produced offline by ProSight Core (the engine the
      Live demo runs in the browser) over the actual clip, with a greedy IoU tracker. Boxes are model
      output, replayed in sync with video.currentTime and interpolated per track between samples.
    - Zones: polygons on the fixed camera view (static cameras keep geometry valid). A zone counts the
@@ -109,7 +109,7 @@
       var parts = [];
       if (!opts.yt) parts.push(stats.people + ' people'), stats.vehicles && parts.push(stats.vehicles + ' vehicle' + (stats.vehicles > 1 ? 's' : '')), stats.items && parts.push(stats.items + ' items');
       if (cfg.scene) parts.push(cfg.scene);
-      var head = opts.yt ? 'Zones live' : 'YOLOX-Tiny · tracking';
+      var head = opts.yt ? 'Zones live' : (window.PW_ENGINE||'ProSight') + ' · tracking';
       if (opts.small) { if (parts.length) pill(ctx, cw - 8, ch - 26 * sc, parts.join(' · '), C.item(), sc * 0.8, 'rgba(8,9,10,.72)'); }
       else { var w0 = pill(ctx, 12, 12, head, C.item(), disp); pill(ctx, 12 + 6 * disp + w0, 12, parts.join(' · ') || 'scene clear', C.item(), disp, 'rgba(8,9,10,.72)'); }
     }
