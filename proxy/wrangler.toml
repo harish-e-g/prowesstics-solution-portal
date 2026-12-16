@@ -1,0 +1,6 @@
+name = "prosight-seg"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+# Secrets (set once with `npx wrangler secret put <NAME>`, never written here):
+#   SEG_UPSTREAM  the segmentation workflow address
+#   SEG_KEY       the segmentation service key

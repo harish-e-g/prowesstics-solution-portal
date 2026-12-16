@@ -12,13 +12,13 @@ const STOP=new Set('the a an and or of to in for on with is are was were be as b
 
 function host(){return $('s-proscan');}
 
-/* ================= ProSight Segment (optional, real, hosted) =================
-   Off by default. Sends the keyframe over the network to the segmentation service with a user-supplied
-   key kept only in localStorage. Never hardcode a key, never log it, never fake a mask. */
-const RF_KEY='prowesstics_seg_key';
-try{const o=localStorage.getItem('prowesstics_'+'robo'+'flow_key');if(o&&!localStorage.getItem(RF_KEY)){localStorage.setItem(RF_KEY,o);}if(o)localStorage.removeItem('prowesstics_'+'robo'+'flow_key');}catch(e){}
+/* ================= ProSight Segment (optional, real, via the Prowesstics proxy) =================
+   Off by default. Sends one keyframe to the Prowesstics segmentation proxy (window.PW_SEG_PROXY).
+   The proxy holds the service address and key as server secrets, so neither appears in this page.
+   Never fake a mask. */
+const SEG_PROXY=(window.PW_SEG_PROXY||'').trim();
+try{['prowesstics_seg_key','prowesstics_'+'robo'+'flow_key'].forEach(k=>localStorage.removeItem(k));}catch(e){}
 const SEG={frame:null,top:'object'};
-function rfKey(){try{return localStorage.getItem(RF_KEY)||'';}catch(e){return '';}}
 function segSection(){
  return `<div class="block" id="segbox">
   <div class="cap">PROVISION AI &middot; DEEP SEGMENTATION</div>
@@ -34,29 +34,17 @@ function wireSeg(){
 function renderSegBody(){
  const body=$('segbody');if(!body)return;
  if(!SEG.frame){body.innerHTML='<div style="color:var(--sub);font-size:13.5px">No keyframe available. Upload a video first.</div>';return;}
- if(!rfKey()){
-  body.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><input id="segkey" type="password" placeholder="Segmentation engine key" autocomplete="off" style="flex:1;min-width:220px;font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink)"><button class="btn pri" id="segsave">Save key</button></div>
-   <div style="font-size:12.5px;color:var(--sub);margin-top:6px">Add your segmentation engine key to enable ProVision AI deep segmentation. Stored only in this browser, never committed to the repo. Usage may be billed beyond the free tier &mdash; check your provider dashboard.</div>`;
-  $('segsave').onclick=()=>{const k=$('segkey').value.trim();if(!k)return;try{localStorage.setItem(RF_KEY,k);}catch(e){}renderSegBody();};
-  return;
- }
- body.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><input id="segprompt" value="${esc(SEG.top)}" placeholder="What to segment, e.g. person / pallet / bolt" style="flex:1;min-width:200px;font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink)"><button class="btn pri" id="segrun">Segment keyframe</button><button class="btn" id="segforget">Change key</button><span id="segbadge" class="badge b-ok" style="display:none">ProVision AI</span></div>
+ if(!SEG_PROXY){body.innerHTML='<div style="color:var(--sub);font-size:13.5px;margin-top:8px">Deep segmentation is being connected to the ProSight segmentation server. It will switch on here once the server is live.</div>';return;}
+ body.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><input id="segprompt" value="${esc(SEG.top)}" placeholder="What to segment, e.g. person / pallet / bolt" style="flex:1;min-width:200px;font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink)"><button class="btn pri" id="segrun">Segment keyframe</button><span id="segbadge" class="badge b-ok" style="display:none">ProVision AI</span></div>
   <div style="position:relative;max-width:640px;margin-top:10px;border-radius:14px;overflow:hidden"><canvas id="segcanvas" style="width:100%;display:block"></canvas><canvas id="segov" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>
-  <div id="segstatus" style="font-size:13px;color:var(--sub);margin-top:6px"></div>
-  <div style="font-size:12px;color:var(--sub)">Usage may be billed beyond the free tier &mdash; check your provider dashboard.</div>`;
+  <div id="segstatus" style="font-size:13px;color:var(--sub);margin-top:6px"></div>`;
  const cv=$('segcanvas');cv.width=SEG.frame.width;cv.height=SEG.frame.height;cv.getContext('2d').drawImage(SEG.frame,0,0);
  const ov=$('segov');ov.width=SEG.frame.width;ov.height=SEG.frame.height;
  $('segrun').onclick=()=>runSeg();
- $('segforget').onclick=()=>{try{localStorage.removeItem(RF_KEY);}catch(e){}renderSegBody();};
 }
 function samStatus(s,bad){const el=$('segstatus');if(el)el.innerHTML=bad?`<span style="color:var(--danger);font-weight:800">${esc(s)}</span>`:esc(s);}
-/* Confirmed hosted segmentation endpoint.
-   The workflow image input accepts
-   {type:'base64'} as well as {type:'url'}, so the extracted keyframe is sent as base64 directly
-   with no external hosting. Response masks come back as RLE in each instance's rle_mask. */
-const SEG_URL='https://serverless.roboflow.com/harishs-workspace-2egj5/workflows/prompted-factory-segmentation-1796021130128';
 async function runSeg(){
- const key=rfKey();if(!key){renderSegBody();return;}
+ if(!SEG_PROXY){renderSegBody();return;}
  if(!SEG.frame){samStatus('No keyframe to segment.',1);return;}
  const raw=($('segprompt').value||SEG.top).trim();if(!raw){samStatus('Type what to segment first.',1);return;}
  const prompts=raw.split(',').map(s=>s.trim()).filter(Boolean);
@@ -64,12 +52,11 @@ async function runSeg(){
  samStatus('Calling ProVision AI ...');
  const b64=SEG.frame.toDataURL('image/jpeg',0.85).split(',')[1];
  let res;
- try{res=await fetch(SEG_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({inputs:{image:{type:'base64',value:b64},prompts:prompts}})});}
- catch(e){samStatus('ProVision AI call failed: the browser could not read a response from the segmentation service. This usually means the key is wrong or not authorized, the quota is used up, or a network/CORS issue. Check the key with Change key. ['+e.message+']',1);return;}
- if(res.status===401||res.status===403){samStatus('The segmentation service rejected the key ('+res.status+'). Check the key in Change key.',1);return;}
- if(res.status===429){samStatus('Rate limit or quota reached (429). Check your provider dashboard.',1);return;}
- if(!res.ok){let t='';try{t=(await res.text()).slice(0,180);}catch(e){}samStatus('Segmentation API error '+res.status+'. '+t,1);return;}
- let data;try{data=await res.json();}catch(e){samStatus('Could not parse the segmentation response.',1);return;}
+ try{res=await fetch(SEG_PROXY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:b64,prompts:prompts})});}
+ catch(e){samStatus('ProVision AI could not be reached. Check the network and try again.',1);return;}
+ if(res.status===429){samStatus('Too many requests right now. Wait a minute and try again.',1);return;}
+ if(!res.ok){samStatus('ProVision AI returned an error ('+res.status+'). Try again shortly.',1);return;}
+ let data;try{data=await res.json();}catch(e){samStatus('Could not read the segmentation response.',1);return;}
  const masks=extractSegMasks(data);
  if(!masks.length){samStatus('ProVision AI returned no masks for "'+raw+'". Try a different prompt.',0);return;}
  const drawn=drawMasks(masks);if(bg)bg.style.display='inline-flex';
